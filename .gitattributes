@@ -1,0 +1,7 @@
+# Treat generated scene bundle and media assets as binary (no Git LFS required).
+src/generated/hajimi.json binary linguist-generated=true
+*.vrma binary
+*.wav binary
+*.png binary
+*.jpg binary
+*.jpeg binary

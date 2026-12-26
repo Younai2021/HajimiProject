@@ -1,0 +1,36 @@
+# Local Git storage and macOS metadata
+/.hajimi.git/
+.DS_Store
+._*
+
+# Dependencies, builds and editor backups
+node_modules/
+dist/
+.vite/
+coverage/
+*.tsbuildinfo
+*.log
+*.orig
+*.rej
+*.swp
+*~
+.env
+.env.*
+!.env.example
+
+# Blender projects, autosaves and generated exports stay on this Mac.
+__pycache__/
+*.py[cod]
+*.blend
+*.blend[0-9]*
+/blender/Hajimi.glb
+
+# Heavy authoring binaries, archived previews and third-party downloads stay on this Mac.
+# Keep source code, src/generated/hajimi.json, reference art, motion clips and voice bank in Git.
+*.vroid
+*.vrm
+/versions/*/Hajimi*.html
+/versions/v0.8/src/generated/hajimi.json
+/assets/**/*.zip
+/assets/**/*.unitypackage
+/assets/VRoid/Preset_Tx.*

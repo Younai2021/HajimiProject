@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hajimi · 素体动作对照</title>
+<style>
+*{box-sizing:border-box}body{--ink:#262645;--mute:#716f8f;--purple:#654ad6;--teal:#037c7c;font:14px/1.4 system-ui,"PingFang SC",sans-serif;color:var(--ink);margin:0;background:#fafaff;display:flex;flex-direction:column;height:100vh;height:100dvh}
+header,footer,.controls,.choices,.row{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;padding:15px 4%;background:white;border-bottom:1px solid #e5e2f0;flex-wrap:wrap}
+h1{margin:0;font-size:17px;font-weight:570;display:flex;align-items:center;gap:14px}h1 strong{font-size:26px;letter-spacing:-1.3px;font-weight:820}
+header small{display:inline-block;font-size:11px;color:var(--purple);background:#f3f0ff;border-radius:7px;padding:5px 9px}
+button,select{font:inherit;color:inherit;font-weight:570;border:0;padding:8px 15px;background:none;cursor:pointer;border-radius:10px;transition:background .2s}
+button:hover{background:#e9e5fa}
+button[aria-pressed=true],#play{background:var(--purple);color:white}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #aa9aef}
+.choices{background:#f3f3fa;border-radius:12px;padding:3px;gap:2px}
+main{flex:1;position:relative;min-height:100px;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#fff 0%,#f6f7ff 53%,#ebeff9);isolation:isolate}
+main:before{position:absolute;content:'';inset:0;background:radial-gradient(#c8cee455 .75px,transparent 1px);background-size:25px 25px;z-index:-2}
+.canvas{position:absolute;inset:0;display:flex;cursor:grab;touch-action:none}
+.canvas:active{cursor:grabbing}section{flex:1;position:relative;min-width:0}section+section{border-left:1px solid #c7c9da94}
+section:before{position:absolute;content:'';z-index:-1;width:52%;height:4.5%;left:24%;top:91.2%;background:radial-gradient(ellipse,#675c9327 0%,transparent 70%)}
+canvas{width:100%;height:100%;position:absolute;inset:0}
+.label{position:absolute;top:18px;left:5%;pointer-events:none;display:flex;align-items:center;gap:10px;line-height:1.7}
+.label b{border-radius:10px;background:#656683;color:white;font-size:18px;display:grid;place-items:center;width:37px;height:37px}
+#pc .label b{background:var(--teal)}.label span{font-weight:670}.label small{color:var(--mute);display:block;font:500 11px/1.5 system-ui;letter-spacing:.35px}
+footer{background:white;padding:14px 4% 16px;border-top:1px solid #e3e4f4;flex-direction:column;gap:12px}
+.row{justify-content:space-between;max-width:1130px;width:100%}.controls{gap:6px}.timeline{display:flex;align-items:center;flex:1;gap:16px}
+#progress{flex:1;accent-color:var(--purple);min-width:10px;cursor:pointer}
+#frame{font:13px ui-monospace,monospace;color:#545073;white-space:nowrap}
+#play{min-width:81px}select{border:1px solid #ddd9eb;padding:7px 9px;background:#fff}
+#help{color:var(--mute);font-size:12px}
+#status{margin:auto;position:absolute;inset:0;height:54px;text-align:center;width:fit-content;padding:16px 24px;border-radius:14px;background:white;box-shadow:0 5px 30px #544e7b15}
+[hidden]{display:none!important}
+@media(max-width:890px){.choices button{padding:7px 10px}#help{display:none}h1{font-size:15px}h1 strong{font-size:22px}header small{display:none}header{padding:10px 3%}footer{padding:11px 3%}.row{gap:5px}.controls{gap:0}.controls button{padding:8px 10px}}
+@media(max-width:620px){.label{top:9px;font-size:12px;gap:6px}.label b{font-size:14px;width:24px;height:24px;border-radius:7px}.label small{font-size:9px}h1{font-size:0;gap:0}header{gap:4px}#clips{width:100%;display:grid;grid-template-columns:repeat(6,1fr);font-size:12px}#clips button{padding:8px 1px}#clips+div{display:none}#play{min-width:58px;padding:8px}.timeline{gap:6px}#frame{font-size:11px}select{font-size:12px;padding:7px 4px}.choices button{font-size:12px}}
+</style>
+<header><h1><strong>Hajimi</strong>素体动作对照<small>SHAPEWELD &nbsp; / &nbsp; 24 FPS</small></h1>
+<div class="choices" id="layout"><button data-mode="pair" aria-pressed="true">同步对比</button><button data-mode="solo">只看迁移版</button><button id="reset">复位</button></div></header>
+<main>
+<div class="canvas" id="orbit">
+<section id="legacy"><canvas></canvas><div class="label"><b>A</b><span>原版<small>HAJIMI / 0.8</small></span></div></section>
+<section id="pc"><canvas></canvas><div class="label"><b>C</b><span>原网格迁移版<small>SIROINO / PC</small></span></div></section>
+</div>
+<div id="status">正在加载网格与动作…</div></main>
+<footer>
+<div class="row"><div id="clips" class="choices"></div><div class="controls"><button data-yaw="0">正面</button><button data-yaw="90">侧面</button><button data-yaw="180">背面</button></div></div>
+<div class="row"><button id="play">暂停</button><div class="timeline"><input type="range" id="progress" min="0" value="0" aria-label="动作帧"><output id="frame"></output></div><select id="speed" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1.0×</option></select><div id="help">拖动旋转 · 滚轮缩放 · ⇧ 拖动平移 · 空格暂停</div></div>
+</footer><script>/*BUNDLE*/</script></html>

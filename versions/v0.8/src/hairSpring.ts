@@ -1,0 +1,172 @@
+import {BufferAttribute,DynamicDrawUsage,Group,Matrix4,Mesh,SkinnedMesh,Vector3 as V,MathUtils} from 'three'
+import {meshParts} from './parts'
+import {hairContacts} from './hairContact'
+
+const {clamp,smoothstep}=MathUtils
+
+// Additional spring bones follow the drawn curves, outside the Blender skin.
+// Offsets relative to the animated guide preserve both the silhouette at rest
+// and the corrective keys. Integrate in character space, excluding the orbit.
+function chain(points:V[],frequency:number,limit:number,carry:number){
+  const nodes=points.map(rest=>({
+    rest,goal:new V(),last:new V(),target:new V(),position:new V(),velocity:new V(),offset:new V()
+  }))
+  const delta=new V(),aim=new V(),segment=new V(),inverse=new Matrix4()
+  return {nodes,step(frame:Matrix4,driver:Matrix4,dt:number,reset:boolean){
+    inverse.copy(frame).invert()
+    for(const n of nodes)n.goal.copy(n.rest).applyMatrix4(driver)
+    if(reset){
+      for(const n of nodes){
+        n.last.copy(n.goal)
+        n.position.copy(n.goal)
+        n.velocity.setScalar(0)
+        n.offset.setScalar(0)
+      }
+      return
+    }
+    const count=Math.ceil(dt*120),h=dt/count
+    for(let k=1;k<=count;k++){
+      for(let j=0;j<nodes.length;j++){
+        const n=nodes[j]
+        n.target.lerpVectors(n.last,n.goal,k/count)
+        if(!j){n.position.copy(n.target);continue}
+        const parent=nodes[j-1],u=j/(nodes.length-1)
+        const omega=frequency*(1.4-.55*u)
+        const length=n.target.distanceTo(parent.target)
+        // Spring toward the posed segment with some of its parent's lag.
+        aim.subVectors(parent.position,parent.target).multiplyScalar(.58).add(n.target)
+        delta.subVectors(n.goal,n.last).multiplyScalar((1-carry)/count)
+        n.position.add(delta)
+        n.velocity.addScaledVector(aim.sub(n.position),h*omega*omega)
+          .multiplyScalar(Math.exp(-1.12*h*omega))
+        n.position.addScaledVector(n.velocity,h)
+        // Redistribute stretch along the curl. Limit excursions on spins,
+        // where a rigid lock would otherwise whip across the face.
+        segment.subVectors(n.position,parent.position)
+        if(segment.lengthSq()>1e-10)
+          n.position.lerp(segment.setLength(length).add(parent.position),.52)
+        delta.subVectors(n.position,n.target)
+        const range=limit*u
+        if(delta.lengthSq()>range*range){
+          n.position.copy(n.target).add(delta.setLength(range))
+          const outward=n.velocity.dot(delta)
+          if(outward>0)n.velocity.addScaledVector(delta,-outward/(range*range))
+        }
+      }
+    }
+    for(const n of nodes){
+      n.last.copy(n.goal)
+      n.offset.copy(n.position).applyMatrix4(inverse).sub(delta.copy(n.goal).applyMatrix4(inverse))
+    }
+  }}
+}
+
+function guides(side:number){
+  const point=(x:number,y:number,z:number)=>new V(x*side,y,z)
+  const rear=(width:number,depth:number,speed:number,reach:number)=>
+    chain(Array.from({length:6},(_,i)=>{
+      const u=i/5
+      return point(.55+(width-.55)*Math.sin(u*1.78),-.52-4.68*u,-.65-depth*Math.sin(u*1.68))
+    }),speed,reach,.71)
+  return [
+    rear(1.45,.63,13.6,.63),
+    rear(2.58,1.05,11.8,.84),
+    rear(3.16,1.94,10.6,1.02),
+    chain([point(.7,-.52,.28),point(.64,-1.2,.62),point(.48,-1.9,.79),point(.81,-2.7,.58)],18,.27,.58),
+    chain([point(.71,.48,.31),point(.78,-.06,.43),point(.74,-.61,.4)],26,.06,.45)
+  ]
+}
+
+// Use a continuous field across neighbouring locks, including the duplicated
+// edge vertices and the thin painted flyaways that branch from larger curls.
+function weights(mesh:Mesh,fringe:boolean,chains:ReturnType<typeof chain>[]){
+  const p=mesh.geometry.getAttribute('position'),n=p.count
+  const spring=new BufferAttribute(new Float32Array(n*3),3).setUsage(DynamicDrawUsage)
+  mesh.geometry.setAttribute('springOffset',spring)
+  const values=chains.flatMap(chain=>chain.nodes.map(node=>node.offset))
+  const first=chains.map(c=>values.indexOf(c.nodes[0].offset))
+  const indices=new Uint8Array(n*2),blend=new Float32Array(n*4)
+  const front=new Uint8Array(n),moving:number[]=[]
+  for(let i=0;i<n;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i),side=x<0?0:5
+    const a=Math.abs(x)
+    if(!fringe&&y>=-.48)continue
+    if(fringe&&y>=.76)continue
+    moving.push(i)
+    // Shoulder curls are the only forward locks below the earlobes.
+    const curl=z>-.185
+    front[i]=Number(curl)
+    const depth=smoothstep(-z+.28*a,.93,3.46)*2
+    const near=Math.min(1,Math.floor(depth))
+    const layer=fringe?smoothstep(a,.35,.7):depth-near
+    const left=fringe?10:side+(curl?3:near)
+    const right=fringe?side+4:curl?left:left+1
+    const t=fringe?clamp((.76-y)/.86,0,1)*2:curl?clamp((-.52-y)/2.18,0,1)*3:clamp((-.52-y)/4.68,0,1)*5
+    const s=fringe?clamp((.48-y)/1.09,0,1)*2:t
+    const bind=(slot:number,id:number,u:number,w:number)=>{
+      const j=Math.min(Math.floor(u),chains[id].nodes.length-2)
+      indices[2*i+slot]=first[id]+j
+      blend[4*i+2*slot]=w*(1-u+j)
+      blend[4*i+2*slot+1]=w*(u-j)
+    }
+    bind(0,left,t,1-layer)
+    bind(1,right,s,layer)
+  }
+  const ids=Uint32Array.from(moving)
+  return {spring,ids,front,write(gain:number){
+    const out=spring.array
+    for(let k=0;k<ids.length;k++){
+      const i=ids[k],l=indices[i*2],r=indices[i*2+1]
+      const a=values[l],b=values[l+1],c=values[r],d=values[r+1]
+      const u=blend[4*i],v=blend[4*i+1],w=blend[4*i+2],z=blend[4*i+3]
+      out[i*3]=gain*(a.x*u+b.x*v+c.x*w+d.x*z)
+      out[i*3+1]=gain*(a.y*u+b.y*v+c.y*w+d.y*z)
+      out[i*3+2]=gain*(a.z*u+b.z*v+c.z*w+d.z*z)
+      if(fringe){
+        // Constrain the stroke to slide around the face. An inward impulse
+        // on the central lock can otherwise take its thin edge under the skin.
+        const x=p.getX(i),y=p.getY(i)-.15,z=p.getZ(i)
+        const dx=out[i*3],dy=out[i*3+1],dz=out[i*3+2]
+        const r2=x*x+y*y+z*z
+        const clearance=.35+.72*(1-smoothstep(Math.abs(x),.22,.54))
+        const radial=clearance*Math.sqrt(r2*(dx*dx+dy*dy+dz*dz))
+        const correction=Math.max(0,radial-x*dx-y*dy-z*dz)/Math.max(.01,r2)
+        out[i*3]+=correction*x
+        out[i*3+1]+=correction*y
+        out[i*3+2]+=correction*z
+      }
+    }
+    spring.needsUpdate=true
+  }}
+}
+
+export function hairSpring(model:Group){
+  const parts=meshParts(model),hair=parts.get('Hair') as SkinnedMesh,fringe=parts.get('Fringe')!
+  // One shared centre guide keeps the seam on the forehead closed.
+  const centre=chain([new V(0,.76,.69),new V(0,.38,.82),new V(0,-.1,.84)],30,.032,.38)
+  const chains=[...guides(-1),...guides(1),centre]
+  const long=weights(hair,false,chains),bangs=weights(fringe,true,chains)
+  const contact=hairContacts(parts,long)
+  const root=new Matrix4(),frame=new Matrix4(),head=new Matrix4(),driver=new Matrix4()
+  let ready=false
+  return (dt:number,live:boolean,pose=0)=>{
+    model.updateWorldMatrix(true,false)
+    model.updateMatrixWorld(true)
+    root.copy(model.matrixWorld).invert()
+    frame.multiplyMatrices(root,hair.matrixWorld)
+    head.multiplyMatrices(root,fringe.matrixWorld)
+    // Include some real head motion even when the neck corrective counter-
+    // rotates the heavy lengths during a dance.
+    driver.copy(frame)
+    for(let i=0;i<16;i++)driver.elements[i]+=.48*(head.elements[i]-frame.elements[i])
+    const reset=!ready||!live||dt<=0||dt>.1
+    for(let i=0;i<chains.length;i++){
+      const short=i%5===4||chains[i]===centre
+      chains[i].step(short?head:frame,short?head:driver,dt,reset)
+    }
+    ready=live
+    bangs.write(1)
+    long.write(1-pose)
+    contact(dt,reset,pose)
+  }
+}

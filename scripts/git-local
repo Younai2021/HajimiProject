@@ -1,0 +1,12 @@
+#!/bin/sh
+# Use the project's local Git directory without changing other shells or projects.
+set -eu
+root=$(CDPATH= cd "$(dirname "$0")/.." && pwd -P)
+if [ -f "$root/.hajimi.git/HEAD" ]; then
+    export GIT_DIR="$root/.hajimi.git" GIT_WORK_TREE="$root"
+    export PATH="$GIT_DIR/bin:$PATH"
+elif [ ! -e "$root/.git" ]; then
+    echo "No local Git repository found under $root" >&2
+    exit 1
+fi
+exec git "$@"

@@ -1,0 +1,809 @@
+{
+  "character": "哈基米",
+  "language": "zh-CN",
+  "generator": "HachiMic",
+  "voiceId": "kimi",
+  "voiceName": "预设音色1-哈基米",
+  "synthetic": true,
+  "sampleRateHz": 24000,
+  "channels": 1,
+  "encoding": "WAV PCM_S16LE",
+  "timingNotes": "每个 WAV 从 0 毫秒起算。逐字区间根据本地听写、声谱和试听估计，空档可含停顿或换气。实际口型需按动作微调。",
+  "stylesNote": "活泼和软糯均为同一音色独立合成，以断句、语速和选段区分。按组调整响度，软糯版另轻微收敛高频。",
+  "lines": [
+    {
+      "id": "01",
+      "title": "打招呼",
+      "text": "嗨，我是哈基米！",
+      "emotion": "开心",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "活泼/01-打招呼.wav",
+          "samples": 47040,
+          "durationMs": 1960.0,
+          "syllables": [
+            {
+              "char": "嗨",
+              "startMs": 80,
+              "endMs": 400
+            },
+            {
+              "char": "我",
+              "startMs": 830,
+              "endMs": 950
+            },
+            {
+              "char": "是",
+              "startMs": 950,
+              "endMs": 1100
+            },
+            {
+              "char": "哈",
+              "startMs": 1100,
+              "endMs": 1300
+            },
+            {
+              "char": "基",
+              "startMs": 1300,
+              "endMs": 1470
+            },
+            {
+              "char": "米",
+              "startMs": 1470,
+              "endMs": 1840
+            }
+          ],
+          "source": {
+            "text": "嗨，我是哈基米！",
+            "seed": 1451616384,
+            "speed": 1.0
+          },
+          "levelLUFS": -19.0,
+          "truePeakDBTP": -2.5
+        },
+        {
+          "style": "软糯",
+          "file": "软糯/01-打招呼.wav",
+          "samples": 48690,
+          "durationMs": 2028.75,
+          "syllables": [
+            {
+              "char": "嗨",
+              "startMs": 80,
+              "endMs": 350
+            },
+            {
+              "char": "我",
+              "startMs": 780,
+              "endMs": 910
+            },
+            {
+              "char": "是",
+              "startMs": 910,
+              "endMs": 1070
+            },
+            {
+              "char": "哈",
+              "startMs": 1070,
+              "endMs": 1270
+            },
+            {
+              "char": "基",
+              "startMs": 1270,
+              "endMs": 1480
+            },
+            {
+              "char": "米",
+              "startMs": 1480,
+              "endMs": 1830
+            }
+          ],
+          "source": {
+            "text": "嗨，我是哈基米……",
+            "seed": 15229323,
+            "speed": 0.92
+          },
+          "levelLUFS": -20.8,
+          "truePeakDBTP": -5.4
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "title": "在叫我吗",
+      "text": "咦？你在叫我吗？",
+      "emotion": "好奇",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "活泼/02-在叫我吗.wav",
+          "samples": 44400,
+          "durationMs": 1850.0,
+          "syllables": [
+            {
+              "char": "咦",
+              "startMs": 90,
+              "endMs": 440
+            },
+            {
+              "char": "你",
+              "startMs": 860,
+              "endMs": 980
+            },
+            {
+              "char": "在",
+              "startMs": 980,
+              "endMs": 1110
+            },
+            {
+              "char": "叫",
+              "startMs": 1110,
+              "endMs": 1320
+            },
+            {
+              "char": "我",
+              "startMs": 1320,
+              "endMs": 1460
+            },
+            {
+              "char": "吗",
+              "startMs": 1460,
+              "endMs": 1740
+            }
+          ],
+          "source": {
+            "text": "咦？你在叫我吗？",
+            "seed": 1073253672,
+            "speed": 1.0
+          },
+          "levelLUFS": -19.0,
+          "truePeakDBTP": -7.1
+        },
+        {
+          "style": "软糯",
+          "file": "软糯/02-在叫我吗.wav",
+          "samples": 47016,
+          "durationMs": 1959.0,
+          "syllables": [
+            {
+              "char": "咦",
+              "startMs": 80,
+              "endMs": 390
+            },
+            {
+              "char": "你",
+              "startMs": 760,
+              "endMs": 1020
+            },
+            {
+              "char": "在",
+              "startMs": 1020,
+              "endMs": 1190
+            },
+            {
+              "char": "叫",
+              "startMs": 1190,
+              "endMs": 1420
+            },
+            {
+              "char": "我",
+              "startMs": 1420,
+              "endMs": 1590
+            },
+            {
+              "char": "吗",
+              "startMs": 1590,
+              "endMs": 1850
+            }
+          ],
+          "source": {
+            "text": "咦……你，在叫我吗？",
+            "seed": 897341856,
+            "speed": 0.9
+          },
+          "levelLUFS": -20.8,
+          "truePeakDBTP": -8.1
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "title": "小鱼干",
+      "text": "哇！这么多小鱼干！",
+      "emotion": "惊喜",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "活泼/03-小鱼干.wav",
+          "samples": 48480,
+          "durationMs": 2020.0,
+          "syllables": [
+            {
+              "char": "哇",
+              "startMs": 90,
+              "endMs": 400
+            },
+            {
+              "char": "这",
+              "startMs": 930,
+              "endMs": 1060
+            },
+            {
+              "char": "么",
+              "startMs": 1060,
+              "endMs": 1160
+            },
+            {
+              "char": "多",
+              "startMs": 1160,
+              "endMs": 1320
+            },
+            {
+              "char": "小",
+              "startMs": 1320,
+              "endMs": 1530
+            },
+            {
+              "char": "鱼",
+              "startMs": 1530,
+              "endMs": 1660
+            },
+            {
+              "char": "干",
+              "startMs": 1660,
+              "endMs": 1920
+            }
+          ],
+          "source": {
+            "text": "哇！这么多小鱼干！",
+            "seed": 1616365736,
+            "speed": 1.0
+          },
+          "levelLUFS": -19.0,
+          "truePeakDBTP": -4.0
+        },
+        {
+          "style": "软糯",
+          "file": "软糯/03-小鱼干.wav",
+          "samples": 42659,
+          "durationMs": 1777.458,
+          "syllables": [
+            {
+              "char": "哇",
+              "startMs": 90,
+              "endMs": 390
+            },
+            {
+              "char": "这",
+              "startMs": 490,
+              "endMs": 660
+            },
+            {
+              "char": "么",
+              "startMs": 660,
+              "endMs": 790
+            },
+            {
+              "char": "多",
+              "startMs": 790,
+              "endMs": 940
+            },
+            {
+              "char": "小",
+              "startMs": 940,
+              "endMs": 1150
+            },
+            {
+              "char": "鱼",
+              "startMs": 1150,
+              "endMs": 1360
+            },
+            {
+              "char": "干",
+              "startMs": 1360,
+              "endMs": 1620
+            }
+          ],
+          "source": {
+            "text": "哇……这么多小鱼干。",
+            "seed": 410334375,
+            "speed": 0.92
+          },
+          "levelLUFS": -20.8,
+          "truePeakDBTP": -5.6
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "title": "真好吃",
+      "text": "啊呜……真好吃！",
+      "emotion": "满足",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "活泼/04-真好吃.wav",
+          "samples": 49798,
+          "durationMs": 2074.917,
+          "syllables": [
+            {
+              "char": "啊",
+              "startMs": 70,
+              "endMs": 370
+            },
+            {
+              "char": "呜",
+              "startMs": 370,
+              "endMs": 660
+            },
+            {
+              "char": "真",
+              "startMs": 1140,
+              "endMs": 1380
+            },
+            {
+              "char": "好",
+              "startMs": 1380,
+              "endMs": 1600
+            },
+            {
+              "char": "吃",
+              "startMs": 1600,
+              "endMs": 1910
+            }
+          ],
+          "source": {
+            "text": "啊呜，真好吃～",
+            "seed": 434235897,
+            "speed": 0.91
+          },
+          "levelLUFS": -19.0,
+          "truePeakDBTP": -5.2
+        },
+        {
+          "style": "软糯",
+          "file": "软糯/04-真好吃.wav",
+          "samples": 39480,
+          "durationMs": 1645.0,
+          "syllables": [
+            {
+              "char": "啊",
+              "startMs": 80,
+              "endMs": 360
+            },
+            {
+              "char": "呜",
+              "startMs": 360,
+              "endMs": 590
+            },
+            {
+              "char": "真",
+              "startMs": 640,
+              "endMs": 880
+            },
+            {
+              "char": "好",
+              "startMs": 880,
+              "endMs": 1130
+            },
+            {
+              "char": "吃",
+              "startMs": 1130,
+              "endMs": 1480
+            }
+          ],
+          "source": {
+            "text": "啊呜～真好吃……",
+            "seed": 1897369227,
+            "speed": 0.92
+          },
+          "levelLUFS": -20.8,
+          "truePeakDBTP": -9.0
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "title": "没偷吃",
+      "text": "不不不，我没偷吃！",
+      "emotion": "心虚",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "活泼/05-没偷吃.wav",
+          "samples": 40800,
+          "durationMs": 1700.0,
+          "syllables": [
+            {
+              "char": "不",
+              "startMs": 90,
+              "endMs": 190
+            },
+            {
+              "char": "不",
+              "startMs": 190,
+              "endMs": 310
+            },
+            {
+              "char": "不",
+              "startMs": 310,
+              "endMs": 540
+            },
+            {
+              "char": "我",
+              "startMs": 850,
+              "endMs": 940
+            },
+            {
+              "char": "没",
+              "startMs": 940,
+              "endMs": 1110
+            },
+            {
+              "char": "偷",
+              "startMs": 1110,
+              "endMs": 1300
+            },
+            {
+              "char": "吃",
+              "startMs": 1300,
+              "endMs": 1580
+            }
+          ],
+          "source": {
+            "text": "不不不，我没偷吃！",
+            "seed": 1568326750,
+            "speed": 1.0
+          },
+          "levelLUFS": -19.0,
+          "truePeakDBTP": -4.3
+        },
+        {
+          "style": "软糯",
+          "file": "软糯/05-没偷吃.wav",
+          "samples": 51063,
+          "durationMs": 2127.625,
+          "syllables": [
+            {
+              "char": "不",
+              "startMs": 70,
+              "endMs": 220
+            },
+            {
+              "char": "不",
+              "startMs": 220,
+              "endMs": 410
+            },
+            {
+              "char": "不",
+              "startMs": 410,
+              "endMs": 620
+            },
+            {
+              "char": "我",
+              "startMs": 1030,
+              "endMs": 1170
+            },
+            {
+              "char": "没",
+              "startMs": 1170,
+              "endMs": 1390
+            },
+            {
+              "char": "偷",
+              "startMs": 1390,
+              "endMs": 1630
+            },
+            {
+              "char": "吃",
+              "startMs": 1630,
+              "endMs": 2000
+            }
+          ],
+          "source": {
+            "text": "不不不，我……没偷吃。",
+            "seed": 666613091,
+            "speed": 0.9
+          },
+          "levelLUFS": -20.8,
+          "truePeakDBTP": -6.7
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "title": "被发现",
+      "text": "欸？我嘴边有鱼干吗？",
+      "emotion": "疑惑",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "活泼/06-被发现.wav",
+          "samples": 45040,
+          "durationMs": 1876.667,
+          "syllables": [
+            {
+              "char": "欸",
+              "startMs": 60,
+              "endMs": 340
+            },
+            {
+              "char": "我",
+              "startMs": 670,
+              "endMs": 770
+            },
+            {
+              "char": "嘴",
+              "startMs": 770,
+              "endMs": 920
+            },
+            {
+              "char": "边",
+              "startMs": 920,
+              "endMs": 1080
+            },
+            {
+              "char": "有",
+              "startMs": 1080,
+              "endMs": 1230
+            },
+            {
+              "char": "鱼",
+              "startMs": 1230,
+              "endMs": 1390
+            },
+            {
+              "char": "干",
+              "startMs": 1390,
+              "endMs": 1550
+            },
+            {
+              "char": "吗",
+              "startMs": 1550,
+              "endMs": 1740
+            }
+          ],
+          "source": {
+            "text": "欸？我嘴边有鱼干吗？！",
+            "seed": 580269261,
+            "speed": 1.02
+          },
+          "levelLUFS": -19.0,
+          "truePeakDBTP": -4.4
+        },
+        {
+          "style": "软糯",
+          "file": "软糯/06-被发现.wav",
+          "samples": 55560,
+          "durationMs": 2315.0,
+          "syllables": [
+            {
+              "char": "欸",
+              "startMs": 80,
+              "endMs": 300
+            },
+            {
+              "char": "我",
+              "startMs": 830,
+              "endMs": 920
+            },
+            {
+              "char": "嘴",
+              "startMs": 920,
+              "endMs": 1170
+            },
+            {
+              "char": "边",
+              "startMs": 1170,
+              "endMs": 1360
+            },
+            {
+              "char": "有",
+              "startMs": 1360,
+              "endMs": 1540
+            },
+            {
+              "char": "鱼",
+              "startMs": 1540,
+              "endMs": 1700
+            },
+            {
+              "char": "干",
+              "startMs": 1700,
+              "endMs": 1890
+            },
+            {
+              "char": "吗",
+              "startMs": 1890,
+              "endMs": 2150
+            }
+          ],
+          "source": {
+            "text": "欸，我嘴边有鱼干吗……？",
+            "seed": 1329904061,
+            "speed": 0.92
+          },
+          "levelLUFS": -20.8,
+          "truePeakDBTP": -5.2
+        }
+      ]
+    },
+    {
+      "id": "07",
+      "title": "好困呀",
+      "text": "喵呜……好困呀。",
+      "emotion": "犯困",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "活泼/07-好困呀.wav",
+          "samples": 50454,
+          "durationMs": 2102.25,
+          "syllables": [
+            {
+              "char": "喵",
+              "startMs": 80,
+              "endMs": 420
+            },
+            {
+              "char": "呜",
+              "startMs": 420,
+              "endMs": 680
+            },
+            {
+              "char": "好",
+              "startMs": 1060,
+              "endMs": 1310
+            },
+            {
+              "char": "困",
+              "startMs": 1310,
+              "endMs": 1620
+            },
+            {
+              "char": "呀",
+              "startMs": 1620,
+              "endMs": 1910
+            }
+          ],
+          "source": {
+            "text": "喵呜！好困呀～",
+            "seed": 2130944628,
+            "speed": 1.02
+          },
+          "levelLUFS": -19.0,
+          "truePeakDBTP": -4.2
+        },
+        {
+          "style": "软糯",
+          "file": "软糯/07-好困呀.wav",
+          "samples": 69271,
+          "durationMs": 2886.292,
+          "syllables": [
+            {
+              "char": "喵",
+              "startMs": 90,
+              "endMs": 700
+            },
+            {
+              "char": "呜",
+              "startMs": 700,
+              "endMs": 1190
+            },
+            {
+              "char": "好",
+              "startMs": 1580,
+              "endMs": 1920
+            },
+            {
+              "char": "困",
+              "startMs": 1920,
+              "endMs": 2330
+            },
+            {
+              "char": "呀",
+              "startMs": 2330,
+              "endMs": 2750
+            }
+          ],
+          "source": {
+            "text": "喵呜……好困呀。",
+            "seed": 1873049177,
+            "speed": 0.92
+          },
+          "levelLUFS": -20.8,
+          "truePeakDBTP": -8.6
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "title": "晚安",
+      "text": "晚安，明天见！",
+      "emotion": "道别",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "活泼/08-晚安.wav",
+          "samples": 32400,
+          "durationMs": 1350.0,
+          "syllables": [
+            {
+              "char": "晚",
+              "startMs": 90,
+              "endMs": 290
+            },
+            {
+              "char": "安",
+              "startMs": 290,
+              "endMs": 540
+            },
+            {
+              "char": "明",
+              "startMs": 720,
+              "endMs": 880
+            },
+            {
+              "char": "天",
+              "startMs": 880,
+              "endMs": 1030
+            },
+            {
+              "char": "见",
+              "startMs": 1030,
+              "endMs": 1230
+            }
+          ],
+          "source": {
+            "text": "晚安！明天见！",
+            "seed": 1388871712,
+            "speed": 1.0
+          },
+          "levelLUFS": -19.0,
+          "truePeakDBTP": -3.1
+        },
+        {
+          "style": "软糯",
+          "file": "软糯/08-晚安.wav",
+          "samples": 43818,
+          "durationMs": 1825.75,
+          "syllables": [
+            {
+              "char": "晚",
+              "startMs": 80,
+              "endMs": 300
+            },
+            {
+              "char": "安",
+              "startMs": 300,
+              "endMs": 560
+            },
+            {
+              "char": "明",
+              "startMs": 960,
+              "endMs": 1150
+            },
+            {
+              "char": "天",
+              "startMs": 1150,
+              "endMs": 1350
+            },
+            {
+              "char": "见",
+              "startMs": 1350,
+              "endMs": 1640
+            }
+          ],
+          "source": {
+            "text": "晚安，明天见……",
+            "seed": 931223998,
+            "speed": 0.88
+          },
+          "levelLUFS": -20.8,
+          "truePeakDBTP": -5.4
+        }
+      ]
+    }
+  ]
+}
