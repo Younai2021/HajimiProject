@@ -2,30 +2,16 @@ import * as T from 'three'
 import {blenderCharacter,bodyPreview,type BodyDetails} from './blender'
 import {pcCharacter} from './siroino'
 import {fullOutfit} from './outfit'
-import {toonSkin} from './hdSkin'
+import {pcSkin,skinSeams} from './pcSkin'
 import {pcBodice} from './pcBodice'
 import {pcFootwear} from './pcFootwear'
 import {pcSkirt} from './pcSkirt'
 import {pcSleeves} from './pcSleeves'
 
-function complexion(base:Float32Array){
-  const ivory=new T.Color('#ffeadf'),rose=new T.Color('#edaaae')
-  const paint=new T.Color(),rgb=new Float32Array(base.length)
-  for(let j=0;j<base.length;j+=3){
-    const x=Math.abs(base[j]),y=base[j+1]
-    const knee=.21*Math.exp(-((y+6.73)**2)/.086)
-    const elbow=.18*Math.exp(-((x-2.24)**2)/.06)
-    const hand=.16*T.MathUtils.smoothstep(x,3.52,4.22)
-    const foot=.16*T.MathUtils.smoothstep(-y,9.95,10.6)
-    paint.copy(ivory).lerp(rose,.055+knee+elbow+hand+foot).toArray(rgb,j)
-  }
-  return new T.BufferAttribute(rgb,3)
-}
-
-export function pcAvatar(iris?:T.Texture){
+export function pcAvatar(iris?:T.Texture,ready?:()=>void){
   const {patterns, ...avatar}=blenderCharacter(iris,undefined,true)
   const {model}=avatar
-  const preview=bodyPreview(model),pc=pcCharacter(model)
+  const preview=bodyPreview(model),pc=pcCharacter(model,skinSeams)
   const root=new T.Group()
   root.name='Siroino PC · 衣装'
   model.add(root)
@@ -35,8 +21,8 @@ export function pcAvatar(iris?:T.Texture){
   const ctx={...pc.binding,parts:patterns,root}
   const footwear=pcFootwear(ctx)
   const garments=[pcBodice(ctx),pcSkirt(ctx),pcSleeves(ctx),footwear]
-  const g=pc.mesh.geometry,full=g.index!,clay=pc.mesh.material,skin=toonSkin()
-  g.setAttribute('color',complexion(ctx.base))
+  const g=pc.mesh.geometry,full=g.index!,clay=pc.mesh.material
+  const {skin,faces,shadow,update}=pcSkin(model,ctx,g,ready)
   const indices=new Map<number,T.BufferAttribute>()
   let outfit={...fullOutfit},last=-1
   function display(show:boolean,details:BodyDetails={}){
@@ -56,7 +42,7 @@ export function pcAvatar(iris?:T.Texture){
       const list:number[]=[],f=ctx.faces
       for(let j=0;j<f.length;j+=3){
         const a=f[j],b=f[j+1],c=f[j+2]
-        if(!garments.some(item=>item.covered?.(a,b,c,outfit)))list.push(a,b,c)
+        if(!garments.some(item=>item.covered?.(a,b,c,outfit)))list.push(faces[j],faces[j+1],faces[j+2])
       }
       indices.set(key,new T.Uint16BufferAttribute(list,1))
     }
@@ -71,6 +57,7 @@ export function pcAvatar(iris?:T.Texture){
     chest.set(m[i],m[i+1],m[i+2],m[i+3],m[i+4],m[i+5],m[i+6],m[i+7],
       m[i+8],m[i+9],m[i+10],m[i+11],0,0,0,1)
     for(const garment of garments)garment.update(outfit)
+    update()
     model.position.y=footwear.lift!()
     last=version
   }
@@ -78,5 +65,5 @@ export function pcAvatar(iris?:T.Texture){
   // Bind the hair probes at rest even when the user first opens a posed
   // mannequin or changes display mode while an action is already playing.
   avatar.updateHair(0,false)
-  return {...avatar,pc,root,display,dress}
+  return {...avatar,pc,root,display,dress,shadow}
 }

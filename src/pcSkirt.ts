@@ -40,7 +40,9 @@ function lining(ctx:GarmentContext){
   }
   function covered(a:number,b:number,c:number){
     const center=-(base[3*a+1]+base[3*b+1]+base[3*c+1])/3
-    return center>3.425&&center<4.72
+    const front=(i:number)=>base[i*3+2]>.54&&abs(base[i*3])<.45
+    const hem=front(a)&&front(b)&&front(c)?3.59:3.425
+    return center>hem&&center<4.72
   }
   for(let i=0;i<faces.length;i+=3){
     const a=faces[i],b=faces[i+1],c=faces[i+2]
@@ -172,7 +174,11 @@ export function pcSkirt(ctx:GarmentContext):Garment{
     const waist=1-smooth(d,3.25,4.54)
     const tab=smooth(d,5.22,5.89)*smooth(z,.01,.20)*(1-smooth(r,1.55,1.90))
     rest[j]=x*(1+.067*(1-smooth(d,3.91,5.2)))
-    rest[j+1]=y
+    // Ease the front V below the fitted navel. Carry the centre jewel
+    // and both edges of the gold piping together, fading before the pleats.
+    const ease=.185*(1-smooth(r,.08,.59))*smooth(z,.155,.30)
+      *smooth(d,2.74,3.02)*(1-smooth(d,3.60,4.38))
+    rest[j+1]=y-ease
     rest[j+2]=.198
       +.036*smooth(z,.13,.47)*smooth(d,3.91,4.39)*(1-smooth(d,4.67,5.12))
       +.045*smooth(z,.1,.35)*(1-smooth(d,2.85,3.13))

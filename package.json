@@ -11,6 +11,7 @@
     "outfit:check": "node tests/check-pc-outfits.mjs",
     "outfit:blend": "node scripts/pc-dressed.mjs",
     "body:create": "node scripts/siroino.mjs create",
+    "body:skin": "node scripts/siroino.mjs skin",
     "body:check": "node scripts/siroino.mjs check",
     "blender": "node scripts/blender.mjs && npm run build",
     "blender:create": "node scripts/blender.mjs --create",

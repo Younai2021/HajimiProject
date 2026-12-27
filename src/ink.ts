@@ -2,7 +2,7 @@ import * as T from 'three'
 
 // A screen-space outline stays fine at full length and keeps the eye paint intact.
 // Recover depth differences in model units for both straight and overhead views.
-export function inkPass(renderer:T.WebGLRenderer,world:T.Scene,camera:T.OrthographicCamera,ground?:T.Scene){
+export function inkPass(renderer:T.WebGLRenderer,world:T.Scene,camera:T.OrthographicCamera,ground?:T.Scene,shadow?:(renderer:T.WebGLRenderer,scene:T.Scene)=>void){
   const target=new T.WebGLRenderTarget(1,1,{depthBuffer:true,stencilBuffer:true,samples:4})
   target.depthTexture=new T.DepthTexture(1,1,T.UnsignedInt248Type)
   target.depthTexture.format=T.DepthStencilFormat
@@ -85,6 +85,7 @@ export function inkPass(renderer:T.WebGLRenderer,world:T.Scene,camera:T.Orthogra
     uniforms.cutoff.value=Math.max(.05,(camera.top-camera.bottom)*width/projected*5.4)
     const m=camera.projectionMatrix.elements
     uniforms.depthRatio.value=(m[15]-m[11]*camera.far)/(m[15]-m[11]*camera.near)
+    shadow?.(renderer,world)
     renderer.setRenderTarget(target)
     renderer.render(world,camera)
     renderer.setRenderTarget(null)

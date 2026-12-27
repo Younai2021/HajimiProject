@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {terminalJoint} from './hdRig'
 import {meshParts} from './parts'
+import {standingFinger} from './pcStance'
 
 export const handModes=['natural','fist','open','soft'] as const
 export type HandMode=typeof handModes[number]
@@ -86,26 +87,35 @@ export function pcFingers(controls:HandControls,names:string[],base:Float32Array
     const hinges=h.joints.map((j,k)=>{
       const p=new T.Vector3().fromArray(pivots[k]);p.x*=h.sign
       const id=names.indexOf(fingers[j.digit]+segments[j.segment]+'_'+h.side)
-      return {j,id,p,fit:p.clone().sub(wrist).multiplyScalar(scale).add(fit)}
+      const relaxed=standingFinger(j.digit,j.segment,h.sign)
+      return {j,id,p,fit:p.clone().sub(wrist).multiplyScalar(scale).add(fit),relaxed}
     })
     return {h,hinges,hand:names.indexOf('Hand_'+h.side)}
   })
   const source=new T.Matrix4(),parent=new T.Matrix4(),current=new T.Matrix4(),target=new T.Matrix4()
-  const q=new T.Quaternion(),v=new T.Vector3()
+  const q=new T.Quaternion(),goal=new T.Quaternion(),v=new T.Vector3()
   function read(m:Float32Array,id:number,out:T.Matrix4){
     const k=id*12
     out.set(m[k],m[k+1],m[k+2],m[k+3],m[k+4],m[k+5],m[k+6],m[k+7],m[k+8],m[k+9],m[k+10],m[k+11],0,0,0,1)
   }
-  return (m:Float32Array,raw:boolean)=>{
+  return (m:Float32Array,raw:boolean,stance=0,reference=m)=>{
     for(const {h,hinges,hand} of rigs){
-      if(!h.active)continue
-      for(const {j,id,p,fit} of hinges){
-        if(!j.segment){read(m,hand,source);parent.copy(source)}
-        read(m,id,current)
+      if(!stance&&!h.active)continue
+      for(const {j,id,p,fit,relaxed} of hinges){
+        if(!j.segment){read(reference,hand,source);read(m,hand,parent)}
+        read(reference,id,current)
         // Recover the clip's relative rotation before overriding its matrix.
         target.copy(source).invert().multiply(current)
         source.copy(current)
-        q.setFromRotationMatrix(target).normalize().slerp(j.q,j.weight)
+        q.setFromRotationMatrix(target).normalize()
+        if(stance){
+          // Preserve the thumb's native opposition. Manual gestures always
+          // override the illustrated shape and release to it independently.
+          goal.copy(relaxed)
+          if(j.digit===4)goal.multiply(q)
+          q.slerp(goal,stance)
+        }
+        q.slerp(j.q,j.weight)
         const pivot=raw?p:fit
         target.makeRotationFromQuaternion(q)
         target.setPosition(v.copy(pivot).applyQuaternion(q).negate().add(pivot))

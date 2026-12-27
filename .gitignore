@@ -6,6 +6,7 @@
 # Dependencies, builds and editor backups
 node_modules/
 dist/
+/video/
 .vite/
 coverage/
 *.tsbuildinfo

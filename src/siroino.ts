@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {handControls,pcFingers} from './handGesture'
+import {standingArms} from './pcStance'
 import type {IdlePose} from './naturalIdle'
 import { decode } from './buffers'
 import { studioClay } from './hdSkin'
@@ -11,17 +12,34 @@ const floats=(s:string)=>new Float32Array(decode(s))
 
 /** PC skeleton animation in model space, with sparse Blender fold corrections.
  * Rest reads the fit. Original reads the untouched PC in the same units. */
-export function pcSurface(){
+export function pcSurface(seams?:Uint16Array){
   const base=floats(source.position),weights=floats(source.weight)
   const original=floats(source.original)
   const joints=new Uint8Array(decode(source.skin))
-  const g=new T.BufferGeometry(),coords=base.slice()
-  const position=new T.BufferAttribute(coords,3).setUsage(T.DynamicDrawUsage)
+  const g=new T.BufferGeometry(),points=new Float32Array(base.length+3*(seams?.length??0))
+  const coords=points.subarray(0,base.length)
+  coords.set(base)
+  const position=new T.BufferAttribute(points,3).setUsage(T.DynamicDrawUsage)
   g.setAttribute('position',position)
   g.setAttribute('recess',new T.BufferAttribute(new Float32Array(position.count),1))
   g.setIndex(new T.BufferAttribute(new Uint16Array(decode(source.faces)),1))
   const fullTopology=g.index!
-  g.computeVertexNormals()
+  // Smooth across the complete, welded PC surface. Append UV copies only
+  // after deformation so the rig, collision probes and fold indices stay intact.
+  function refreshSurface(){
+    const drawIndex=g.index
+    g.setIndex(fullTopology)
+    g.computeVertexNormals()
+    g.setIndex(drawIndex)
+    if(seams){
+      const normal=g.getAttribute('normal') as T.BufferAttribute
+      for(let i=0,j=base.length/3;i<seams.length;i++,j++){
+        position.copyAt(j,position,seams[i])
+        normal.copyAt(j,normal,seams[i])
+      }
+    }
+  }
+  refreshSurface()
   g.computeBoundingSphere()
   const mesh=new T.Mesh(g,studioClay())
   mesh.name='SiroinoSotai_PC'
@@ -69,7 +87,7 @@ export function pcSurface(){
     if(shift){
       // Rotate each leg about its own ankle. Leave feet and toes untouched.
       for(const {side,sign,leg} of sides){
-        rotateAt('Foot_'+side,sign*.495019,-10.116833,-.079321,-.019*shift)
+        rotateAt('Foot_'+side,sign*.481431,-10.11262,-.069686,-.019*shift)
         adjust(leg)
       }
       rotateAt('Hips',0,-3.902651,.393404,.016*shift)
@@ -81,17 +99,19 @@ export function pcSurface(){
       const {side,sign,forearm,hand}=sides[arm<0||wrist<0?1:0]
       rotateAt('LowerArm_'+side,sign*2.235718,-1.460725,-.068983,.104*arm,-.21*Math.abs(arm))
       adjust(forearm);adjust(hand)
-      rotateAt('Hand_'+side,sign*3.68644,-1.46073,-.055885,.14*wrist)
+      rotateAt('Hand_'+side,sign*3.68644,-1.46073,-.062179,.14*wrist)
       adjust(hand)
     }
   }
   let last='Rest',previous=0,previousIdle:IdlePose|undefined
+  let previousStance=0
+  const mannequin=new Float32Array(stride),fitArms=standingArms(source.bones)
   let matrices:Float32Array,rows:Int16Array
   const hands=handControls(),applyFingers=pcFingers(hands,source.bones,base,original)
   let handVersion=0
   // Preserve untouched bind vertices exactly, including the opposite hand.
   const fingerSide=source.bones.map(name=>/^(Index|Middle|Ring|Little|Thumb)/.test(name)?(name.endsWith('_L')?1:2):0)
-  const mask=new Uint8Array(position.count)
+  const mask=new Uint8Array(base.length/3)
   for(let j=0;j<joints.length;j++)if(weights[j])mask[Math.floor(j/count)]|=fingerSide[joints[j]]
   function deform(points=base,only=0){
     for(let i=0,j=0;i<base.length;i+=3){
@@ -118,9 +138,10 @@ export function pcSurface(){
     }
   }
   function duration(id:string){return id==='Rest'||id==='Original'?0:(clips[id].ticks-1)/source.fps}
-  function sample(id:string,seconds:number,idle?:IdlePose){
+  function sample(id:string,seconds:number,idle?:IdlePose,stance=0){
     const time=T.MathUtils.clamp(seconds,0,duration(id))
-    if(id===last&&time===previous&&handVersion===hands.version&&idle===previousIdle)return
+    if(id===last&&time===previous&&handVersion===hands.version&&idle===previousIdle&&stance===previousStance)return
+    previousStance=stance
     previousIdle=idle
     handVersion=hands.version
     if(id==='Rest'||id==='Original'){
@@ -142,8 +163,15 @@ export function pcSurface(){
       const f=time*source.fps,i=Math.min(Math.floor(f),clip.ticks-1),j=Math.min(i+1,clip.ticks-1)
       const a=f-i
       for(let k=0;k<stride;k++)m[k]=matrices[i*stride+k]*(1-a)+matrices[j*stride+k]*a
-      if(id==='Male_Idle'&&idle)applyIdle(idle)
-      applyFingers(m,false)
+      if(stance){
+        mannequin.set(m)
+        fitArms(m,stance)
+        applyFingers(m,false,stance,mannequin)
+        if(idle)applyIdle(idle)
+      }else{
+        if(id==='Male_Idle'&&idle)applyIdle(idle)
+        applyFingers(m,false)
+      }
       deform()
       correct(clip.offsets,i,1-a);correct(clip.offsets,j,a)
       readBone('Head',head);readBone('Hips',hips)
@@ -161,15 +189,12 @@ export function pcSurface(){
     }
     last=id;previous=time
     position.needsUpdate=true
-    const drawIndex=g.index
-    g.setIndex(fullTopology)
-    g.computeVertexNormals()
-    g.setIndex(drawIndex)
+    refreshSurface()
   }
   // Heel and forefoot points are sampled from the native sole, in pad order.
   const soles:number[]=[]
   for(const sign of [-1,1]){
-    const foot=Array.from({length:position.count},(_,i)=>i)
+    const foot=Array.from({length:base.length/3},(_,i)=>i)
       .filter(i=>sign*base[3*i]>0&&base[3*i+1]<-10.55)
     const z=foot.map(i=>base[i*3+2]),x=foot.map(i=>base[i*3])
     for(const f of [.12,.724]){
@@ -183,8 +208,8 @@ export function pcSurface(){
 }
 
 /** The head and tail follow the same fitted PC joints in both display modes. */
-export function pcCharacter(model:T.Group){
-  const surface=pcSurface()
+export function pcCharacter(model:T.Group,seams?:Uint16Array){
+  const surface=pcSurface(seams)
   model.add(surface.mesh)
   model.updateWorldMatrix(true,true)
   const inverse=model.matrixWorld.clone().invert()
@@ -201,8 +226,8 @@ export function pcCharacter(model:T.Group){
       node.updateMatrix()
     }
   }
-  function apply(id:string,seconds:number,track=false,idle?:IdlePose){
-    surface.sample(id,seconds,idle)
+  function apply(id:string,seconds:number,track=false,idle?:IdlePose,stance=0){
+    surface.sample(id,seconds,idle,stance)
     model.updateWorldMatrix(true,false)
     for(const {node,motion,rest} of links){
       const parent=node.parent!
@@ -222,5 +247,10 @@ export function pcCharacter(model:T.Group){
       node.matrixWorldNeedsUpdate=true
     }
   }
-  return {...surface,restore,apply}
+  // The first Apose frame has the broad library stance. Blend just the
+  // upper limbs on its final frame so inspecting the mannequin keeps feet planted.
+  function stand(mannequinWeight=0,idle?:IdlePose){
+    apply('Apose',surface.duration('Apose'),mannequinWeight<1,idle,1-mannequinWeight)
+  }
+  return {...surface,restore,apply,stand}
 }

@@ -24,10 +24,11 @@
 
 ## 素体与服装
 
+- [网页默认待机](./dist/Hajimi.html) 采用[着装正面原画](<./hajimi card/front.jpg>)的站姿。保留人台末帧的腿距，调整锁骨、手臂、手腕和各指关节。按 R 复位、挥手或鞠躬结束、停止动作库播放后都回到这一站姿。手动选择的手势优先，切回「自然」可恢复原画手势。见[站姿与双手对照](./docs/reviews/Hajimi-PC-Idle.png)。
 - [PC 着装](./dist/Hajimi.html) 的底栏「服饰」可独立开关衣袖、袜子和鞋子。可按 P 暂停后换装，按 T 临时查看素体。当前页面内保留选择，重新打开时三项全开。参见[八种穿搭组合](./docs/reviews/Hajimi-PC-Combinations.png)和[动作检查图](./docs/reviews/Hajimi-PC-Outfit.png)。
 - [PC 等比原模](./blender/Hajimi-Siroino.blend) 独立保留。[人台版](./blender/Hajimi-Mannequin.blend) 使用相同的 8,421 个顶点、16,704 个三角面、60 根身体骨骼和 99 个形态键（含 Basis）。对应修改网格、关节和形态键，保留头颈接缝。
 - [动作工程](./blender/Hajimi-Base.blend) 包含人台版身体和 Hajimi 头部及附属件。已按新骨长调整权重、髋部屈曲、手腕和指尖轨迹。未加入衣服和旧身体。
-- [素体预览](./dist/Hajimi-Body.html) 默认使用人台站姿。点击「人台站姿」可回到自然站立。可查看修形后的 T 姿、坐下、指星，单独显示猫耳或尾巴。按 T 切换同一姿势的 PC 着装，按 P 暂停后也可以切换。
+- [素体预览](./dist/Hajimi-Body.html) 默认使用人台站姿。按 A 在人台展臂与原画待机之间切换。可查看修形后的 T 姿、坐下、指星，单独显示猫耳或尾巴。按 T 切换同一姿势的 PC 着装，按 P 暂停后也可以切换。
 - [PC 着装工程](./blender/Hajimi-Dressed.blend) 包含 13 件可编辑衣装网格。选择「PC · 着装开关」，在物体自定义属性中调整上衣、半裙、鞋子、袜子、衣袖和腿环。默认展臂，回到第 1 帧可播放。网页提供动态衣褶、手部避让与鞋底接地修正。
 - 迁移前的网页、模型和源码保存在本地 [versions/v0.12](./versions/v0.12/)。
 

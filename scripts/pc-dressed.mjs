@@ -21,9 +21,31 @@ if(!dest.endsWith('.blend')||dest===source||(dest!==defaultDest&&existsSync(dest
 const mac='/Applications/Blender.app/Contents/MacOS/Blender'
 const blender=process.env.BLENDER_PATH||(existsSync(mac)?mac:'blender')
 
+// Blender's solid vertex-colour view has no fragment shader. Keep the
+// small-scale folds, warm joints and baked occlusion on the original cage.
+function previewColors(base,{normal,recess}){
+  const rgb=new Float32Array(base.length)
+  const bell=t=>Math.exp(-t*t)
+  for(let j=0,i=0;j<base.length;j+=3,i++){
+    const x=Math.abs(base[j]),d=-base[j+1],z=base[j+2]
+    const front=Math.min(1,Math.max(0,(z-.15)/.20))
+    const v=d-6.76,arc=Math.abs(x-.48)-(.157-.255*v-.12*v*v)
+    const knee=front*bell(arc/.032)*bell(v/.17)
+    const pit=z>.55?bell(x/.023)*bell((d-3.371)/.072):0
+    const tint=.24*bell(v/.32)+.22*bell((x-2.24)/.23)+.16*bell((x-.89)/.34)*bell((d-1.42)/.32)
+      +.17*Number(x>3.62||d>9.95)
+    const key=-.29*normal.getX(i)+.63*normal.getY(i)+.716*normal.getZ(i)
+    const shade=Math.min(1,.77*recess.getX(i)+.47*knee+.94*pit+.48*Math.max(0,.66-key))
+    rgb[j]=(1-.104*tint)*(1-.31*shade)
+    rgb[j+1]=(.842-.507*tint)*(1-.69*shade)
+    rgb[j+2]=(.795-.425*tint)*(1-.61*shade)
+  }
+  return rgb
+}
+
 async function capture(dir){
   const bundle=await build({
-    stdin:{contents:"export {pcAvatar} from './src/pcAvatar'",resolveDir:project},
+    stdin:{contents:"export {pcAvatar} from './src/pcAvatar';export {skinSeams} from './src/pcSkin'",resolveDir:project},
     platform:'node',bundle:true,write:false,format:'cjs'
   })
   const mod={exports:{}}
@@ -46,7 +68,8 @@ async function capture(dir){
     display(false,{outfit:{sleeves:!!(bits&4),socks:!!(bits&2),shoes:!!(bits&1)}})
     dress()
     model.updateMatrixWorld(true)
-    const visible=pc.mesh.geometry.index.array
+    // Collapse render-only UV copies to the matching Blender point.
+    const visible=pc.mesh.geometry.index.array.map(i=>i<base.length/3?i:mod.exports.skinSeams[i-base.length/3])
     const mask=new Uint8Array(faces.length/3)
     let k=0
     for(let j=0;j<faces.length;j+=3){
@@ -102,7 +125,7 @@ async function capture(dir){
     }
   }
   const data={parts,bones,lift:model.position.y*.14,base:save('base.p',base),
-    mask:save('body.mask',cuts),rgb:save('body.c',pc.mesh.geometry.attributes.color.array)}
+    mask:save('body.mask',cuts),rgb:save('body.c',previewColors(base,pc.mesh.geometry.attributes))}
   await Promise.all(files)
   await writeFile(join(dir,'manifest.json'),JSON.stringify(data))
 }

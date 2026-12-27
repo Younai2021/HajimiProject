@@ -95,6 +95,9 @@ if native:
             obj.hide_set(True)
             obj.hide_render=True
 animate(arm,body,native=native)
+if native and body.get("Hajimi mannequin fit") == "v0.12":
+    import joint_volume
+    joint_volume.install(arm, body)
 for f in [1,96,181,299,416,508,584]:
     scene.frame_set(f)
     view.update()

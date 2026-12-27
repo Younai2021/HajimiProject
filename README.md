@@ -34,10 +34,17 @@
   <a href="#-news">News</a> ·
   <a href="#-快速开始">快速开始</a> ·
   <a href="#-核心特性">核心特性</a> ·
+  <a href="docs/CHARACTER.md">角色卡</a> ·
   <a href="#-哈基米生态">哈基米生态</a> ·
   <a href="#-社区与交流">社区与交流</a> ·
   <a href="#-许可协议">许可协议</a> ·
   <a href="#-star-history">Star History</a>
+</p>
+
+<p align="center">
+  <img src="docs/demo/ears.gif" width="32%" alt="哈基米竖起猫耳，歪头眨眼" />
+  <img src="docs/demo/orbit.gif" width="32%" alt="哈基米着装模型 360° 全身展示" />
+  <img src="docs/demo/wave.gif" width="32%" alt="哈基米微笑挥手打招呼" />
 </p>
 
 ---
@@ -75,6 +82,7 @@
 
 ## 🌟 核心特性
 
+- **100% Vibe Coding 打造**：本项目全流程由 AI 协同驱动完成，使用的核心 AI 工具为 **GPT 6.3 Astra**、**Nanobanana 3** 与 **Gemini Neon**。
 - **零依赖单文件离线网页**：基于 Three.js + MToon + esbuild 打包，双击 `dist/Hajimi.html` 即可在浏览器中完整运行，无需服务器或联网。
 - **人台拟合轻量化素体（v0.12）**：保留 `SiroinoSotai PC 1.0` 原拓扑（8,421 顶点 / 16,704 面 / 60 根骨骼 / 99 形态键），对照三视图人台完成肩宽、腰臀与关节比例校准。
 - **25 种实时表情与猫耳联动**：在 Blender 7 种基础表情之上实时组合眉眼、嘴型、腮红与高清动态虹膜；猫耳支持单耳轻抖、竖起、向后压耳与表情自动联动。
@@ -92,6 +100,8 @@
 | **桌面宠物** | **HachiPet（哈基米桌宠）** | [Hajimi0721owo/HachiPet](https://github.com/Hajimi0721owo/HachiPet) | 哈基米主题跨平台桌面宠物开源项目（macOS / Windows，多套皮肤与小动作） |
 | **语音加速** | **qwen3-tts-turbo** | [Hajimi0721owo/qwen3-tts-turbo](https://github.com/Hajimi0721owo/qwen3-tts-turbo) | Qwen3-TTS 语音克隆加速方案（面向未来实时语音对话的候选参考） |
 | **伴侣插件** | **Hajimi Starlight** | [yuelenghan/hajimi-starlight](https://github.com/yuelenghan/hajimi-starlight) | Google Antigravity 实时伴侣桌宠与星光主题插件：6 种模型性格、14 种 Hook 动画、上下文/额度遥测与 macOS 悬浮窗 + MCP 侧边栏舞台 |
+| **角色人设** | **哈基米社区角色设定** | [Bilibili · b23.tv/oMOp0OG](https://b23.tv/oMOp0OG) | 哈基米 / Gemini 猫娘性格、日常循环与姐妹关系设定参考（完整档案已整理至 **[人物角色卡](docs/CHARACTER.md)**） |
+| **立绘来源** | **ZipZipPipe** | [Pixiv · users/18604994](https://www.pixiv.net/users/18604994) | Hajimi / Gemini 娘角色立绘来源 |
 
 > 本项目使用的 3D 素体、VRoid 预设、Shapeweld 动作库、头发物理参考及开源渲染依赖等完整清单与授权边界，请查阅 **[docs/REFERENCES.md](docs/REFERENCES.md)**。
 

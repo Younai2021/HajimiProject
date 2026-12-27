@@ -5,7 +5,7 @@ import { tailGesture,type TailMode } from './tailGesture'
 import { inkPass } from './ink'
 import { stage } from './stage'
 import { icon } from './icons'
-import { paintSky } from './sky'
+import { animateSky,paintSky } from './sky'
 import { photograph } from './capture'
 import type { Mood } from './face'
 import {expressionMenu,moodIcon} from './expressionMenu'
@@ -697,6 +697,7 @@ function display(t:number){
   const clock=Math.max(0,(t-last)/1000),dt=Math.min(clock,.045)
   last=t
   if(!paused)liveTime+=dt
+  if(!paused&&!motion.matches)animateSky(dt)
   if(rotating)yawTarget+=dt*.525
   const rate=motion.matches?1:1-Math.exp(-dt*(dragging()?26:8.6))
   const drag=dragging()&&!shifting&&!firstDrag
@@ -779,11 +780,10 @@ function display(t:number){
     if(selected)pc.apply(selected.id,selected.time)
     else if(action==='rest')pc.apply('Rest',0)
     else if(action==='star'||star>0)pc.apply('Point',ease(star)*pc.duration('Point'))
-    else if(action==='apose'||apart>0)pc.apply('Apose',ease(apart)*pc.duration('Apose'))
     else if(action==='walk')pc.apply('Standard_Walk',walkTime%pc.duration('Standard_Walk'))
     else if(action==='wave')pc.apply('Wave',phase/3.3*pc.duration('Wave'))
     else if(action==='bow')pc.apply('Bow',phase/2.4*pc.duration('Bow'))
-    else pc.apply('Male_Idle',motion.matches?0:liveTime%pc.duration('Male_Idle'),true,idlePose)
+    else pc.stand(ease(apart),idlePose)
   }
   avatar.dress()
   if(!inspecting)avatar.updateHair(paused||seek?0:dt,!motion.matches,ease(star))
@@ -806,11 +806,11 @@ function fallback(message:string){
 }
 try{
   renderer=new T.WebGLRenderer({canvas:scene,alpha:true,antialias:true})
-  render=inkPass(renderer,world,camera,ground.scene)
   const eyeArt=new T.TextureLoader().load(source(21),()=>{staticView='';resume()})
   eyeArt.colorSpace=T.SRGBColorSpace
   eyeArt.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
-  avatar=pcAvatar(eyeArt)
+  avatar=pcAvatar(eyeArt,()=>{staticView='';resume()})
+  render=inkPass(renderer,world,camera,ground.scene,avatar.shadow)
   tail=tailGesture(avatar.model)
   pc=avatar.pc
   spin.add(avatar.model)

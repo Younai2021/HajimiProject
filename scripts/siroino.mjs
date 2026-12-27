@@ -18,7 +18,14 @@ function run(file,script,...args){
 }
 const mode=process.argv[2]??'publish'
 const main=resolve('blender/Hajimi-Base.blend')
-if(mode==='publish'){
+if(mode==='skin'){
+  const target=resolve('src/generated/pcSkin.json')
+  const draft=target+'.'+process.pid+'.tmp'
+  try{
+    run(main,'blender/migration/skin_maps.py',draft)
+    await rename(draft,target)
+  }finally{await rm(draft,{force:true})}
+}else if(mode==='publish'){
   const target=resolve('src/generated/siroino.json')
   const draft=target+'.'+process.pid+'.tmp'
   try{

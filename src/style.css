@@ -17,7 +17,7 @@ body{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:trans
 main{position:relative;isolation:isolate}
 #sky,#scene,header,#angles,.bottom,.hint,.scale-wrap,#gallery,#notice{position:absolute}
 #sky{inset:0;pointer-events:none;background:#dadcff}
-#sky canvas{width:100%;height:100%;display:block}
+#sky canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #scene{inset:0;touch-action:none;cursor:grab;outline:none}
 #scene:active{cursor:grabbing}
 /* Keep the stage behind the menu clear when a close crop extends off screen.

@@ -34,10 +34,17 @@
   <a href="#-news">News</a> ·
   <a href="#-quick-start">Quick Start</a> ·
   <a href="#-highlights">Highlights</a> ·
+  <a href="docs/CHARACTER_EN.md">Character Card</a> ·
   <a href="#-hajimi-ecosystem">Hajimi Ecosystem</a> ·
   <a href="#-community">Community</a> ·
   <a href="#-license">License</a> ·
   <a href="#-star-history">Star History</a>
+</p>
+
+<p align="center">
+  <img src="docs/demo/ears.gif" width="32%" alt="Hajimi perks up her ears, tilts her head and winks" />
+  <img src="docs/demo/orbit.gif" width="32%" alt="A full 360° view of Hajimi in her outfit" />
+  <img src="docs/demo/wave.gif" width="32%" alt="Hajimi smiles and waves hello" />
 </p>
 
 ---
@@ -75,6 +82,7 @@ Please read docs/AGENT_INSTALL_EN.md in this repository and deploy Hajimi Projec
 
 ## 🌟 Highlights
 
+- **100% Vibe Coding**: Built end-to-end through AI-driven vibe coding using **GPT 6.3 Astra**, **Nanobanana 3**, and **Gemini Neon**.
 - **Zero-Server Single-File Offline Viewer**: Bundled with Three.js + MToon + esbuild — double-click `dist/Hajimi.html` to run locally with no backend or internet access.
 - **Lightweight Mannequin-Fitted Body (v0.12)**: Built on `SiroinoSotai PC 1.0` topology (8,421 vertices / 16,704 tris / 60 bones / 99 shape keys) with calibrated proportions across 4,634 verified frames.
 - **25 Real-Time Expressions & Dynamic Cat Ears**: Blends brow, eyelid, mouth, blush, and HD iris rigs above 7 Blender base expressions, paired with single-ear flicks, perks, flatten, and mood-linked ear poses.
@@ -92,6 +100,8 @@ Please read docs/AGENT_INSTALL_EN.md in this repository and deploy Hajimi Projec
 | **Desktop Pet** | **HachiPet (哈基米桌宠)** | [Hajimi0721owo/HachiPet](https://github.com/Hajimi0721owo/HachiPet) | Cross-platform Hajimi desktop pet (macOS / Windows) with multiple skins and idle actions |
 | **TTS Acceleration** | **qwen3-tts-turbo** | [Hajimi0721owo/qwen3-tts-turbo](https://github.com/Hajimi0721owo/qwen3-tts-turbo) | High-speed Qwen3-TTS voice cloning backend (candidate reference for future real-time voice chat) |
 | **Companion Plugin** | **Hajimi Starlight** | [yuelenghan/hajimi-starlight](https://github.com/yuelenghan/hajimi-starlight) | Live AI coding companion pet & Starlight theme plugin for Google Antigravity — 6 personas, 14 hook animations, context/quota telemetry, macOS overlay + MCP stage |
+| **Character Lore** | **Hajimi Community Persona** | [Bilibili · b23.tv/oMOp0OG](https://b23.tv/oMOp0OG) | Community personality, habits, and sibling lore reference for Hajimi / Gemini catgirl (see **[Character Card](docs/CHARACTER_EN.md)**) |
+| **Illustration Source** | **ZipZipPipe** | [Pixiv · users/18604994](https://www.pixiv.net/users/18604994) | Original character illustration source for Hajimi / Gemini-tan |
 
 > For the complete list of 3D base meshes, VRoid presets, Shapeweld animations, hair study references, rendering libraries, and their respective licenses, see **[docs/REFERENCES_EN.md](docs/REFERENCES_EN.md)**.
 

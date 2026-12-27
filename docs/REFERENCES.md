@@ -37,6 +37,7 @@
 
 | 文档 | 说明 |
 | --- | --- |
+| [CHARACTER.md](CHARACTER.md) | 哈基米人物角色卡（性格设定、人际关系、互动指南，立绘源自 [ZipZipPipe](https://www.pixiv.net/users/18604994)，人设参考 [Bilibili](https://b23.tv/oMOp0OG)） |
 | [TASKS.md](../TASKS.md) | 全版本迭代任务清单、验收数据与回归测试记录 |
 | [GEMINI.md](../GEMINI.md) | 26 张 2D 角色多视角原画与表情出图提示词存档 |
 | [assets/BodyHD/README.md](../assets/BodyHD/README.md) | v0.9–v0.12 素体精修、Siroino 迁移与人台拟合详细测量记录 |
