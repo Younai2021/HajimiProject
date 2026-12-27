@@ -25,6 +25,9 @@ from auricle import build_ears
 from mouth import mouth_parts
 from starlight import mount_stars
 from body import assemble
+from hair_profile import fit as fit_hair_profile
+from temple_fit import fit as fit_temple_ribbons
+from front_locks import fit as fit_front_locks
 
 
 def create(source):
@@ -65,6 +68,9 @@ def create(source):
     refine(surfaces)
     earrings(rig,owner)
     assemble(source,surfaces,base)
+    fit_hair_profile(source,surfaces,rig)
+    fit_temple_ribbons(source,surfaces,rig)
+    fit_front_locks(source,surfaces,rig)
     return rig, surfaces
 
 

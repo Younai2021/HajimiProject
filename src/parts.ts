@@ -1,5 +1,6 @@
 import type {Group, Mesh} from 'three'
 import {jointCorrectives} from './hdRig'
+import {outfitFor} from './outfit'
 
 // These stable names are shared with the Blender collections and vertex maps.
 // Labels in Chinese remain available in the app and in the scene inspector.
@@ -31,19 +32,21 @@ export function bodyCorrectives(parts:Map<string,Mesh>){
   const slots=body.morphTargetDictionary!,weights=body.morphTargetInfluences!
   const natural=slots['自然体']
   const driveJoints=jointCorrectives(parts)
-  const links=Object.entries(slots).filter(([name,index])=>index!==natural&&!/^(KneeFlex|HipFlex)\.[LR]$/.test(name)).map(([name,target])=>{
+  const links=Object.entries(slots).filter(([name,index])=>index!==natural&&!/^(KneeFlex|KneeFold|HipFlex|HipFold)\.[LR]$/.test(name)).map(([name,target])=>{
     const [id,key]=name.split(':')
     const source=parts.get(id)
     const index=source?.morphTargetDictionary?.[key]
     if(!source?.morphTargetInfluences||index===undefined)throw new Error('Missing body controller '+name)
     const sock=name==='Leg.L:指星'||name==='Leg.R:指星'
-    return {values:source.morphTargetInfluences,index,target,sock}
+    return {values:source.morphTargetInfluences,index,target,sock,cuff:key==='收袖'}
   })
   return ()=>{
     driveJoints()
     // The calf tucks under a raised sock only in the dressed pose. Keep the
     // natural foot shape and all upper-body corrections independent of it.
-    const dressed=1-(weights[natural]??0)
-    for(const {values,index,target,sock} of links)weights[target]=values[index]*(sock?dressed:1)
+    const {socks,sleeves}=outfitFor(body)
+    const dressed=socks?1-(weights[natural]??0):0
+    for(const {values,index,target,sock,cuff} of links)
+      weights[target]=values[index]*(sock?dressed:cuff&&!sleeves?0:1)
   }
 }

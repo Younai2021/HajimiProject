@@ -1,6 +1,4 @@
 import * as T from 'three'
-import {meshParts} from './parts'
-
 // Render the ground separately, so character outlines never trace the
 // translucent edges of a shadow or the white thread around the stage.
 function wash(stops:[number,string][],w:number,h:number,orbit=false){
@@ -39,42 +37,26 @@ export function stage(){
   const ring=layer(pool,0)
   ring.position.z=-6
   ring.scale.set(5.21,.772,1)
-  const pads:{mark:ReturnType<typeof layer>,bone:T.Bone,local:T.Vector3}[]=[]
   const ground=-10.60
-  function bind(model:T.Group){
-    const parts=meshParts(model)
-    for(const side of ['R','L']){
-      const foot=parts.get('Leg.'+side) as T.SkinnedMesh
-      const sole=foot.geometry.getAttribute('position')
-      let min=Infinity,max=-Infinity,lo=Infinity,hi=-Infinity
-      for(let i=0;i<sole.count;i++){
-        if(sole.getY(i)>ground+.002)continue
-        const z=sole.getZ(i),x=sole.getX(i)
-        min=Math.min(min,z);max=Math.max(max,z)
-        lo=Math.min(lo,x);hi=Math.max(hi,x)
-      }
-      // Anchor the contact points to the rigid boot, in ankle space.
-      const bone=foot.skeleton.bones[2]
-      for(const t of [.12,.724]){
-        const local=new T.Vector3((lo+hi)/2,ground,T.MathUtils.lerp(min,max,t))
-          .applyMatrix4(foot.bindMatrix).applyMatrix4(foot.skeleton.boneInverses[2])
-        const mark=layer(soft,1)
-        mark.position.z=-5
-        pads.push({mark,bone,local})
-      }
-    }
-  }
+  const pads=Array.from({length:4},()=>{
+    const mark=layer(soft,1)
+    mark.position.z=-5
+    return mark
+  })
   const p=new T.Vector3()
-  function update(pitch:number,pivot:number){
+  function update(pitch:number,pivot:number,pc:{mesh:T.Mesh,soles:number[]}){
     const cs=Math.cos(pitch),sn=Math.sin(pitch)
     const fade=1-T.MathUtils.smoothstep(Math.abs(pitch),.13,.507)
     scene.visible=fade>.001
     if(!scene.visible)return
     ring.position.y=pivot+(ground-pivot)*cs-.042
     ring.material.opacity=fade
-    for(const {mark,bone,local} of pads){
-      bone.updateWorldMatrix(true,false)
-      p.copy(local).applyMatrix4(bone.matrixWorld)
+    pc.mesh.updateWorldMatrix(true,false)
+    for(const [i,mark] of pads.entries()){
+      p.fromBufferAttribute(pc.mesh.geometry.getAttribute('position'),pc.soles[i])
+      // The platform height is already included in the avatar translation.
+      p.y-=pc.mesh.parent!.position.y
+      p.applyMatrix4(pc.mesh.matrixWorld)
       const height=Math.max(0,(p.y-pivot)*cs+p.z*sn+pivot-ground)
       mark.position.x=p.x
       mark.position.y=p.y-height*cs-.028
@@ -83,5 +65,5 @@ export function stage(){
       mark.visible=mark.material.opacity>.004
     }
   }
-  return {scene,bind,update}
+  return {scene,update}
 }

@@ -71,7 +71,7 @@ test('All 30 Shapeweld clips drive the existing Blender rig with finite transfor
         assert.equal(weights[body.morphTargetDictionary['自然体']],Number(natural),label)
         for(const [key,index] of Object.entries(body.morphTargetDictionary)){
           if(key==='自然体')continue
-          if(/^(KneeFlex|HipFlex)\.[LR]$/.test(key)){
+          if(/^(KneeFlex|KneeFold|HipFlex|HipFold)\.[LR]$/.test(key)){
             assert.ok(weights[index]>=0&&weights[index]<=1,label+' / '+key)
             continue
           }

@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {unzlibSync} from 'fflate'
-import {blenderCharacter,bodyPreview} from './versions/v0.8/src/blender'
-import {vrmaRig} from './versions/v0.8/src/vrmaRig'
+import {blenderCharacter,bodyPreview} from './src/blender'
+import {vrmaRig} from './src/vrmaRig'
 import {decodeVrma} from './src/vrmaClip'
 import {stageOffset} from './src/shapeweld'
 import {studioClay} from './src/hdSkin'
@@ -26,11 +26,13 @@ async function init(){
     defaults.push(()=>{b.matrixAutoUpdate=true;b.position.copy(p);b.quaternion.copy(q);b.scale.copy(s)})
    }
  })
+ const changes=pc.corrections
+ const edits=changes&&new Int16Array(raw(changes.rows).buffer)
  const bind=floats(pc.position),palette=floats(pc.matrices),w=floats(pc.weight),idx=raw(pc.skin)
  const g=new T.BufferGeometry(),coords=bind.slice()
  g.setAttribute('position',new T.BufferAttribute(coords,3).setUsage(T.DynamicDrawUsage))
  g.setIndex(new T.BufferAttribute(new Uint16Array(raw(pc.faces).buffer),1))
- for(const geo of [legacy.geometry,g])geo.setAttribute('recess',new T.BufferAttribute(new Float32Array(geo.attributes.position.count),1))
+ g.setAttribute('recess',new T.BufferAttribute(new Float32Array(g.attributes.position.count),1))
  const clay=studioClay(),migration=new T.Mesh(g,clay)
  migration.frustumCulled=false
  model.add(migration)
@@ -57,6 +59,14 @@ async function init(){
      }
      coords[i]=xx;coords[i+1]=yy;coords[i+2]=zz
    }
+   if(edits){
+     for(let i=changes.start[f]*4;i<changes.start[f+1]*4;i+=4){
+       const j=edits[i]*3
+       coords[j]+=edits[i+1]/changes.scale
+       coords[j+1]+=edits[i+2]/changes.scale
+       coords[j+2]+=edits[i+3]/changes.scale
+     }
+   }
    g.attributes.position.needsUpdate=true;g.computeVertexNormals()
    for(const [b,i,rest] of followers){
      pin.fromArray(palette,basis+i*16)
@@ -65,8 +75,9 @@ async function init(){
      b.matrixWorldNeedsUpdate=true
    }
  }
+ show(true)
  const seek=$('#progress'),play=$('#play'),legacySection=$('#legacy')
- let selected=0,position=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,dirty=true,zoom=1,yaw=-.22,tx=0,ty=-4.38
+ let selected=0,position=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,dirty=true,zoom=1,yaw=0,tx=0,ty=-4.38
  let ratio=1,width=0,height=0,span=14
  function resize(){
     const r=$('#pc canvas').getBoundingClientRect()
@@ -88,7 +99,6 @@ async function init(){
    cam.updateProjectionMatrix()
    model.rotation.set(0,0,0)
    defaults.forEach(fn=>fn())
-   show(true)
    a.tick(t,1/24,0,0,Math.max(0,1-Math.abs(t%3.68-3.39)/.122),'微笑',0,true)
    if(a.stars)a.stars.visible=false
    applyOld(sample.pose,stageOffset(new T.Vector3(),sample.hipsDelta),1)

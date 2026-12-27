@@ -186,6 +186,49 @@ test('Body seams remain closed across gestures even with the clothing hidden',()
   for(const id of ['Leg.L','Leg.R'])assert.equal(weight(id+':指星'),.65)
 })
 
+test('Body inspection clears both hair styles and keeps the current expression and pose',()=>{
+  const preview=bodyPreview(model),face=meshes.get('Face')
+  const head=['Face','Lids.L','Lids.R','Auricle.L','Auricle.R'].map(id=>meshes.get(id))
+  const trim=['Crown','Hair','Fringe','Swept','Clip','Pins'].map(id=>meshes.get(id))
+  const drops=model.getObjectsByProperty('name','极光星坠')
+  const ears=['Ear.L','Ear.R'].map(id=>meshes.get(id)),tail=meshes.get('Tail')
+  const initial=[body,...head,...ears,tail].map(m=>[m,m.material,m.geometry])
+  const visible=mesh=>{
+    for(let o=mesh;o;o=o.parent)if(!o.visible)return false
+    return mesh.material.visible
+  }
+  const style=swept=>tick(0,0,0,0,0,'惊讶',0,false,0,0,0,0,0,0,0,swept,0,.62)
+  try{
+    style(false)
+    const pose=face.morphTargetInfluences.slice(),dressed=face.geometry
+    preview(true)
+    assert.deepEqual(face.morphTargetInfluences,pose)
+    assert.ok(head.every(m=>visible(m)&&m.material===body.material))
+    assert.ok([...trim,...drops,...ears,tail].every(m=>!visible(m)))
+    const front=dressed.attributes.position,clay=face.geometry.attributes.position
+    for(let i=0;i<front.count;i++){
+      if(front.getZ(i)>.07)assert.ok(new Vector3().fromBufferAttribute(front,i)
+        .equals(new Vector3().fromBufferAttribute(clay,i)),'face landmark moved')
+    }
+    for(const swept of [true,false,true]){
+      style(swept)
+      assert.ok([...trim,...drops].every(m=>!visible(m)),'hair escaped preview mask')
+    }
+    preview(true,{ears:true})
+    assert.ok(ears.every(visible)&&!visible(tail))
+    preview(true,{tail:true})
+    assert.ok(ears.every(m=>!visible(m))&&visible(tail))
+    assert.ok(tail.geometry.attributes.normal.array.every(Number.isFinite))
+  }finally{
+    preview(false)
+  }
+  assert.ok(visible(meshes.get('Swept'))&&!visible(meshes.get('Fringe')))
+  assert.ok([...drops,...ears,tail].every(visible))
+  for(const [mesh,material,geometry] of initial){
+    assert.ok(mesh.material===material&&mesh.geometry===geometry,mesh.name+' failed to restore')
+  }
+})
+
 test('Pointing follows the illustration, with one fingertip just outside the cheek',()=>{
   pose({point:1})
   const r=right.sample(),l=left.sample()

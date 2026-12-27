@@ -31,6 +31,10 @@ __pycache__/
 *.vrm
 /versions/*/Hajimi*.html
 /versions/v0.8/src/generated/hajimi.json
+/versions/v0.11/src/generated/siroino.json
 /assets/**/*.zip
 /assets/**/*.unitypackage
 /assets/VRoid/Preset_Tx.*
+
+# Complete local snapshot before PC clothing migration
+/versions/v0.12/ViewerSource.zip

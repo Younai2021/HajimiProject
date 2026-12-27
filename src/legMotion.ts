@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {barefootContact} from './hdRig'
 import {V,clamp,tau} from './geometry'
 
 // Sagittal gait in the character's own coordinate system (+Z is forward).
@@ -7,10 +8,11 @@ const smooth=(x:number)=>{const t=clamp(x);return t*t*(3-2*t)}
 export const cadence=tau/1.24
 const ground=-10.60
 
-function solve(skin:T.SkinnedMesh){
+function solve(skin:T.SkinnedMesh,body:T.SkinnedMesh|undefined,sign:number){
   const [h,k,f]=skin.skeleton.bones
   const hip=h.position.clone(),thigh=k.position.clone(),shin=f.position.clone()
   const ankle=hip.clone().add(thigh).add(shin)
+  const bare=barefootContact(body,f,ankle.clone().add(skin.parent!.position),sign)
   const a=thigh.length(),b=shin.length()
   const upper=thigh.clone().normalize(),lower=shin.clone().normalize()
   const p=skin.geometry.getAttribute('position')
@@ -24,7 +26,8 @@ function solve(skin:T.SkinnedMesh){
   const axis=new V(),forward=new V(),bend=new V(),target=new V(),dir=new V()
   const q=new T.Quaternion(),footQ=new T.Quaternion(),right=new V(1,0,0)
   return (p:number,amount:number,dx:number,dy:number)=>{
-    if(!amount){
+    if(!amount&&!dx&&!dy){
+      bare?.pose(undefined,0)
       h.quaternion.identity();k.quaternion.identity();f.quaternion.identity()
       return
     }
@@ -38,10 +41,18 @@ function solve(skin:T.SkinnedMesh){
       -.105*(1-smooth(p/.115)+smooth((p-.86)/.14)))
     const lift=amount*.217*Math.sin(Math.PI*t)**2
     // Rotate about the measured heel or toe, preserving floor contact.
-    const pivot=(roll>=0?toe:heel)-ankle.z
     const floor=ground-ankle.y,cs=Math.cos(roll),sn=Math.sin(roll)
+    let pivot=(roll>=0?toe:heel)-ankle.z
+    let rise=floor*(1-cs)+pivot*sn
+    if(bare?.active()){
+      // Let the toes stay on the ground as the heel lifts, then release
+      // them in swing. Use the deformed surface for the vertical target.
+      bare.pose(footQ.setFromAxisAngle(right,-Math.max(0,roll)*(1-smooth(t*2))),1)
+      pivot=bare.pivots[Number(roll>=0)]
+      rise=floor-bare.height(0,cs,-sn)
+    }else bare?.pose(undefined,0)
     target.set(ankle.x-dx-.041*amount,
-      ankle.y-dy+lift+floor*(1-cs)+pivot*sn,
+      ankle.y-dy+lift+rise,
       ankle.z+amount*offset+pivot*(1-cs)-floor*sn)
     axis.subVectors(target,hip)
     const dist=Math.min(a+b-.000001,axis.length())
@@ -57,12 +68,13 @@ function solve(skin:T.SkinnedMesh){
   }
 }
 
-export function legMotion(legs:T.SkinnedMesh[]){
-  const [right,left]=legs.map(solve)
-  return (cycle:number,amount:number,pelvis:T.Object3D)=>{
+export function legMotion(legs:T.SkinnedMesh[],body?:T.SkinnedMesh){
+  const right=solve(legs[0],body,-1),left=solve(legs[1],body,1)
+  return (cycle:number,amount:number,pelvis:T.Object3D,shift=0)=>{
     const turn=(cycle/tau%1+1)%1
-    const dx=amount*.102*Math.sin(cycle-.18)
-    const dy=-amount*(.024+.083*Math.cos(cycle-.18)**2)
+    // Feed the weight shift through the same ankle targets as the gait.
+    const dx=amount*.102*Math.sin(cycle-.18)+.112*shift
+    const dy=-amount*(.024+.083*Math.cos(cycle-.18)**2)-.006*shift*shift
     pelvis.position.set(dx,dy,0)
     right((turn+.5)%1,amount,-dx,dy)
     left(turn,amount,dx,dy)

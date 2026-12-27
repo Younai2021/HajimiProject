@@ -1,5 +1,5 @@
 // Run from the project root. Pass a candidate export as the optional path.
-// node tests/check-hair-contact.mjs [--full] [--dance | --turn | --walk] [src/generated/hajimi.json]
+// node tests/check-hair-contact.mjs [--full | --every-frame] [--dance | --turn | --walk] [src/generated/hajimi.json]
 // This evaluates geometry in character space. There is no camera or renderer.
 import { readFile } from 'node:fs/promises'
 import { strict as assert } from 'node:assert'
@@ -7,9 +7,10 @@ import { build } from 'esbuild'
 import { Box3, MathUtils, Ray, Vector3 } from 'three'
 import { createCanvas, Path2D } from '@napi-rs/canvas'
 
-const args=process.argv.slice(2),full=args.includes('--full')
-const files=args.filter(x=>!['--full','--dance','--turn','--walk'].includes(x))
-assert.ok(files.length<=1&&!files[0]?.startsWith('--'),'Usage: node tests/check-hair-contact.mjs [--full] [--dance | --turn | --walk] [scene.json]')
+const args=process.argv.slice(2),dense=args.includes('--every-frame'),full=dense||args.includes('--full')
+const files=args.filter(x=>!['--full','--every-frame','--dance','--turn','--walk'].includes(x))
+assert.ok(files.length<=1&&!files[0]?.startsWith('--'),'Usage: node tests/check-hair-contact.mjs [--full | --every-frame] [--dance | --turn | --walk] [scene.json]')
+const step=dense?1:full?2:10
 const path=files[0]??'src/generated/hajimi.json'
 const entries=['vrmaClip','shapeweld','vrmaRig','blender','parts']
 const contents=entries.map(id=>"export * from './src/"+id+"'").join(';')
@@ -94,6 +95,41 @@ function pierces(a,b,p,q,r){
   return ray.intersectTriangle(p,q,r,false,hit)&&a.distanceToSquared(hit)<=distance
 }
 const hair=surface(lock),skirt=surface(parts.get('Skirt'))
+const face=surface(model.getObjectByName('脸部 / 动态表情'))
+const fringe=surface(parts.get('Fringe'))
+// Reuse the refitted triangles, including the shader's spring offset.
+// A ray against the rest mesh alone misses a tip crossing a pupil on reversal.
+function hitsFringe(node){
+  if(!ray.intersectsBox(node.bounds))return false
+  if(node.left)return hitsFringe(node.left)||hitsFringe(node.right)
+  const {vertices:v,faces:f}=fringe
+  for(let i=node.first;i<node.end;i+=3)
+    if(ray.intersectTriangle(v[f[i]],v[f[i+1]],v[f[i+2]],false,hit))return true
+  return false
+}
+let farCovered=0,farSamples=0
+function checkPupils(label){
+  for(const side of ['L','R']){
+    const eye=model.getObjectByName('Iris.'+side)
+    eye.getVertexPosition(0,ray.origin).applyMatrix4(eye.matrixWorld)
+    // Far eye to 45°, near eye all the way to profile. Beyond that the
+    // nose naturally hides the far eye. Angles are relative to the head.
+    for(let angle=-45;angle<=90;angle+=5){
+      const yaw=MathUtils.degToRad(side==='L'?angle:-angle)
+      for(const pitch of [0,15]){
+        ray.direction.set(Math.sin(yaw),Math.tan(MathUtils.degToRad(pitch)),Math.cos(yaw))
+          .transformDirection(fringe.mesh.matrixWorld)
+        const covered=hitsFringe(fringe.root)
+        // When looking down past the projecting fringe, record the far
+        // eye separately. Still test both at eye level and near the front.
+        if(pitch>0&&angle< -20){
+          farSamples++
+          if(covered)farCovered++
+        }else assert.ok(!covered,label+' '+eye.name+' behind fringe at '+angle+'°/'+pitch+'°')
+      }
+    }
+  }
+}
 const arms=['Arm.L','Arm.R'].map(id=>surface(parts.get(id)))
 const body=[surface(parts.get('Bodice')),...arms,skirt]
 // Earlier exports stored the skin inside the garments. On the continuous
@@ -120,11 +156,11 @@ function overlap(moving,obj,H=moving.root,B=obj.root){
   if(B.left)return overlap(moving,obj,H,B.left)||overlap(moving,obj,H,B.right)
   const h=moving.vertices,o=obj.vertices,f=moving.faces,g=obj.faces
   for(let i=H.first;i<H.end;i+=3){
-    // Ignore the intentional attachment inside the scalp. Only test the
-    // loose ends below the forehead against the animated facial surface.
-    if(obj.mesh.userData.blender==='Face'){
+    // Only the rear lining is embedded in the scalp. The entire fringe,
+    // including the hidden shadow below the parting, must clear the face.
+    if(obj===face&&moving===hair){
       const p=moving.mesh.geometry.attributes.position
-      if(Math.min(p.getY(f[i]),p.getY(f[i+1]),p.getY(f[i+2]))>(moving===hair?-.48:.33))continue
+      if(Math.min(p.getY(f[i]),p.getY(f[i+1]),p.getY(f[i+2]))>-.48)continue
     }
     const a=h[f[i]],b=h[f[i+1]],c=h[f[i+2]]
     box.makeEmpty().expandByPoint(a).expandByPoint(b).expandByPoint(c)
@@ -162,6 +198,20 @@ function check(label,dancing=false){
     const contact=overlap(hair,obj)
     if(contact&&!failures.has(label))failures.set(label,contact)
   }
+  if(fringe.mesh.visible){
+    fringe.update()
+    if(args.includes('--turn'))checkPupils(label)
+    face.update()
+    // A raised wrist can clear the shoulder locks but cross the bangs.
+    for(const obj of arms){
+      const contact=overlap(fringe,obj)
+      if(contact&&!failures.has(label))failures.set(label,contact)
+    }
+    for(const h of [hair,fringe]){
+      const contact=overlap(h,face)
+      if(contact&&!failures.has(label))failures.set(label,contact)
+    }
+  }
   if(dancing)return
   for(const arm of arms){
     const contact=overlap(skirt,arm)
@@ -176,24 +226,15 @@ if(args.includes('--walk')){
     const t=f/60,walk=ease(t*2.28)*ease((4.25-t)*2.9)
     if(walk)walkTime+=1/60
     const gx=Math.tanh(Math.sin(t*2.6)*4)
-    pose(f%(full?2:10)?null:'step '+f,{t,gx,live:true,walk,walkTime})
+    pose(f%step?null:'step '+f,{t,gx,live:true,walk,walkTime})
   }
 }else if(args.includes('--turn')){
-  const face=surface(model.getObjectByName('脸部 / 动态表情'))
-  const fringe=surface(parts.get('Fringe'))
   for(let f=0;f<=180;f++){
     const t=f/60,gx=f>140?0:Math.tanh(6*Math.sin(4.3*t))
     tick(t,1/60,gx,.6*Math.sin(t*3),0,'微笑',0,true)
     updateHair(1/60,true)
     if(f%(full?1:5))continue
-    const label='turn '+f
-    check(label,true)
-    fringe.update()
-    face.update()
-    for(const h of [hair,fringe]){
-      const contact=overlap(h,face)
-      if(contact)failures.set(label,contact)
-    }
+    check('turn '+f,true)
   }
 }else if(args.includes('--dance')){
   const apply=vrmaRig(model),rest=[]
@@ -214,7 +255,7 @@ if(args.includes('--walk')){
       tick(t,1/60,0,0,0,'微笑',0,true)
       apply(sample.pose,stageOffset(new Vector3(),sample.hipsDelta),1)
       updateHair(f?1/60:0,true)
-      if(f%(full?2:10)===0)check(id+' '+f,true)
+      if(f%step===0)check(id+' '+f,true)
     }
     console.log(id,failures.size-start,[...failures].slice(start))
   }
@@ -278,6 +319,7 @@ function checkNative(){
     }
   }
 }
+if(farSamples)console.log(farCovered+'/'+farSamples+' oblique overhead rays covered the far pupil.')
 console.log(frames+' poses checked, '+failures.size+' with an intersection.')
 for(const [pose,contact] of [...failures].slice(0,10))console.error(pose,contact)
 if(failures.size)process.exitCode=1

@@ -441,7 +441,7 @@ const crystal=[
 const pearl=color('#fffbf5')
 // Give each point its own seat on the temple. A uniform slope across the
 // clip projects the entire star into a thin bar from above.
-const frontSeat=[-.164,-.078,-.217,-.106,-.157,.13,.304,.171]
+const frontSeat=[.116,-.058,-.313,-.121,-.086,.102,.321,.143]
 
 // Back-facing crystals wrap along the curved rear locks. The last component
 // is the offset of each bezel point from its mount, along the rear normal.
@@ -543,7 +543,7 @@ function star(parent:T.Object3D,x:number,y:number,z:number,scale:number,angle:Po
   ring(.786,-.002,()=>night)
 
   const bands=big?[1,.976,.86,.716,.591,.552,.51,.49,.474,.441,.392,.298,.187,.097]:[1,.88,.61,.38,.157]
-  const rise=big&&!back?.081:.052
+  const rise=big&&!back?.034:.052
   for(const r of bands){
     ring(.779*r,.005*r+rise*(1-r),({i,t,ridge})=>{
       const [base,tip,fold]=facets[i]

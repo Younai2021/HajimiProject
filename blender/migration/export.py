@@ -28,6 +28,11 @@ for i,ws in enumerate(assign):
     for j,(bone,w) in enumerate(ws): skin[i,j],weights[i,j]=bone,w
 weights/=weights.sum(axis=1,keepdims=True)
 palette=[]
+# Preserve the actual evaluated Blender fold, including local post-skin
+# corrections. Store only moved vertices, in character space, per frame.
+offsets=[0]
+updates=[]
+unit=131072.
 dg=bpy.context.evaluated_depsgraph_get()
 print('Max weights',count,flush=True)
 gaps=[];err=0.;bind=0.
@@ -46,13 +51,20 @@ for f in range(1,scene.frame_end+1):
         bind=max(bind,float(np.max(np.abs(np.array(expected)-np.array(actual)))))
     mm=np.array([CI@a@C for a in mats],np.float32)
     palette.append(mm.transpose(0,2,1))
-    if f%15==1 or f==scene.frame_end:
-        pred=np.einsum('ni,nijk,nk->nj',weights,mm[skin],world)
-        projected=pred@np.array(C).T
-        err=max(err,float(np.max(np.linalg.norm(projected[:,:3]-pos,axis=1))))
+    pred=np.einsum('ni,nijk,nk->nj',weights,mm[skin],world)
+    projected=pred@np.array(C).T
+    delta=(pos-projected[:,:3])@np.array(CI)[:3,:3].T
+    quant=np.rint(unit*delta)
+    assert np.abs(quant).max()<=32767, 'Corrective out of range'
+    moved=np.nonzero(np.any(quant!=0,axis=1))[0]
+    updates.append(np.column_stack((moved,quant[moved])))
+    offsets.append(offsets[-1]+len(moved))
+    err=max(err,float(np.linalg.norm(delta-quant/unit,axis=1).max()*.14))
 print('FRAMES',len(palette),'contact',max(np.abs(gaps)),'skin',err,'attachment',bind,'body max',pos.max(axis=0),flush=True)
 def b64(a,dtype):return base64.b64encode(np.ascontiguousarray(a,dtype).tobytes()).decode()
 info=dict(position=b64(p,'<f4'),faces=b64(faces,'<u2'),weight=b64(weights,'<f4'),skin=b64(skin,'u1'),matrices=b64(palette,'<f4'),bones=names,count=count,shots=json.loads(arm['preview_shots']))
-assert bind<1e-5 and len(palette)==584
+info['corrections']=dict(scale=unit,start=offsets,rows=b64(np.vstack(updates),'<i2'))
+print('Post-skin offsets',offsets[-1],flush=True)
+assert bind<1e-5 and len(palette)==584 and err<2e-6 and np.max(np.abs(gaps))<5e-5
 Path(sys.argv[-1]).write_text(json.dumps(info,ensure_ascii=False))
 

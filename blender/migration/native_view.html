@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hajimi · 素体检查</title>
+<style>
+:root{--ink:#262738;--muted:#65677e;--line:#e2e3ee;--accent:#6352cb;--wash:#f0edff;--pad:clamp(16px,3vw,48px);font:14px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:white}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;user-select:none}
+button,select,input{font:inherit;color:inherit;cursor:pointer;accent-color:var(--accent);border:0;margin:0}
+button,select{background:transparent;font-weight:550;border-radius:9px}
+button,header,footer>div,.group,h1,label,.meta div{display:flex;align-items:center;gap:8px}
+button{justify-content:center;padding:0 14px;min-height:36px;white-space:nowrap;transition:background .15s,color .15s}
+button[aria-pressed=true]{background:var(--wash);color:#5844c0}
+@media(hover:hover){button:enabled:hover,select:hover{background:#efeff9;color:#5541bd}}
+:focus-visible{outline:3px solid #8b7df2;outline-offset:2px}
+:disabled{opacity:.38;cursor:default}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+header{padding:calc(12px + env(safe-area-inset-top)) var(--pad) 12px;border-bottom:1px solid var(--line);gap:14px}
+h1{margin:0 auto 0 0;font-size:16px;font-weight:580;white-space:nowrap}
+h1 svg{width:31px;height:31px;color:var(--accent)}
+strong{font-size:24px;letter-spacing:-.8px;font-weight:770}
+h1 span{border-left:1px solid #dadce9;margin-left:10px;padding-left:18px}
+#views{background:#f3f4f9;border-radius:11px;gap:1px;padding:3px}
+#views button{min-height:32px;padding:0 17px;font-size:13px}
+#views [aria-pressed=true]{background:white;box-shadow:0 1px 5px #302b5d1a}
+#compare{border:1px solid #d8d3f6;color:#5844c0;font-size:13px}
+#compare[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
+#reset{font-size:13px;padding:0 6px}
+main{position:relative;flex:1;min-height:120px;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 56%,#fdfdff,#f4f5fc 63%,#ecedf8)}
+main:before{content:'';position:absolute;inset:0;background:radial-gradient(#adb1ce55 .75px,transparent .9px) center / 25px 25px;z-index:-2}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.shadow{position:absolute;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,#514c7b 0%,#655f8c55 44%,transparent 72%);z-index:-1}
+.meta{position:absolute;top:23px;left:var(--pad);pointer-events:none;color:var(--muted);font-size:12px;line-height:1.8}
+.meta div{font-size:14px;letter-spacing:.2px;font-weight:600;color:#464761}
+#labels{position:absolute;inset:0;display:flex;pointer-events:none}
+#labels.stacked{flex-direction:column}
+#labels>div{flex:1;padding:16px var(--pad)}
+#labels.pair>div+div{border-left:1px solid #d5d6e5}
+#labels.pair.stacked>div+div{border-left:0;border-top:1px solid #d5d6e5}
+#labels span{display:inline-block;padding:5px 10px;border-radius:7px;font-weight:600;background:#fff;color:#52546a;box-shadow:0 1px 4px #30314614}
+#labels #after span{background:var(--accent);color:white}
+#comparison{justify-content:center;gap:24px;min-height:40px}
+#comparison .group{gap:2px;border-radius:11px;background:#f3f4f9;padding:3px}
+#comparison [aria-pressed=true]{background:white;box-shadow:0 1px 5px #302b5d1a}
+#comparison small{color:var(--muted);font-size:12px}
+#back{color:var(--accent);font-size:13px}
+.tools{display:flex;flex-direction:column;position:absolute;right:var(--pad);top:50%;transform:translateY(-50%);background:#ffffffef;border:1px solid var(--line);border-radius:14px;padding:4px;box-shadow:0 4px 16px #26264709}
+.tools button{width:44px;padding:0;min-height:38px}
+#zoom{color:var(--muted);font:12px ui-monospace,monospace;min-height:29px}
+#wire{border-top:1px solid var(--line);border-radius:2px 2px 9px 9px;margin-top:4px;min-height:42px}
+#status{position:absolute;inset:0;margin:auto;height:fit-content;width:fit-content;max-width:90%;padding:14px 20px;border:1px solid var(--line);border-radius:12px;background:white}
+footer{border-top:1px solid var(--line);padding:16px var(--pad) calc(18px + env(safe-area-inset-bottom))}
+footer>div{max-width:1160px;margin:auto;gap:16px}
+footer>div+div{margin-top:14px}
+#poses{gap:4px}
+#poses button{gap:6px;padding:0 12px}
+#poses svg{width:20px;height:20px;stroke-width:1.65}
+label{position:relative}
+label svg{position:absolute;pointer-events:none;width:16px;right:10px}
+select{appearance:none;padding:0 30px 0 12px;height:36px;border:1px solid var(--line);background:white;min-width:0;font-size:13px}
+#clips{width:160px}
+#hint{color:var(--muted);margin-left:auto;font-size:12px}
+#transport{gap:12px;font-variant-numeric:tabular-nums}
+#transport button{min-width:34px;padding:0}
+#play{border-radius:50%;background:var(--accent);color:white;width:40px;height:40px;flex:none}
+#play:enabled:hover{background:#5140b7}
+#play svg{fill:currentColor;stroke-width:1}
+#play[aria-pressed=true] .start,#play[aria-pressed=false] .pause{display:none}
+output{font:13px ui-monospace,monospace;white-space:nowrap;text-align:center;min-width:8em}
+#progress{min-width:0;flex:1;height:34px;appearance:none;background:linear-gradient(90deg,var(--accent) var(--percent,0%),#e3e3ef var(--percent,0%)) left center/100% 5px no-repeat}
+#progress::-webkit-slider-thumb{appearance:none;background:var(--accent);border:2px solid white;border-radius:50%;width:15px;height:15px;box-shadow:0 0 0 1px #4739ae33}
+#progress::-moz-range-thumb{background:var(--accent);border:2px solid white;border-radius:50%;width:12px;height:12px}
+#progress::-moz-range-track{background:none}
+#speed{font-variant-numeric:tabular-nums}
+@media(max-width:930px){#hint{display:none}footer>div{justify-content:space-between}#poses button{padding:0 10px}}
+@media(max-width:700px){
+ :root{--pad:12px;font-size:13px}
+ header{gap:7px;padding-top:calc(9px + env(safe-area-inset-top));padding-bottom:9px}
+ h1{gap:5px;font-size:14px}strong{font-size:20px}h1 svg{width:24px;height:24px}
+ h1 span{padding-left:10px;margin-left:5px}#reset span{display:none}
+ #compare{padding:0 9px}
+ #comparison{gap:10px}#comparison small{display:none}
+ #labels>div{padding:8px var(--pad)}
+ #labels span{font-size:12px;padding:4px 7px}
+ #views button{padding:0 10px}
+ .meta{top:12px}.meta div{font-size:12px}.meta span{display:none}
+ .tools{padding:2px;right:8px;border-radius:11px}.tools button{width:36px;min-height:34px}#zoom{font-size:11px}
+ footer{padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+ footer>div,#transport{gap:5px}footer>div+div{margin-top:9px}
+ #poses{gap:1px}#poses button{padding:0 9px;gap:3px}
+ #clips{width:124px}select{padding:0 22px 0 8px}label svg{width:14px;right:6px}
+ #transport button{min-width:28px}#play{width:35px;height:35px;min-height:35px}
+ output{font-size:12px;min-width:7.3em}
+}
+@media(max-width:700px),(orientation:portrait){
+ canvas{top:46px;height:calc(100% - 46px)}
+ .tools{flex-direction:row;transform:none;top:8px;right:var(--pad);padding:2px}
+ .tools button,#wire{width:36px;min-height:34px}
+ #wire{border:0;margin:0;border-radius:8px}
+ .meta{top:15px}.meta span{display:none}
+}
+@media(max-width:530px){
+ h1 span,#poses svg,#compare svg{display:none}
+ #compare,#comparison button{padding:0 8px}
+ #poses button{padding:0 8px}
+ #clips{width:112px}
+ .meta div svg{width:15px}.meta div{gap:4px}
+}
+@media(max-width:400px){h1 svg{display:none}header{gap:4px}}
+@media(max-width:365px){
+ :root{--pad:7px}
+ #poses button{padding:0 5px}#clips{width:99px}
+ #views button{padding:0 7px}#transport{gap:2px}
+ .tools button,#wire{width:32px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ canvas{top:0;height:100%}
+ header{padding:4px var(--pad)}footer{padding:4px var(--pad)}
+ footer>div+div{margin-top:1px}#hint,.meta span{display:none}
+ .meta{top:9px}#transport{gap:6px}
+ .tools{flex-direction:row;top:auto;bottom:10px;transform:none}
+ #wire{border:0;margin:0;min-height:32px}.tools button{width:34px;min-height:32px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" stroke="none" d="M14 2C16 12 18 14 28 16C18 18 16 20 14 30C12 20 10 18 0 16C10 14 12 12 14 2Z"/><path d="M25 2v8m-4-4h8m-4 17v5m-2.5-2.5h5"/></svg><strong>Hajimi</strong><span>素体检查</span></h1>
+  <button id="compare" aria-pressed="false" aria-controls="comparison" title="对照原版和修形后的 T 姿">
+    <svg viewBox="0 0 24 24"><path d="M10 4H3v16h7zM14 4h7v16h-7z"/></svg>T 姿对照
+  </button>
+  <div class="group" id="views" role="group" aria-label="观察方向">
+    <button data-yaw="0" aria-pressed="true">正面</button>
+    <button data-yaw="90" aria-pressed="false">侧面</button>
+    <button data-yaw="180" aria-pressed="false">背面</button>
+  </div>
+  <button id="reset" aria-label="视角复位" title="视角复位">
+    <svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.6 7M3 4v6h6"/></svg><span>视角复位</span>
+  </button>
+</header>
+<main>
+  <canvas aria-label="Siroino PC 三维素体，拖动旋转，滚轮或双指缩放"></canvas>
+  <div id="meta" class="meta">
+    <div><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>SiroinoSotai PC</div>
+    <span id="stats"></span>
+  </div>
+  <div id="labels" hidden>
+    <div id="before"><span>原版 T 姿</span></div>
+    <div id="after"><span>修形后 T 姿</span></div>
+  </div>
+  <div class="tools" role="group" aria-label="模型显示">
+    <button id="in" title="放大" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    <button id="zoom" title="还原缩放与平移" aria-label="还原缩放与平移">100%</button>
+    <button id="out" title="缩小" aria-label="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button id="wire" title="显示三角线框" aria-label="三角线框" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 2 22 19H2ZM12 2v10M2 19l10-7 10 7M7 10.5l5 1.5 5-1.5"/></svg></button>
+  </div>
+  <div id="status" role="status">正在载入素体…</div>
+</main>
+<footer>
+  <div id="actions">
+    <div class="group" id="poses" role="group" aria-label="常用姿态">
+      <button data-id="Apose" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M12 8v6l-3 7m3-7 3 7M5 14l5-6h4l5 6"/></svg>A 姿</button>
+      <button data-id="Rest"><svg viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M12 8v6l-3 7m3-7 3 7M3 8h18"/></svg>修形 T 姿</button>
+      <button data-id="Point"><svg viewBox="0 0 24 24"><circle cx="10" cy="4" r="2"/><path d="m11 8-1 6 1 7m-1-7 5 3-2 4M4 8l2 4 4-4h4l2 3 5-2"/></svg>指星</button>
+      <button data-id="Sit_Down"><svg viewBox="0 0 24 24"><circle cx="10" cy="4" r="2"/><path d="M10 8v6h7l1 7M10 8l4 3h4M5 10v7h8m-8 0v4"/></svg>坐下</button>
+    </div>
+    <label><select id="clips" aria-label="选择动作"></select><svg viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></svg></label>
+    <span id="hint">拖动旋转　·　滚轮缩放　·　Shift + 拖动平移　·　空格播放</span>
+  </div>
+  <div id="transport">
+    <button id="prev" aria-label="上一帧" title="上一帧"><svg viewBox="0 0 24 24"><path d="M5 5v14m14 0L8 12l11-7Z"/></svg></button>
+    <button id="play" aria-label="播放" title="播放" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="start" d="m7 4 13 8-13 8z"/><path class="pause" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+    <button id="next" aria-label="下一帧" title="下一帧"><svg viewBox="0 0 24 24"><path d="m5 5 11 7-11 7zM19 5v14"/></svg></button>
+    <input type="range" id="progress" value="0" min="0" step="1" aria-label="动作帧">
+    <output id="frame" for="progress"></output>
+    <label><select id="speed" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1.0×</option><option value="2">2.0×</option></select><svg viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></svg></label>
+  </div>
+  <div id="comparison" hidden>
+    <div class="group" role="group" aria-label="T 姿对照方式">
+      <button data-show="pair" aria-pressed="true">等高对照</button>
+      <button data-show="Original" aria-pressed="false">原版</button>
+      <button data-show="Rest" aria-pressed="false">修形后</button>
+    </div>
+    <small>同步旋转和缩放　·　按 ← 或 → 单独查看</small>
+    <button id="back">返回动作</button>
+  </div>
+</footer>
+<!--SCRIPT-->
+</body>
+</html>

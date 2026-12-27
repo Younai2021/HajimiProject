@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>哈基米 · 头发对比</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#292441;--violet:#6745aa;--pale:#ece7fc;--line:#dedce9}
+body{margin:0;background:#f6f6fc;color:var(--ink);font:15px/1.6 system-ui,sans-serif}
+main{max-width:1170px;margin:auto;padding:22px 26px 42px}
+header,nav,.toolbar,footer,.rail{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+header{justify-content:space-between;margin-bottom:14px}
+h1{font-size:24px;letter-spacing:.02em;margin:0}
+small{font-size:12px;color:var(--violet);font-weight:700;letter-spacing:.16em}
+a{color:var(--violet);text-underline-offset:4px}
+nav{background:#e8e6f3;border-radius:12px;padding:4px;gap:2px}
+button,select{cursor:pointer;font:inherit;border:1px solid var(--line);color:var(--ink);background:white;border-radius:8px;padding:6px 14px}
+button:hover,select:hover{border-color:#9375ca}
+nav button{border:0;background:none}
+button[aria-pressed=true],#play{background:var(--violet);color:white;border-color:var(--violet)}
+:focus-visible{outline:3px solid #bb85dd;outline-offset:2px}
+article{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+#screen{position:relative;overflow:hidden;aspect-ratio:var(--both);background:linear-gradient(145deg,#dbebff,#f8e8ff);margin:auto;max-height:69vh}
+#screen[data-crop]{aspect-ratio:var(--frame)}
+video{display:block;width:100%;height:100%;max-width:none}
+#screen[data-crop] video{width:200%;transform:translateX(-50%)}
+#screen[data-crop=old] video{transform:none}
+.rail{padding:11px 18px 4px;color:#5e5878;font-variant-numeric:tabular-nums;font-size:14px}
+input{accent-color:var(--violet);cursor:ew-resize;flex:1;min-width:70px}
+.toolbar{padding:7px 18px 16px}
+#mode{margin-left:auto}
+#peek{touch-action:none;user-select:none;-webkit-user-select:none}
+#peek:active{background:var(--pale)}
+#shots{display:flex;flex-wrap:wrap;gap:8px;padding:16px 0 8px}
+#shots button{font-size:14px}
+#note{margin:3px 0;color:#514967}
+footer{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;gap:20px}
+#fail{margin:12px}
+@media(max-width:680px){
+ main{padding:12px}header{gap:10px}h1{font-size:20px}
+ button,select{font-size:14px;padding:6px 10px}
+ .toolbar,.rail{padding-left:10px;padding-right:10px}
+ #mode{margin-left:0}#screen{max-height:58vh}#shots{gap:6px}footer{gap:12px}
+}
+</style>
+<main>
+<header>
+  <div><small>HAJIMI　/　04 – 05</small><h1>刘海与鬓发对比</h1></div>
+  <nav aria-label="对比片段"><button id="temples">本次修形</button><button id="head">上轮头型</button><button id="motion">上轮动态</button></nav>
+</header>
+<article>
+  <div id="screen"><video muted playsinline preload="auto" aria-label="左侧调整前，右侧调整后"></video></div>
+  <p id="fail" hidden>视频未载入。请确认本机 dist 目录下有对应的 MP4 文件。</p>
+  <div class="rail"><span id="time">0.00 秒</span><input type="range" min="0" max="389" value="0" aria-label="逐帧定位"><span id="count"></span></div>
+  <div class="toolbar">
+    <button id="play">播放</button><button id="prev">上一帧</button><button id="next">下一帧</button>
+    <select aria-label="播放速度"><option value="0.25">0.25 倍速</option><option value="0.5">0.5 倍速</option><option value="1" selected>正常速度</option></select>
+    <button id="mode" aria-pressed="false">只看调整后</button><button id="peek">按住看调整前</button>
+  </div>
+</article>
+<div id="shots" aria-label="定位到关键帧"></div>
+<p id="note"></p>
+<footer>
+  <a href="../../dist/Hajimi-Temples.html">打开三维头部特写</a>
+  <a href="Hajimi-Temples-Side.jpg">右侧面大图</a>
+  <a href="Hajimi-Temples.jpg">六个角度对比</a>
+  <a href="../../dist/Hajimi-Temples.mp4">本次视频</a>
+  <a href="Hajimi-Temples-Iris.csv">瞳孔可见性数据</a>
+  <a href="Hajimi-Head-Profile.jpg">上轮头型对比</a>
+</footer>
+</main>
+<script>
+const find=selector=>document.querySelector(selector)
+const video=find('video'),rail=find('input'),screenBox=find('#screen'),peek=find('#peek')
+const pages=[
+  ['Temples',390,768,800,[['右侧面',0],['斜侧面',78],['正脸',136],['低头 30°',179],['向一侧转头',229],['反向转头',250],['左侧面',375]],
+   '左右为上一版与本次修形，机位、比例和动作相同。先看眉心上方的空隙，再看太阳穴下方两束发梢的高低。第 7 至 10 秒为角色主动转头。'],
+  ['Head-Profile',390,768,800,[['右侧面',0],['斜后方',90],['正脸',229],['低头 30°',275],['左侧面',380]],
+   '两个视图使用同一机位。看头顶到发髻的弧线，再看刘海梢和眉心的间隙。低头时留意远侧眼睛和发丝高光。'],
+  ['Hair-Locks',720,720,810,[['正面转头',26],['背面转头',144],['迈步',205],['停步',266],['原地走',328],['迪斯科抬手',404],['嘻哈',486],['桑巴',578],['摆臂舞',672]],
+   '两侧沿用同一套 v0.9 身体和动作。可用半速观察转头换向、脚步停下时的卷梢回摆，以及手腕经过头侧时的间隙。']
+]
+let single=matchMedia('(max-width:680px)').matches,holding=false
+function layout(){
+  if(holding||single)screenBox.dataset.crop=holding?'old':'new'
+  else delete screenBox.dataset.crop
+  find('#mode').setAttribute('aria-pressed',String(single))
+  find('#mode').textContent=single?'并排对比':'只看调整后'
+}
+function seek(n){
+  video.pause()
+  rail.value=n
+  video.currentTime=(Number(rail.value)+.1)/30
+  update()
+}
+function update(){
+  const frame=Math.min(+rail.max,Math.floor(video.currentTime*30+.0001))
+  rail.value=frame
+  find('#time').textContent=(frame/30).toFixed(2)+' 秒'
+  find('#count').textContent=(frame+1)+' / '+(+rail.max+1)+' 帧'
+}
+function openClip(index){
+  const [file,frames,w,h,shots,note]=pages[index]
+  video.pause()
+  rail.max=frames-1
+  find('#fail').hidden=true
+  video.src='../../dist/Hajimi-'+file+'.mp4'
+  screenBox.style.setProperty('--frame',w+'/'+h)
+  screenBox.style.setProperty('--both',2*w+'/'+h)
+  tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(index===i)))
+  find('#note').textContent=note
+  find('#shots').replaceChildren(...shots.map(([name,n])=>{
+    const b=document.createElement('button')
+    b.textContent=name
+    b.onclick=()=>seek(n)
+    return b
+  }))
+  layout()
+  update()
+}
+const tabs=[find('#temples'),find('#head'),find('#motion')]
+tabs.forEach((tab,i)=>tab.onclick=()=>openClip(i))
+find('#mode').onclick=()=>{single=!single;layout()}
+peek.onpointerdown=e=>{peek.setPointerCapture(e.pointerId);holding=true;layout()}
+peek.onlostpointercapture=()=>{holding=false;layout()}
+peek.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();holding=true;layout()}}
+peek.onkeyup=peek.onblur=()=>{holding=false;layout()}
+find('#play').onclick=()=>{
+  if(video.paused){if(+rail.value===+rail.max)video.currentTime=0;video.play()}
+  else video.pause()
+}
+find('#prev').onclick=()=>seek(+rail.value-1)
+find('#next').onclick=()=>seek(+rail.value+1)
+rail.oninput=()=>seek(+rail.value)
+find('select').onchange=e=>video.playbackRate=Number(e.target.value)
+video.onloadedmetadata=()=>{video.playbackRate=Number(find('select').value);update()}
+video.onplay=()=>{find('#play').textContent='暂停';requestAnimationFrame(refresh)}
+video.onpause=()=>{find('#play').textContent='播放';update()}
+video.onseeked=video.onended=update
+video.onerror=()=>find('#fail').hidden=false
+function refresh(){update();if(!video.paused)requestAnimationFrame(refresh)}
+openClip(0)
+</script>
+</html>

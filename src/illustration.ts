@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {barefootContact} from './hdRig'
 
 // Character-space angles fitted to the full-body drawing at 90 px/unit.
 // The pose rotates with the model, independently of the viewing angle.
@@ -18,7 +19,8 @@ const mirror=(q:T.Quaternion,s:number)=>q.set(q.x,s*q.y,s*q.z,q.w)
 
 // A roll changes which part of the outsole touches down. Measure the
 // rigid sole once, then interpolate its clearance rather than ankle height.
-function supportHeight(mesh:T.SkinnedMesh,s:number,ankle:T.Vector3){
+function supportHeight(mesh:T.SkinnedMesh,s:number,ankle:T.Vector3,body?:T.SkinnedMesh){
+  const bare=barefootContact(body,mesh.skeleton.bones[2],ankle.clone().add(mesh.parent!.position),s)
   const p=mesh.geometry.getAttribute('position')
   const sole:number[]=[]
   let bottom=Infinity
@@ -29,6 +31,7 @@ function supportHeight(mesh:T.SkinnedMesh,s:number,ankle:T.Vector3){
   }
   return (q:T.Quaternion)=>{
     const x=2*(q.x*q.y+q.w*q.z),y=1-2*(q.x*q.x+q.z*q.z),z=2*(q.y*q.z-q.w*q.x)
+    if(bare?.active())return -bare.height(x,y,z)
     let min=Infinity
     for(let i=0;i<sole.length;i+=3)min=Math.min(min,x*sole[i]+y*sole[i+1]+z*sole[i+2])
     return -min
@@ -48,7 +51,7 @@ function planted(model:T.Group,s:number){
   const neutralA=Math.atan2(upper.z,-upper.y),neutralB=Math.atan2(lower.z,-lower.y)
   const target=right?vec(-.277,-9.54,-.18):vec(.802,-8.228,.97)
   const shoe=right?rotation(0,.061,0):rotation(.70,-.306,.315)
-  const sole=supportHeight(mesh,s,top.clone().add(upper).add(lower))
+  const sole=supportHeight(mesh,s,top.clone().add(upper).add(lower),model.getObjectByName('素体') as T.SkinnedMesh)
   const soleY=right?ground:target.y-sole(shoe)
   const turn=right ? -.524 : -.697
   const pole=vec(Math.sin(turn),0,Math.cos(turn))

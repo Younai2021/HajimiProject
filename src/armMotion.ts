@@ -44,7 +44,7 @@ function constraints(skin:T.SkinnedMesh){
 export function armMotion(armatures:T.SkinnedMesh[]){
   const rigs=armatures.map(constraints)
   const forearm=new T.Quaternion(),flex=new T.Quaternion(),hand=new T.Quaternion(),euler=new T.Euler()
-  return (wave:number,phase:number,breathe:number,stride=0,aPose=0,pose=0,bow=0)=>{
+  return (wave:number,phase:number,breathe:number,stride=0,aPose=0,pose=0,bow=0,arm=0,wrist=0)=>{
     const open=clamp(aPose)
     const sway=Math.sin(phase*8.8)
     const flick=Math.sin(phase*8.8-.82)
@@ -63,6 +63,14 @@ export function armMotion(armatures:T.SkinnedMesh[]){
       flex.copy(unbindShoulder).multiply(forearm)
       b.quaternion.identity().slerp(flex,w*.5)
       if(swing<0)b.rotateX(.047*swing)
+      // Both arms have mirrored local frames. Split the small outward
+      // sweep and elbow lift across the sleeve's two bending joints.
+      const side=i===1?1:-1
+      const liftHand=Math.max(0,arm*side)
+      if(liftHand){
+        b.rotateX(-.105*liftHand)
+        b.rotateZ(.052*liftHand)
+      }
       if(open){
         a.quaternion.slerp(openShoulder,open)
         b.quaternion.slerp(openElbow,open)
@@ -76,6 +84,7 @@ export function armMotion(armatures:T.SkinnedMesh[]){
       d.quaternion.identity().slerp(hand,w+.089*lead)
       if(lead)d.quaternion.premultiply(flex.setFromAxisAngle(lateral,-.268*lead))
       if(open)d.quaternion.slerp(openWrist,open)
+      if(wrist*side>0)d.rotateZ(.14*wrist*side)
       // At equal weights a wrist twist contracts the radius by cos(angle/2).
       // A full corrective key restores 40%. Taper off before pointing.
       const roll=skin.morphTargetDictionary!['舒腕']

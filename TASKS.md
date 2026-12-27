@@ -1,8 +1,8 @@
 # Hajimi 哈基米 | 网页版任务清单
 
-更新于 2026-12-26
+更新于 2026-12-27
 
-**当前版本 v0.9**　[打开 Hajimi](./dist/Hajimi.html) · [素体版本说明](./assets/BodyHD/README.md) · [Siroino 同步对比](./dist/Hajimi-Siroino.html) · [头发动态对比](./dist/Hajimi-Hair.mp4) · [观看配音演示](./dist/Hajimi-Speech.mp4)。主入口为 `src/main.ts`，每次构建更新主线离线网页。默认显示全身，按 T 切换素体和着装，按 L 打开动作库，按 F 进入特写，按 V 试听哈基米的声音。
+**当前版本 v0.12**　[PC 着装](./dist/Hajimi.html) · [素体站姿](./dist/Hajimi-Body.html) · [修形前后对照与线框](./dist/Hajimi-Siroino.html) · [人台三视图对照](./docs/reviews/Hajimi-Mannequin-Fit.png) · [动作检查](./docs/reviews/Hajimi-Mannequin-Motion.png) · [素材与重建说明](./assets/BodyHD/README.md)
 
 ## 协作分工
 
@@ -12,29 +12,37 @@
 
 ## 当前模型
 
-- [Blender 主工程](./blender/Hajimi.blend) 保存完整角色、骨架、校正形态、材质和 600 帧动作。[VRoid 素体记录](./assets/VRoid/README.md) 包含原始预设、可编辑素体和 VRM 来源。脸部主体、耳廓和从颈部到脚趾的完整身体来自 VRoid，改形后适配现有动作和服装。发型、猫耳、饰品、服装和尾巴在完整工程中维护。
+- [当前素体工程](./blender/Hajimi-Base.blend) 使用按三张人台图重新拟合的 SiroinoSotai PC 身体。保留原拓扑、骨架层级、形态键及 Hajimi 头部。[头部和旧着装源工程](./blender/Hajimi.blend) 保留原有编辑流程。网页只使用 PC 身体，旧工程中的身体、四肢骨骼和衣物权重均已从发布文件中移除。
 - [脸部视角总览](./dist/face/overview.png) 和 [8 张高清图](./dist/Hajimi-Face.zip) 取自本次导出的网页模型。以鼻尖在画面上的方向标注左右。向左转露出金眼和星形发夹，向右转露出品红眼。角度按实际旋转量标注。[连续转动镜头](./dist/face/orbit.mp4) 固定了姿势、表情和视线。[全身动作](./dist/motion.mp4) 展示挥手、行走、鞠躬和指星。
-- [本轮标注](./suggestion/脸部修改建议.png) 涉及的鬓发在眼角下逐渐贴向脸颊，多层薄发片在不同高度收尖，发梢朝嘴角收拢。侧面和正面共用固定的三维轮廓。下颌两侧弧线、下巴圆角及颈部上方的斜面由同一张脸部网格形成。
-- 镜头旋转不参与头发惯性计算。发根和发夹跟随头部，角色主动转头、走路和跳舞时，前后发束会有不同程度的滞后与回摆。
-- 七种表情由眼睑、眼球、虹膜、睫毛、唇缘、牙齿和舌头等部件联动。沿用原图中的高清虹膜。原画页收录 `hajimi card/` 下的 26 张原图，支持放大、平移和连续翻页。
+- [前发特写](./dist/Hajimi-Temples.html)使用当前 PC 着装模型。[11 个角度的前后对照](./dist/Hajimi-Front-Locks/index.html)保留原版记录。正面、左右 45° 与 90° 另附原画，见[朝左](./docs/reviews/Hajimi-Front-Locks-Left.jpg)、[朝右](./docs/reviews/Hajimi-Front-Locks.jpg)及[角度总览](./docs/reviews/Hajimi-11-Angles.jpg)。左右按鼻尖朝向标注。原画按眼线和头部尺寸对齐，保留各自的透视。
+- 前发以分束、弧线和正面双眼清楚为准。[747 个机位的可见性数据](./docs/reviews/Hajimi-Front-Locks-Iris.csv)保留斜俯视远眼遮挡比例，允许此时刘海遮住远眼。下方 v0.6 的可见性数字只对应当时的发型。运行 `blender -b blender/Hajimi.blend --python-exit-code 1 -P tests/check_front_locks.py -- dist/front-locks` 可检查前发分区和静态穿插，并重渲染相同的 11 个角度。
+- [头部近景与发束动态对比](./docs/reviews/Hajimi-Hair.html)支持按动作定位、慢放、逐帧和按住查看原版。[第 4 页多角度图](./docs/reviews/Hajimi-Head-Profile.jpg)包含隐藏头发后的原头型。发根和发夹跟随头部，镜头旋转不参与头发惯性计算。
+- 主工程已应用[后脑与发冠修形](./blender/hair_profile.py)和[刘海与鬓发修形](./blender/temple_fit.py)。最后执行[前发重建](./blender/front_locks.py)，只修改 `Fringe`。可在 Blender 的「前发」顶点组中单独选择中央刘海、左右侧刘海、左右鬓发和分缝。重建时按顺序各执行一次，已修形工程可直接发布。
+- 网页保留原来的 11 条主链，参考 [Aurora 和 HD078](./assets/HairReferences/README.md) 的长链和分束方式，从哈基米原有的长发网格识别出 [36 条卷发导向链](./src/hairLocks.ts)，共 267 段。高光细丝跟随母束，落脚和转头驱动卷梢回摆，抬手经过太阳穴时手腕略向外避让。实时回弹没有烘焙到 Blender 或 GLB。动态对比视频和[发型独立预览](./dist/Hajimi-Hair-Locks.html)固定使用 v0.9 身体，主网页沿用当前身体。
+- [网页表情特写](./dist/Hajimi-Expressions.html) 共 25 种表情，见 [表情对照](./docs/reviews/Hajimi-Expressions.png)。在 Blender 的 7 种基础表情之上，网页实时组合眉眼、嘴型、腮红和动态虹膜。沿用原图中的高清虹膜。原画页收录 `hajimi card/` 下的 26 张原图，支持放大、平移和连续翻页。
+- [猫耳动态预览](./docs/reviews/Hajimi-Ears.mp4) 依次展示双侧单耳轻抖、双耳竖起、向后压耳和五种表情联动。网页「动作 → 猫耳」可手动触发，点击「联动」提前回到当前表情的耳姿。左右按角色自身区分。
 
 ## 素体与服装
 
-- [独立素体工程](./blender/Hajimi-Base.blend) 保留主线身体、60 根骨骼、动画、头发、头饰和尾巴。上衣、左右袖、裙子、内衬及左右鞋袜共七个衣物对象均已从这份文件移除。自然腰线和赤足已直接写入基础形态。此文件适合做新服装打版。修改不会自动同步到主工程。
-- 主工程将所有服装放在「02 · 衣装」集合中。「03 · 素体」中的 Body 有独立的骨骼权重、动画和形态键。身体的两肩、手腕、腰胯、小腿与足部已连接，头部独立，颈口藏在头部内部。手指甲是独立的闭合表面。
-- 网页按 T 或在动作库点击「素体」可在同一动作上查看无服装灰模。灰色来自检查材质。切换时「自然体」会解除袜口和腰带挤压并放平脚掌，两侧袜口的校正不再参与，手臂和指部控制继续生效。再次按 T 可返回着装。
-- 网页发布使用主工程。若要从保存后的主工程另存一份素体，用 Blender 后台模式加载主工程并运行 `blender/base_only.py`，在 `--` 后传入新的输出文件路径。脚本会拒绝覆盖已有文件。
+- [PC 着装](./dist/Hajimi.html) 的底栏「服饰」可独立开关衣袖、袜子和鞋子。可按 P 暂停后换装，按 T 临时查看素体。当前页面内保留选择，重新打开时三项全开。参见[八种穿搭组合](./docs/reviews/Hajimi-PC-Combinations.png)和[动作检查图](./docs/reviews/Hajimi-PC-Outfit.png)。
+- [PC 等比原模](./blender/Hajimi-Siroino.blend) 独立保留。[人台版](./blender/Hajimi-Mannequin.blend) 使用相同的 8,421 个顶点、16,704 个三角面、60 根身体骨骼和 99 个形态键（含 Basis）。对应修改网格、关节和形态键，保留头颈接缝。
+- [动作工程](./blender/Hajimi-Base.blend) 包含人台版身体和 Hajimi 头部及附属件。已按新骨长调整权重、髋部屈曲、手腕和指尖轨迹。未加入衣服和旧身体。
+- [素体预览](./dist/Hajimi-Body.html) 默认使用人台站姿。点击「人台站姿」可回到自然站立。可查看修形后的 T 姿、坐下、指星，单独显示猫耳或尾巴。按 T 切换同一姿势的 PC 着装，按 P 暂停后也可以切换。
+- [PC 着装工程](./blender/Hajimi-Dressed.blend) 包含 13 件可编辑衣装网格。选择「PC · 着装开关」，在物体自定义属性中调整上衣、半裙、鞋子、袜子、衣袖和腿环。默认展臂，回到第 1 帧可播放。网页提供动态衣褶、手部避让与鞋底接地修正。
+- 迁移前的网页、模型和源码保存在本地 [versions/v0.12](./versions/v0.12/)。
 
 ## Shapeweld 动作库
 
 - [观看动作预览](./dist/Hajimi-Shapeweld.mp4)。用同一模型和动作映射渲染了挥手、原地走、坐下、鞠躬和嘻哈片段，镜头与表情为演示单独选取。
 - 按 **L** 或点击底栏「动作库」，选择待机、问候、反应、舞蹈、移动中的一项。点动作开始播放。支持 0.5 至 1.5 倍速、单次、循环和跨分类连播。按 **P** 暂停后可拖进度条检查单帧，按 **Esc** 收起面板并保持播放。点「停止」回到原待机，按 **R** 恢复默认镜头。配音、表情和转动视角可与动作一起使用。
-- [Shapeweld 原始动作](https://shapeweld.com/tools/vrm-animations) 共 30 段，下载于 2026-12-26。[本地目录](./assets/Shapeweld/catalog.json) 列出文件名、分组和秒数。开发版按需读取本地 VRMA，打包版压缩内嵌，播放不依赖外部服务。
-- v0.9 主线保留 Blender 基础动作。网页按脊柱、胸部、上胸轨道拟合躯干姿态，颈部和头部继续跟随。每根手指可分别驱动三节，赤足时启用左右前掌轨道，穿厚底鞋时锁定前掌。舞台限制水平移动，大幅跳跃自动扩大取景。坐姿没有椅子，部分帧仍可能发生长发与衣袖、裙摆与大腿或手部的穿插。
-- 运行 `node --test tests/shapeweld.test.mjs` 检查全部动作的采样、骨架、手脚位移和回到待机的状态。原有的发丝接触测试范围仅限原生动作。
+- [Shapeweld 原始动作](https://shapeweld.com/tools/vrm-animations) 共 30 段，下载于 2026-12-26。[本地目录](./assets/Shapeweld/catalog.json) 列出文件名、分组和秒数。原始 VRMA 用于制作动作，网页按目录播放 PC 骨架的导出帧，全程离线。
+- PC 使用 30 段 Shapeweld 动作和单独编排的指星、展臂。动作数据来自 [PC 工程导出](./src/generated/siroino.json)，共 4,634 帧，按 24 fps 采样。坐姿包含衣装和尾巴，场景中未添加座椅。
+- 运行 `node --test tests/siroino.test.mjs` 检查 PC 动作、暂停切换和穿搭组合。`tests/shapeweld.test.mjs` 仅检查历史动作映射。
 
 ## 操作
 
+- 「动作 → 自然待机」让角色不时转移重心、歪头或轻抬手。手动动作、固定手势和手动配音优先。回到待机、双手设为「自然」并收起配音后，角色重新等待 4～10 秒再做动作。[11 秒预览](./docs/reviews/Hajimi-Idle.mp4)省略了等待时间。
+- 「动作 → 轻声说话」会同时开启自然待机。可选 30～60 秒、1～2 分钟（默认）或 2～4 分钟。按 P 暂停或切到后台会停止当前待机语音，R 恢复基础待机并关闭自动语音。
 - 点底栏「配音」进入头肩特写，在台词文字上点选 8 句中的一句，切换「活泼」或「软糯」。点播放或按 V 播放、暂停和继续。播放时换台词或语气，会从新录音的开头播放。点「单句」可改为连播至第 8 句或循环当前句。
 - 拖动配音进度条可定格在一个字上。检查闭唇时可将速度切到 0.5×，播放第 5 句「不不不，我没偷吃！」。第 4 句适合看张嘴、圆唇与停顿。按 Esc 收起配音。切到原画、复位或离开页面时会停止或暂停播放。
 - 拖动旋转，Shift 加拖动平移，滚轮或双指缩放。点击角色触发笑脸。S 保存高清截图，Shift 加 S 导出透明背景。
@@ -44,19 +52,28 @@
 
 ## 发布与检查
 
-- 保存 Blender 修改后运行 `npm run blender`，从主工程导出 `src/generated/hajimi.json` 并生成主线离线网页。双击 [Hajimi.html](./dist/Hajimi.html) 即可打开。前端可用 `npm run dev` 调试，用 `npm run build` 单独重打包。
+- 修改 [当前素体工程](./blender/Hajimi-Base.blend) 后使用 `npm run body` 发布。运行 `npm run body:check` 检查头颈和全身网格。运行 `npm run build` 从已导出的数据构建各离线网页。
+- `npm run outfit:check` 逐帧检查穿搭开关、网格索引、顶点数值和接地，穿模检查范围见[素体说明](./assets/BodyHD/README.md)。
+- `npm run outfit:blend` 从当前 PC 基础工程和网页衣装重新生成着装模板，会覆盖默认模板。保留手动修改时用 `npm run outfit:blend -- --output 新文件名.blend`。
+- 头部和旧着装仍用 `npm run blender` 更新 `src/generated/hajimi.json`。下列旧着装测试与 GLB 只覆盖这份源文件。
 - `npm run blender:create` 用于从素体和建模脚本初次创建工程。已有主工程时命令会保护它。单改建模脚本不会自动改变已保存的 Blender 网格。
 - `npm test` 检查页面、模型与动作。旋转检查包括固定表情下的头发、发夹、口周及眼球，以及行走时镜头旋转与长发惯性的独立性。
 - `npm run blender:check` 重开主工程，切换 12 台相机，检查 3 个姿势下 10 个部件的坐标，再核对眼睑、唇齿和网页数据。本次验证了 174 个眼部姿势、798 个眉毛过渡采样和 486 个口型采样。用 `node tests/check-ear-pins.mjs 360 src/generated/hajimi.json` 检查猫耳与发夹，用 `node tests/check-stars.cjs` 检查 5 颗星饰及底座。
 - `npm run blender:glb` 生成 [GLB](./blender/Hajimi.glb)，`npm run blender:qa` 核对 600 帧的骨骼、形态、脚底接触及网格采样。网页专用描边和交互由浏览器提供。
-- `node tests/check-hair-contact.mjs --full` 核对原生动作中长发与双臂、身体、上衣、裙摆的接触，以及双臂与裙摆的接触。另加 `--turn`、`--walk`、`--dance` 中的一个可分别检查转头、起步与停步、动作库中的原地走和六段舞蹈。转头检查额外覆盖刘海下缘与脸部，排除埋在头皮中的固定发根。
+- `node tests/check-hair-contact.mjs --full` 检查原生动作中的发束与服装、身体、手臂及面部，也检查双臂与裙摆。整片刘海参与检测，后发排除埋在头皮中的固定发根。另加 `--turn`、`--walk`、`--dance` 之一可检查转头、走停、动作库原地走和六段舞蹈。这三组模拟按每秒 60 次推进，转头每帧检测，并从双眼瞳孔中心向平视与俯视 15° 的机位投射射线，计入实时发梢偏移。另外两组每两帧检测。将 `--full` 换成 `--every-frame` 可加密检查。
 - `blender --background blender/Hajimi.blend --python-exit-code 1 -P tests/check_figure.py -- --source --full` 核对 VRoid 来源、肩部接缝、颈口和皮肤。600 帧内颈口上缘始终进入头部，最浅处约 8.5 毫米。
 - 重新导出角色后应重新渲染审阅图。网页构建不更新此前手工标注用的 PNG。
+
+## 历史记录 · v0.10 素体
+
+- [灰模入口](./versions/v0.10/dist/Hajimi-Body.html) 默认隐藏头发、饰品、猫耳和尾巴。点「坐下」或「指星」进入相应侧视角，按 P 暂停，按 R 复位。主网页也可按 T 进入。两个入口都由 `npm run build` 生成。
+- [B 版前后对照](./docs/reviews/Hajimi-Body.png) 记录肩胯、胸腹、大腿、膝关节与坐姿的变化。独立素体和网页灰模共用腰髋权重，主工程的自然体形态保存这一版轮廓。服装重新打版和贴合留到素体定稿后。
+- [B 和 C 的六动作对照](./versions/v0.10/dist/Hajimi-Siroino.html) 提供同步播放、暂停、逐帧拖动和旋转。C 保留 Siroino 原骨架。两套工程、适用动作及检查方式见[素体说明](./assets/BodyHD/README.md)。
 
 ## v0.9 · 素体精修与迁移试验
 
 - 主线 B 保留 v0.8 的身体拓扑、外观比例与分件服装，补充指尖、前掌、左右髋膝校正及手腕和小腿 UV。查看[旧版 A 与主线 B 的动作对比](./dist/Hajimi-HD-Compare.mp4)和[局部几何对比](./dist/Hajimi-HD-Geometry.png)。
-- [独立试验 C](./blender/Hajimi-Siroino.blend) 使用 SiroinoSotai PC 身体和原生骨架，接入 Hajimi 头部、发饰和尾巴。查看[三版静态对照](./dist/Hajimi-Siroino-Comparison.png)与[旧版 A 和试验 C 的六动作同步预览](./dist/Hajimi-Siroino.html)。工程与对比页独立于主线发布。
+- [独立试验 C](./versions/v0.10/blender/Hajimi-Siroino.blend) 使用 SiroinoSotai PC 身体和原生骨架，接入 Hajimi 头部、发饰和尾巴。查看[三版静态对照](./dist/Hajimi-Siroino-Comparison.png)与[当时的 A 与 C 六动作同步预览](./versions/v0.9/dist/Hajimi-Siroino.html)。工程与对比页独立于主线发布。
 
 ## v0.8 · 头发动态
 

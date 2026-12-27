@@ -1,0 +1,1 @@
+这个文件夹里面的视频mp4和gif图片仅供参考，其中的细节有些还是有问题。比如，hajimi card/video_reference/body-around1.mp4出现了两条尾巴，以及侧视图过扁，以及这个文件夹下的语音不作为参考

@@ -76,6 +76,18 @@ const pieces=[...components('Clip',hairpin),...components('Pins',rearStars)]
 assert.equal(pieces.length,10)
 assert.equal(new Set(pieces.map(p=>p.name)).size,10)
 
+// In the gold-eye profile the old top and bottom tips both bent back,
+// turning the four-point star into an arrow. Check the actual exported rim.
+const gem=pieces.find(piece=>piece.name==='Clip-stone0').pts
+const top=gem.reduce((a,b)=>a.y>b.y?a:b),bottom=gem.reduce((a,b)=>a.y<b.y?a:b)
+for(let deg=0;deg<=90;deg++){
+  const yaw=deg*Math.PI/180
+  const horizontal=p=>Math.cos(yaw)*(p.x-.89)-Math.sin(yaw)*(p.z-.532)
+  const span=gem.map(horizontal)
+  assert.ok(horizontal(top)<-.06&&horizontal(bottom)>.045,'vertical tips at '+deg)
+  assert.ok(Math.min(...span)<-.30&&Math.max(...span)>.26,'lateral tips at '+deg)
+}
+
 const ray=new T.Ray(),delta=vector(),hit=vector()
 function cuts(a,b,t){
   delta.subVectors(b,a)

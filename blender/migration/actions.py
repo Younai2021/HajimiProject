@@ -1,4 +1,4 @@
-"""Bake six local Shapeweld VRMA previews on the original Siroino PC rig.
+"""Bake local Shapeweld VRMA previews on the original Siroino PC rig.
 
 Run attach code after fitting the T-pose and before turning on other handlers.
 No extra add-ons. HAJIMI_VRMA_DIR may override assets/Shapeweld.
@@ -99,33 +99,51 @@ def _spread(v,side,cutoff):
     scale=math.sqrt(max(0.,1.-cutoff*cutoff)/max(1.e-9,1.-v.x*v.x))
     return Vector((side*cutoff, v.y*scale, v.z*scale)).normalized()
 
+def _clavicle_shift(size,sign,direction,fitted):
+    # The original motion solver adds 27 mm on each side when the arms
+    # drop. The mannequin needs only 12 mm to clear the rib cage.
+    clearance=.0126+.014*_smooth(.17,.59,abs(direction.y)) if fitted else .029
+    return sign*size*clearance*_smooth(.08,.83,-direction.z)
+
 def _arm(p,out,side,suffix,s,bones,id):
-    shoulder=I.slerp(p[side+'Shoulder'],.85)
+    shoulder=_limit(I.slerp(p[side+'Shoulder'],.85),.268)
     raw_u=p[side+'Shoulder']@p[side+'UpperArm']
     raw_f=raw_u@p[side+'LowerArm']
     raw_h=raw_f@p[side+'Hand']
-    # Open the upper arm very slightly around the lower ribcage, preserving
-    # the recorded elbow plane and allowing gestures out in front of the face.
+    # Keep the forward reach on the outside of the ribcage. Limit the
+    # clavicle independently so the shoulder and armpit do not fold together.
     axis=s*X
     target=raw_u@axis
     fall=_smooth(.31,.84,-target.z)
     reach=1-_smooth(.31,.78,abs(target.y))
-    direction=_spread(target,s,-1.+(1.38*fall*reach+1.32*fall*(1.-reach)))
+    clearance=max(.39*_smooth(.10,.51,-target.y),-1.+fall*(1.32+.06*reach))
+    direction=_spread(target,s,clearance)
     u=axis.rotation_difference(direction).slerp(target.rotation_difference(direction)@raw_u,.71)
     fore=raw_f@axis
     elbow=bones['UpperArm'+suffix].head_local+direction*bones['UpperArm'+suffix].length
     end=elbow+fore*bones['LowerArm'+suffix].length
     weight=_smooth(.13,.29,(bones['UpperArm'+suffix].head_local.z-end.z)/bones['Head'].head_local.z)
     weight*=1.-_smooth(.15,.34,abs(end.y)/bones['Head'].head_local.z)
-    seat=_smooth(.018,.16,-p['_motion'].z) if id=='Sit_Down' else 0.
+    seat=_smooth(.018,.16,-p['_motion'].z) if id in ('Sit_Down','Sitting_Idle') else 0.
     weight=max(weight,seat,.91 if id=='Bow' else 0.)
     # Ease the fingers past the thighs as the knees fold.
     transit=seat*(1.-_smooth(.28,.46,-p['_motion'].z))
-    margin=((2.86+.72*seat+1.08*transit)*bones['UpperLeg'+suffix].head_local.x*s-s*elbow.x)/bones['LowerArm'+suffix].length
-    fore_goal=_spread(fore,s,-1.+weight*(1.+min(.66,margin)))
+    span=(3.12+.46*seat+1.08*transit)*bones['UpperLeg'+suffix].head_local.x
+    margin=s*(span-elbow.x)/bones['LowerArm'+suffix].length
+    # A low wrist can still carry the fingertips across a stepping thigh.
+    dropped=_smooth(.54,.84,-fore.z)*_smooth(.49,.71,-direction.z)
+    fore_goal=_spread(fore,s,max(-1.+1.05*dropped,-1.+weight*(1.+min(.66,margin))))
     f=fore.rotation_difference(fore_goal)@raw_f
-    hand=_limit(f.inverted()@raw_h,1.16)
     lower=u.inverted()@f
+    angle=(lower@axis).angle(axis)
+    # Soften only the end of the elbow swing, preserving the forearm's
+    # original axial rotation. Recompute the wrist relative to this swing.
+    if angle>1.65:
+        peak=1.65+.246*math.tanh((angle-1.65)/.246)
+        inward=axis.rotation_difference(lower@axis)
+        lower=I.slerp(inward,peak/angle)@inward.inverted()@lower
+        f=u@lower
+    hand=_limit(f.inverted()@raw_h,.74)
     out.update({'Shoulder'+suffix:shoulder,'UpperArm'+suffix:shoulder.inverted()@u,
                 'LowerArm'+suffix:lower,'Hand'+suffix:hand,
                 'UpperArm_Twist'+suffix:Quaternion(X,.34*_angle(lower,1)),
@@ -142,11 +160,11 @@ def _arm(p,out,side,suffix,s,bones,id):
                 turn=max(-.20,min(.12,.35*lateral)) if not j else max(-.26,min(.26,.55*lateral))
                 bend=max(-.14,min(.23,(.09 if not j else 0)+.40*flex))
             else:
-                target=(-.065,-.009,.047,.099)[i]
+                target=(-.10,-.019,.024,.194)[i]
                 bind=(bones[n+suffix].tail_local-bones[n+suffix].head_local).normalized()
                 rest=math.atan2(bind.y,s*bind.x)
                 turn=target-rest+max(-.024,min(.024,.24*(lateral-(.13,.087,0,-.19)[i]))) if not j else 0.
-                bend=max(-.21,min((1.10,1.34,1.)[j],flex))
+                bend=max(-.21,min((.74,.64,.39)[j],flex))
             out[n+suffix]=Quaternion(Z,s*turn)@Quaternion(Y,s*bend)
 
 def _pose(p,bones,id):
@@ -155,7 +173,7 @@ def _pose(p,bones,id):
     # The neck carries a large stylized head. Soften extreme bends while
     # retaining the horizontal heading and distributing the bow over the spine.
     bow=_smooth(.12,.7,(hip@DOWN).y) if id=='Bow' else 0.
-    sit=_smooth(.08,.38,(hip@DOWN).y) if id=='Sit_Down' else 0.
+    sit=_smooth(.08,.38,(hip@DOWN).y) if id in ('Sit_Down','Sitting_Idle') else 0.
     pelvis=I.slerp(hip,1.-.24*bow-.68*sit)
     out['Hips']=pelvis
     out['Spine']=I.slerp(p['spine'],.95-.38*bow)
@@ -180,7 +198,9 @@ def _pose(p,bones,id):
         spread=Quaternion(Y,-s*min(.16,excess/(bones[a].length+bones[b].length)))
         out[a]=spread@upper@upper_bind
         out[b]=upper_bind.inverted()@p[side+'LowerLeg']@lower_bind
-        out['Foot'+suf]=lower_bind.inverted()@lower.inverted()@spread.inverted()@lower@p[side+'Foot']
+        # Limit the combined twist and dorsiflexion at the deepest dip.
+        ankle_turn=lower_bind.inverted()@lower.inverted()@spread.inverted()@lower@p[side+'Foot']
+        out['Foot'+suf]=_limit(ankle_turn,.93)
         out['Toe'+suf]=_limit(p[side+'Toes'],math.radians(65.))
     return out
 
@@ -227,12 +247,137 @@ def _sole(rig,body):
         return float((levels[keep]/total[keep]).min())
     return floor
 
-def animate(rig,body):
+def _arm_weights(rig,body):
+    """Reblend existing deform bones on the calibrated PC cage once.
+    Distances are metres in its horizontal T-pose. No rest coordinates,
+    shape keys, bone lengths or non-deforming selection groups are changed.
+    """
+    if body.get('Hajimi arm weights')=='0.10':return
+    mesh=body.data
+    bones=rig.data.bones
+    groups=body.vertex_groups
+    deform={g.index for g in groups if g.name in bones and bones[g.name].use_deform}
+    coords=np.array([v.co for v in mesh.vertices])
+    weights=np.zeros((len(coords),len(groups)))
+    for v in mesh.vertices:
+        for comp in v.groups:
+            if comp.group in deform:weights[v.index,comp.group]=comp.weight
+    raw=weights.copy()
+
+    def smooth(u):
+        t=np.clip(u,0.,1.)
+        return t*t*(3.-2.*t)
+
+    def blend(fade,channels,values):
+        # Partition only the participating bones at the finger web, leaving
+        # the weight on neighbouring fingers and the palm unchanged.
+        source=weights[:,channels]
+        target=source.sum(axis=1)[:,None]*np.stack(values,axis=1)
+        weights[:,channels]+=(target-source)*fade[:,None]
+
+    for _,suffix,s in SIDES:
+        x=coords[:,0]*s
+        y,z=coords[:,1:].T
+        arm=bones['UpperArm'+suffix].head_local
+        sx=arm.x*s
+        ex=bones['LowerArm'+suffix].head_local.x*s
+        wx=bones['Hand'+suffix].head_local.x*s
+
+        def assign(fade,profile):
+            ids=np.flatnonzero(fade>.0001)
+            old=weights[ids]
+            output=np.zeros_like(old)
+            for name,w in profile.items():
+                key=name if name=='Chest' else name+suffix
+                output[:,groups[key].index]=w[ids]
+            weights[ids]=old+(output-old)*fade[ids,None]
+
+        # Treat the deltoid and armpit as a continuous surface across
+        # clavicle and arm. Fade back to the original weights at both ends.
+        f=smooth((x-sx+.050)/.047)*smooth((sx+.105-x)/.055)*smooth((z-arm.z+.083)/.043)
+        a=smooth((x-sx+.034)/.097)
+        clav=smooth((x-sx+.031)/.051)
+        tw=.2*smooth((x-sx-.022)/.094)
+        assign(f,{'Chest':(1-a)*(1-clav),'Shoulder':(1-a)*clav,
+                  'UpperArm':a*(1-tw),'UpperArm_Twist':a*tw})
+
+        # A wider interpolation on the inside of the elbow prevents the
+        # forearm and biceps from folding over a single tight edge loop.
+        f=smooth((.11-np.abs(x-ex))/.045)*smooth((z-arm.z+.10)/.04)
+        t=np.clip(.5+(x-ex)/(.078+.094*smooth((.018-y)/.043)),0,1)
+        a=.15*smooth((ex-x)/.05)
+        b=.22*smooth((x-ex)/.07)
+        assign(f,{'UpperArm':(1-t)*a,'UpperArm_Twist':(1-t)*(1-a),
+                  'LowerArm':t*(1-b),'LowerArm_Twist':t*b})
+
+        f=smooth((.029-np.abs(x-wx))/.015)*smooth((z-arm.z+.10)/.04)
+        t=smooth((x-wx+.022)/.044)
+        a=.14*smooth((wx-x)/.022)
+        assign(f,{'LowerArm':(1-t)*a,'LowerArm_Twist':(1-t)*(1-a),'Hand':t})
+
+        channels=[groups[name+suffix].index for name in ('Hand','IndexProximal','MiddleProximal')]
+        pivot=bones['IndexProximal'+suffix].head_local
+        dx=x-pivot.x*s
+        dy=y-pivot.y-.011
+        f=smooth((.016-np.abs(dx-.013))/.011)*smooth((.007-np.abs(dy))/.004)
+        u=smooth((dy+.006)/.012)
+        a=smooth((dx+.007)/.026)
+        blend(f,channels,[1-a,a*(1-u),a*u])
+
+        # Align both hinges with the measured phalanges. The thumb has a
+        # different plane of flexion and keeps its native weights.
+        for digit in DIGITS[:4]:
+            channels=[groups[digit+segment+suffix].index for segment in PHALANGES]
+            joints=[s*bones[digit+segment+suffix].head_local.x for segment in PHALANGES]
+            f=smooth((x-joints[1]+.016)/.009)
+            a=smooth((x-joints[1]+.009)/.018)
+            b=smooth((x-joints[2]+.008)/.016)
+            blend(f,channels,[1.-a,a-b,b])
+
+    ids=np.flatnonzero((np.abs(weights-raw)>.0001).any(axis=1))
+    for i in ids:
+        w=weights[i]
+        best=np.argsort(w)[-4:]
+        best=best[w[best]>0]
+        if not len(best):raise ValueError(f'Unweighted arm vertex {i}')
+        w[best]/=w[best].sum()
+        for n in np.flatnonzero(raw[i]>0):
+            if n not in best:groups[int(n)].remove([int(i)])
+        for n in best:groups[int(n)].add([int(i)],w[n],'REPLACE')
+    mesh.update()
+    body['Hajimi arm weights']='0.10'
+    print('Siroino: reweighted',len(ids),'arm and hand vertices',flush=True)
+
+
+def _right_ankle(bones,rot):
+    # Forward kinematics, using the same rest-space axes as _sole.
+    joint=bones['Foot_R']
+    point=joint.head_local.copy()
+    while joint.parent:
+        joint=joint.parent
+        pivot=joint.head_local
+        point=pivot+rot.get(joint.name,I)@(point-pivot)
+    return point
+
+def animate(rig,body,native=False):
+    folder=_folder()
+    clips=SHOTS
+    if native:
+        from native_deform import prepare, adjust
+        from native_gestures import pose_at
+        prepare(rig,body)
+        catalog={i['id']:i for i in json.loads((folder/'catalog.json').read_text())}
+        priority=[s[0] for s in SHOTS]+['Sitting_Idle']
+        clips=[(id,catalog[id]['name'],1+round(catalog[id]['seconds']*FPS))
+               for id in priority+[k for k in catalog if k not in priority]]
+        clips.extend([('Point','指星',61),('Apose','展臂',31)])
+    else:
+        _arm_weights(rig,body)
     scene=bpy.context.scene
     scene.render.fps=FPS
     scene.render.fps_base=1.
     scene.frame_start=1
-    scene.frame_end=sum(shot[2] for shot in SHOTS)
+    scene.frame_end=sum(shot[2] for shot in clips)
     scene.use_preview_range=False
     scene.timeline_markers.clear()
     rig.data.pose_position='POSE'
@@ -242,25 +387,33 @@ def animate(rig,body):
     for pb in rig.pose.bones:
         pb.rotation_mode='QUATERNION'
         pb.matrix_basis=Matrix.Identity(4)
-    folder=_folder()
     bones=rig.data.bones
     rest={b.name:b.matrix_local.to_quaternion() for b in bones}
     floor=_sole(rig,body)
     size=bones['Hips'].head_local.z
+    fitted=bool(native and body.get('Hajimi mannequin fit'))
     shots=[]
     positions=[]
     tracks={}
     shifts={'Shoulder_L':[],'Shoulder_R':[]}
-    for id,label,count in SHOTS:
-        duration,sample=_read(folder/(id+'.vrma'))
+    for id,label,count in clips:
+        gesture=id in ('Point','Apose')
+        if not gesture:duration,sample=_read(folder/(id+'.vrma'))
         start=len(positions)+1
         scene.timeline_markers.new(label+' | '+id,frame=start)
         shots.append(dict(id=id,name=label,start=start,end=start+count-1))
         for i in range(count):
-            t=(i/float(FPS))%duration if id=='Standard_Walk' else min(i/FPS,duration)
-            p=sample(t)
-            data=_pose(p,bones,id)
-            for name,q in data.items():
+            if gesture:
+                data=pose_at(id,i/(count-1),bones)
+                p={'_motion':Vector((0,0,0))}
+            else:
+                t=(i/FPS)%duration if not native and id=='Standard_Walk' else min(i/FPS,duration)
+                p=sample(t)
+                data=_pose(p,bones,id)
+                if native:adjust(p,data,bones,id)
+            # A gesture can omit unanimated joints. Never shorten a track.
+            for name in (rest if native else data):
+                q=data.get(name,I)
                 r=rest[name]
                 key=(r.inverted()@q@r).normalized()
                 keys=tracks.setdefault(name,[])
@@ -269,7 +422,7 @@ def animate(rig,body):
             for suffix,sign in [('_L',1),('_R',-1)]:
                 name='UpperArm'+suffix
                 direction=data['Shoulder'+suffix]@data[name]@(X*sign)
-                shift=sign*size*.029*_smooth(.08,.83,-direction.z)
+                shift=_clavicle_shift(size,sign,direction,fitted)
                 shifts['Shoulder'+suffix].append(rest['Shoulder'+suffix].inverted()@Vector((shift,0,0)))
             delta=p['_motion']*size
             # Preserve sway, not travel outside the framing of the preview.
@@ -277,7 +430,19 @@ def animate(rig,body):
             if d>size*.30:
                 distance=size*(.30+.17*math.tanh((d/size-.30)/.17))
                 delta.x*=distance/d;delta.y*=distance/d
-            delta.z=-floor(data)
+            if id=='Point':
+                ankle=_right_ankle(bones,data)
+                if i==0:anchor=ankle
+                delta.x,delta.y=anchor.x-ankle.x,anchor.y-ankle.y
+            contact=-floor(data)
+            # During a somersault, the feet can be above the head. Preserve
+            # the source height in flight and switch back at foot contact.
+            if native and id in ('Backflip','Male_Run2Flip'):
+                takeoff,landing=(16,33) if id=='Backflip' else (8,32)
+                air=_smooth(takeoff,takeoff+2,i)*(1-_smooth(landing-2,landing,i))
+                delta.z=contact+air*max(0.,delta.z-contact)
+            else:
+                delta.z=contact
             positions.append(rest['Hips'].inverted()@delta)
     action=bpy.data.actions.new('Siroino PC · Shapeweld')
     slot=action.slots.new('OBJECT',rig.name)

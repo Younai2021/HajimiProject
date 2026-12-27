@@ -2,7 +2,9 @@ import * as T from 'three'
 import {clamp,mix} from './geometry'
 import type {makeFace,Mood} from './face'
 import type {SpeechAccent} from './articulation'
+import type {IdlePose} from './naturalIdle'
 import {bodyCorrectives,meshParts} from './parts'
+import {earGesture} from './earGesture'
 import {armMotion} from './armMotion'
 import {legMotion,cadence} from './legMotion'
 import {illustration} from './illustration'
@@ -10,6 +12,9 @@ import {pointing} from './pointing'
 
 const {cos,sin}=Math
 type Correct=(down:number,up:number,pose:number)=>void
+
+// Double iris travel at a quarter deflection, retaining the sculpted endpoints.
+const eyeTarget=(axis:number)=>3*axis/(1+2*Math.abs(axis))
 
 function tailMotion(mesh:T.Mesh){
   const root=mesh.parent!.parent!
@@ -49,31 +54,41 @@ export function playback(model:T.Group,face:ReturnType<typeof makeFace>,correct?
   const parts=meshParts(model)
   const syncBody=bodyCorrectives(parts)
   const limb=(id:string)=>['.R','.L'].map(side=>parts.get(id+side) as T.SkinnedMesh)
-  const moveLegs=legMotion(limb('Leg')),moveArms=armMotion(limb('Arm'))
-  const moveSkirt=skirtMotion(parts.get('Skirt')!),moveTail=tailMotion(parts.get('Tail')!)
+  // Only the Blender authoring scene has a procedural limb rig. The
+  // viewer applies its native PC palette after the facial controls tick.
+  const procedural=parts.has('Leg.L')
+  const moveLegs=procedural?legMotion(limb('Leg'),parts.get('Body') as T.SkinnedMesh):undefined
+  const moveArms=procedural?armMotion(limb('Arm')):undefined
+  const moveSkirt=procedural?skirtMotion(parts.get('Skirt')!):undefined,moveTail=tailMotion(parts.get('Tail')!)
   const stars=parts.get('Stars')
   const pelvis=model.getObjectByName('骨盆')!
   const waist=model.getObjectByName('腰部')!,head=model.getObjectByName('头部')!
   const flow=parts.get('Hair')!.parent!,bangs=parts.get('Fringe')!,brushed=parts.get('Swept')!.parent!
   const hair=(parts.get('Hair')!.material as T.ShaderMaterial).uniforms
-  const ears=['Ear.R','Ear.L'].map(id=>parts.get(id)!.parent!)
+  const ears=earGesture(parts.get('Ear.R')!.parent!,parts.get('Ear.L')!.parent!)
   const drops=['星坠.R','星坠.L'].map(name=>model.getObjectByName(name)!)
-  const home=ears.map(ear=>ear.rotation.z)
-  const illustrate=illustration(model),point=pointing(model)
-  let lx=0,ly=0,lag=0,v=0,lastAngle=0,bounce=0
+  const illustrate=procedural?illustration(model):undefined,point=procedural?pointing(model):undefined
+  let lx=0,ly=0,eyeX=0,eyeY=0,lag=0,v=0,lastAngle=0,bounce=0
   face(0,0,0,'微笑')
-  return { model,stars,articulate:face.articulate, tick(t:number,dt:number,gx:number,gy:number,blink:number,mood:Mood,pet:number,live:boolean,wave=0,bow=0,phase=0,walk=0,walkTime=phase,lookDown=0,lookUp=0,openBrow=false,aPose=0,pose=0,accent?:SpeechAccent){
+  return { model,stars,ears,articulate:face.articulate, tick(t:number,dt:number,gx:number,gy:number,blink:number,mood:Mood,pet:number,live:boolean,wave=0,bow=0,phase=0,walk=0,walkTime=phase,lookDown=0,lookUp=0,openBrow=false,aPose=0,pose=0,accent?:SpeechAccent,idle?:IdlePose){
     pose=clamp(pose)
     // Pitch from the upper neck. The shoulders and the camera stay level.
     const down=clamp(lookDown)*(1-bow),up=clamp(lookUp)*(1-bow)*(1-down)
     // The head interpolates away from the look controls as it reaches
     // the illustration. Fade the pitch correctives with the same weight.
-    correct?.(down*(1-pose),up*(1-pose),pose)
+    // The old pointing key was sculpted in the illustration rig's chest
+    // space. The PC hands use the live contact field on the fitted dress.
+    correct?.(down*(1-pose),up*(1-pose),procedural?pose:0)
     if(stars){
       stars.morphTargetInfluences![stars.morphTargetDictionary!['指星']]=pose
       stars.position.y=.049*Math.sin(t*1.42)*Number(live)
     }
     const free=(1-down-up)*(1-pose)
+    // Eyes acquire the target before the head turns. Fade after shaping
+    // so the gaze does not fight the authored pitch and pointing poses.
+    const focus=live?1-Math.exp(-dt*23):1
+    eyeX+=(eyeTarget(gx)*free-eyeX)*focus
+    eyeY+=(eyeTarget(gy)*free-eyeY)*focus
     gx*=free
     gy*=free
     bangs.visible=!openBrow
@@ -83,16 +98,17 @@ export function playback(model:T.Group,face:ReturnType<typeof makeFace>,correct?
     ly+=(gy-ly)*smooth
     const breath=Math.sin(t*1.68)*Number(live)
     const cycle=walkTime*cadence,stride=walk*Math.cos(cycle)
-    moveLegs(cycle,walk,pelvis)
-    moveArms(wave,phase,breath,stride,aPose,pose,bow)
-    moveSkirt(stride,walk,cycle,pose,live?.047*sin(2.79*t)+.012*sin(4.162*t):0,lag)
+    const shift=idle?.shift??0,tilt=idle?.tilt??0
+    moveLegs?.(cycle,walk,pelvis,shift)
+    moveArms?.(wave,phase,breath,stride,aPose,pose,bow,idle?.arm,idle?.wrist)
+    moveSkirt?.(stride,walk,cycle,pose,live?.047*sin(2.79*t)+.012*sin(4.162*t):0,lag)
     waist.rotation.x=.448*bow+.006*breath+.025*walk
-    waist.rotation.z=.029*wave+.011*Number(live)*Math.sin(t*1.2)+.014*walk*Math.sin(cycle-.5)
+    waist.rotation.z=.029*wave+.011*Number(live)*Math.sin(t*1.2)+.014*walk*Math.sin(cycle-.5)+.016*shift
     waist.rotation.y=-.065*wave+.015*Number(live)*Math.sin(t*1.09)+.08*stride
     waist.scale.y=1+.004*breath
-    head.rotation.y=lx*.21-.066*stride
+    head.rotation.y=lx*.21-.066*stride-.032*tilt
     head.rotation.x=.158*bow+(30*down-25*up)*Math.PI/180+(ly*.116+Math.sin(t*1.7)*.013*Number(live))*free
-    head.rotation.z=.099*wave-lx*.048+pet*.09+(mood==='害羞'?.103:0)
+    head.rotation.z=.099*wave-lx*.048+pet*.09+(mood==='害羞'?.103:0)+.092*tilt-.011*shift
     if(accent){
       head.rotation.x+=accent.nod
       head.rotation.y+=accent.turn
@@ -114,9 +130,7 @@ export function playback(model:T.Group,face:ReturnType<typeof makeFace>,correct?
     flow.rotation.z=-head.rotation.z*(.62+.276*wave)*(1-pose)
     flow.rotation.x=(-head.rotation.x*.62+.025*bow+.21*down-.12*up)*(1-pose)
     bounce+=(pet-bounce)*(live?1-Math.exp(-dt*18):1)
-    ears.forEach((ear,i)=>{
-      ear.rotation.z=home[i]+(i?1:-1)*(.22*bounce+.05*Number(mood==='开心')+.038*Math.sin(t*4+i)*Number(live))
-    })
+    ears.update(t,dt,mood,bounce,live)
     hair.swing.value.set(t,cycle,walk,lag)
     hair.idle.value=Number(live)*(1-.83*pose)
     moveTail(t,cycle,walk,lag,live,pose)
@@ -130,9 +144,9 @@ export function playback(model:T.Group,face:ReturnType<typeof makeFace>,correct?
       drop.rotation.x=T.MathUtils.lerp(drop.rotation.x,.157,pose)
     })
     head.position.y=-.65+.103*down-.080*up+.013*Math.sin(t*2)*Number(live)+.026*bounce
-    illustrate(pose)
-    point(pose)
+    illustrate?.(pose)
+    point?.(pose)
     syncBody()
-    face(lx,ly,Math.max(blink,clamp(bow*2.1-.9)),mood,live?dt:1,wave,down,up,openBrow,accent)
+    face(eyeX,eyeY,Math.max(blink,clamp(bow*2.1-.9)),mood,live?dt:1,wave,down,up,openBrow,accent,live?t:0)
   }}
 }

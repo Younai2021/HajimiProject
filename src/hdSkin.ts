@@ -70,6 +70,10 @@ function bodyNormals(g:T.BufferGeometry){
 
 export function hdSkin(geometry:T.BufferGeometry){
   bodyNormals(geometry)
+  return toonSkin()
+}
+
+export function toonSkin(){
   // Share the portrait's key and ambient lights. The original corner colours
   // already contain the artist's blush, nails and shadows under garments.
   const skin=new MToonMaterial({

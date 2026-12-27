@@ -1,4 +1,5 @@
 const icons:Record<string,string>={
+  shirt:'<path d="m8 3-6 3 2 5 3-1v10h10V10l3 1 2-5-6-3a4 4 0 0 1-8 0Z"/>',
   library:'<rect x="3" y="6" width="15" height="15" rx="3"/><path d="M7 3h11a3 3 0 0 1 3 3v11"/><path d="M9 10.5v6l5-3z" fill="currentColor"/>',
   voice:'<path d="M2.5 10v4M7.25 6v12M12 2.5v19M16.75 7v10M21.5 10v4" stroke-width="2.25"/>',
   previous:'<path d="M5 5v14M19 5 8 12l11 7Z" fill="currentColor"/>',

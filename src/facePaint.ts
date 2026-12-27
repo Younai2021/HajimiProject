@@ -1,5 +1,6 @@
 import { tau } from './geometry'
-export type Pose={happy:number,joy:number,wink:number,shy:number,surprise:number,closed:number,oh:number,wave:number,down:number,up:number,brushed:boolean}
+import type {Weights} from './expressionRig'
+export type Pose={w:Weights,time:number,happy:number,joy:number,wink:number,shy:number,surprise:number,closed:number,oh:number,wave:number,down:number,up:number,brushed:boolean}
 
 type Ctx = CanvasRenderingContext2D
 type Pigment = string|CanvasGradient
@@ -84,5 +85,37 @@ export function paintFace(c:Ctx,m:Pose,fringe?:Path2D){
   // opening, tooth arch and tongue follow the sculpted Blender loops.
   wash(c,640,758,48,10,'#ec8f8624')
   oval(c,638.5,762.7,5.1,.83,'#fff9ee92')
+  const w=m.w
+  c.save()
+  c.globalAlpha=w.黑化
+  c.fillStyle=gradient(c,490,684,['#341448a8','#301144a1','#431d57aa','#431d5700'])
+  c.fillRect(380,430,520,254)
+  c.globalAlpha=w.害羞+.65*w.大哭
+  wash(c,640,682,239,55,'#fa566988')
+  for(const side of [-1,1]){
+    const x=640+side*129
+    c.globalAlpha=w.爱心眼+.8*w.星星眼+.64*w.鼓腮+.45*w.生气+.68*w.大哭
+    wash(c,x,683,86,54,'#ff627285')
+    c.globalAlpha=w.豆豆眼
+    oval(c,640+side*110,620,13,13,side<0?'#762040':'#8c5818')
+    c.globalAlpha=w.委屈+w.大哭
+    const y=656-33*w.大哭
+    oval(c,x,y,22,4.6,'#bbdfffb3',-.12*side)
+    oval(c,x,y-1,19,1.4,'#fffefd',-.12*side)
+    oval(c,x+side*14,y+7,6,10,'#9bd9ff99')
+    oval(c,x+side*13,y+6,2,3,'#ffffff')
+    c.globalAlpha=w.大哭
+    for(let j=0;j<26;j++){
+      const dx=side*(12-15*(j/25)**2)
+      oval(c,x+dx,y+9+j*3,4.5,3.4,'#b4e6ff81')
+      oval(c,x+dx+2,y+9+j*3,1,2.3,'#ffffffb3')
+    }
+    oval(c,x-side*3,y+87,5,8,'#97cff1cf')
+    oval(c,x-side*2,y+90,2,2,'white')
+  }
+  c.globalAlpha=w.害怕+w.晕眩
+  oval(c,790,684,4.6,8,'#8fc0d7ac')
+  oval(c,791,682,1.6,4,'white')
+  c.restore()
   c.restore()
 }

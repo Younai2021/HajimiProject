@@ -6,7 +6,7 @@ type Pose = Record<string,T.Quaternion>
 const {Vector3:V, Quaternion:Q}=T
 const {smoothstep,clamp,lerp}=T.MathUtils
 const X=new V(1,0,0), down=new V(0,-1,0), identity=new Q()
-const Z=new V(0,0,1)
+const Z=new V(0,0,1), Y=new V(0,1,0)
 const ground=-10.60
 
 // Both arm and leg meshes are authored on +X. The right mesh's parent
@@ -146,6 +146,13 @@ function arm(mesh:T.SkinnedMesh,side:string,s:number){
       clear(v,lerp(fore.z,clamp((zMin-p.z)/b,-1,.92),across))
       fore.set(v.z,v.y,v.x)
     }
+    // Give the fingertips room to pass the pinned temple and ear roots.
+    // Keep gestures in front of the face and above the head unrestricted.
+    const depth=p.z+b*fore.z
+    const temple=smoothstep(y,-1.42,-.64)*(1-smoothstep(y,.78,1.62))*
+      (1-smoothstep(depth,1.12,1.65))*smoothstep(fore.y,.22,.62)
+    const wristEdge=lerp(2.25,1.68,smoothstep(depth,.15,.94))
+    clear(fore,lerp(fore.x,clamp((wristEdge-p.x)/b,-1,.68),temple))
     h.slerp(identity,.72*skirt*hang*free)
 
     // Reconstruct the elbow in the target's bent bind pose. Split the bend
@@ -216,11 +223,12 @@ function leg(mesh:T.SkinnedMesh,side:string,s:number,body:T.SkinnedMesh){
     mid.copy(knee.position).applyQuaternion(hip.quaternion)
     end.copy(foot.position).applyQuaternion(knee.quaternion).applyQuaternion(hip.quaternion).add(mid)
   }
-  function support(pelvis:T.Object3D,spread:number){
-    if(spread){
+  function support(pelvis:T.Object3D,spread:number,kneeYaw:number){
+    if(spread||kneeYaw){
       // Widen the stance without turning the sole or changing knee flexion.
       q.copy(hip.quaternion).multiply(knee.quaternion).multiply(foot.quaternion)
       hip.quaternion.premultiply(t.setFromAxisAngle(Z,spread))
+      if(kneeYaw)hip.quaternion.premultiply(t.setFromAxisAngle(Y,kneeYaw))
       foot.quaternion.copy(hip.quaternion).multiply(knee.quaternion).invert().multiply(q)
     }
     // Calculate support in character space, independent of viewer rotation.
@@ -307,7 +315,13 @@ export function vrmaRig(model:T.Group){
       (limit-.94-a.x-b.x)/Math.max(4,-a.y-b.y)
     const spread=clamp(Math.max(separation(leftLeg.end,rightLeg.end,.89),
       separation(leftLeg.mid,rightLeg.mid,.81)),0,.21)*w
-    const gap=Math.min(leftLeg.support(pelvis,spread),rightLeg.support(pelvis,spread))-ground
+    // At deep hip flexion a roll around Z has almost no leverage to
+    // separate the knees. Use only the residual gap after that roll.
+    const a=leftLeg.mid,b=rightLeg.mid
+    const width=.94+(a.x+b.x)*Math.cos(spread)-(a.y+b.y)*Math.sin(spread)
+    const bare=(body?.morphTargetInfluences?.[body.morphTargetDictionary!['自然体']]??0)>.5
+    const kneeYaw=bare?w*smoothstep(Math.min(a.z,b.z),1.55,2.35)*clamp((.80-width)/Math.max(3,a.z+b.z),0,.085):0
+    const gap=Math.min(leftLeg.support(pelvis,spread,kneeYaw),rightLeg.support(pelvis,spread,kneeYaw))-ground
     // Resolve foot penetration and short hovering gaps. Leave airborne
     // motion alone when an upward root track carries both feet off the floor.
     const airborne=smoothstep(hipsDelta.y,.04,.15)

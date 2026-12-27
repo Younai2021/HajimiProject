@@ -7,7 +7,7 @@ const migrated=JSON.parse(fs.readFileSync(src,'utf8'))
 const clips=Object.fromEntries(migrated.shots.map(({id})=>[id,fs.readFileSync('assets/Shapeweld/'+id+'.vrma').toString('base64')]))
 const eyes='data:image/jpeg;base64,'+fs.readFileSync('hajimi card/eyes-iris.jpg').toString('base64')
 const zip=data=>Buffer.from(zlibSync(data,{level:6})).toString('base64')
-const payload=zip(Buffer.from(JSON.stringify({migrated,clips,eyes,old:JSON.parse(fs.readFileSync('versions/v0.8/src/generated/hajimi.json','utf8'))})))
+const payload=zip(Buffer.from(JSON.stringify({migrated,clips,eyes,old:JSON.parse(fs.readFileSync('src/generated/hajimi.json','utf8'))})))
 build({
  stdin:{loader:'ts',contents:fs.readFileSync(here+'/preview.ts','utf8'),resolveDir:root},
  platform:'browser',target:'es2022',bundle:true,minify:true,write:false,

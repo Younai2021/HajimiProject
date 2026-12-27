@@ -1,12 +1,18 @@
 import * as T from 'three'
+import {type HandMode,type Side} from './handGesture'
+import type { EarMode } from './earGesture'
+import { tailGesture,type TailMode } from './tailGesture'
 import { inkPass } from './ink'
 import { stage } from './stage'
 import { icon } from './icons'
 import { paintSky } from './sky'
 import { photograph } from './capture'
-import { expressions,Mood } from './face'
-import { blenderCharacter, bodyPreview } from './blender'
+import type { Mood } from './face'
+import {expressionMenu,moodIcon} from './expressionMenu'
+import { pcAvatar } from './pcAvatar'
+import {fullOutfit,type Outfit} from './outfit'
 import { speechPlayer } from './speech'
+import { naturalIdle } from './naturalIdle'
 import { shapeweld } from './shapeweld'
 import { clamp,closest,wrap,turnAxis,gestures,cameraBounds,cameraLens,overhead,type Shot } from './controls'
 
@@ -37,14 +43,44 @@ let renderer:T.WebGLRenderer|undefined
 const world=new T.Scene(),camera=new T.OrthographicCamera(-2,2,2,-2,.1,65)
 camera.position.set(0,0,12)
 const ground=stage()
+const outfitMenu=$('#outfit-panel')
 let render:ReturnType<typeof inkPass>
 const spin=new T.Group()
 world.add(spin)
 let closeup=false,shot:Shot='head',offsetX=0,offsetY=0,topInset=0,bottomInset=0
 let zoom=100,scale=100,angle=0,pitch=0,yawTarget=0,pitchTarget=0,follow=true,rotating=false
 const orbit=turnAxis(),elevation=turnAxis()
-const speech=speechPlayer(notify)
+const speech=speechPlayer(notify,idleVoiceFailed)
+const idle=naturalIdle(speech.idle)
+const interval=$<HTMLSelectElement>('#idle-interval')
+function markIdle(){
+  pressed($('#natural-idle'),idle.enabled)
+  pressed($('#idle-voice'),!!idle.interval)
+  staticView=''
+}
+function idleVoiceFailed(){
+  speech.idle.disable()
+  idle.configure(idle.enabled,0)
+  markIdle()
+  notify('待机配音未能播放，请重新开启「轻声说话」。')
+}
+function configureIdle(enabled:boolean,speak:boolean){
+  if(!speak)speech.idle.disable()
+  idle.configure(enabled,speak?Number(interval.value):0)
+  if(speak&&!speech.idle.enable()){idleVoiceFailed();return}
+  markIdle()
+  if(enabled){
+    if(paused)notify('继续播放并回到待机后生效')
+    else if(speech.open)notify('收起配音面板后恢复自然待机')
+    else if(!canIdle())notify('手动动作优先，回到待机后生效')
+    else if(motion.matches)notify('系统已开启减少动态效果，待机小动作已停用')
+  }
+}
+on('#natural-idle',()=>configureIdle(!idle.enabled,false))
+on('#idle-voice',()=>configureIdle(true,!idle.interval))
+interval.onchange=()=>{if(idle.interval)idle.configure(true,Number(interval.value))}
 const library=shapeweld({
+  selecting:idle.interrupt,
   start(){
     if(closeup)frameModel(false)
     setAction('idle',true)
@@ -56,16 +92,35 @@ function bounds(){
   const phone=innerWidth<=740&&(innerHeight>560||innerWidth<=innerHeight)
   const short=innerHeight<=560&&innerWidth>innerHeight
   // On narrow screens the speech player occupies the space of the camera strip.
-  const extra=library.open&&phone?Math.min(260,innerHeight*.33)-68:
+  const extra=!outfitMenu.hidden?(phone?0:short?54:64):library.open&&phone?Math.min(260,innerHeight*.33)-68:
     speech.open&&!(library.open&&short)?(short?59:phone?45:116):0
   const b=cameraBounds(innerWidth,innerHeight,scale,Number(closeup),topInset,bottomInset+extra,shot,pitch)
+  // Reserve the platform height above the head. Keep the ground and the
+  // foot close-up fixed when toggling footwear on a paused frame.
+  if(!inspecting&&outfit.shoes){
+    if(!closeup){
+      const factor=1.047
+      b.height*=factor;b.width*=factor
+      b.center=-10.6+(b.center+10.6)*factor
+    }else if(shot!=='shoes'){
+      b.center+=.35
+      b.pivot+=.35
+    }
+  }
   const side=library.open&&!phone
   const free=side?innerWidth-(short?Math.min(.45*innerWidth,285)+18:Math.max(25,.033*innerWidth)+340):innerWidth
   const margin=side&&!short?Math.min(142,innerWidth*.12):0
-  const factor=closeup?1:Math.max(library.framing,(library.moving?10.6:7.72)*innerHeight*100/(b.height*scale*Math.max(180,free-margin)))
+  // The PC clips retain flight height. Leave room above a raised hand
+  // and both feet in an inverted pose, without shrinking the standing view.
+  const frameId=library.playback?.id
+  const framing=
+    frameId==='Male_Run2Flip'?1.67:frameId==='Backflip'?1.32:
+    frameId==='Dance_Disco'||frameId==='Dance_Hip_Hop'?1.2:
+    frameId==='samba_dancing'||frameId==='Wave_Both_Hands'?1.15:library.framing
+  const factor=closeup?1:Math.max(framing,(action==='rest'?15.5:library.moving?10.6:7.72)*innerHeight*100/(b.height*scale*Math.max(180,free-margin)))
   if(factor>1){
     b.height*=factor;b.width*=factor
-    b.center=-4.5+(b.center+4.5)*factor+(library.framing>=1.18?5*(factor-1):0)
+    b.center=-4.5+(b.center+4.5)*factor+(framing>=(inspecting?1.12:1.18)?5*(framing-1):0)
   }
   return {...b,shift:(innerWidth-free-margin)*b.width/(2*innerWidth)}
 }
@@ -100,9 +155,11 @@ portraits()
 function setMood(value:Mood){
   mood=value
   all('[data-mood]').forEach(el=>pressed(el,el.dataset.mood===mood))
-  $('#mood .ic').outerHTML=icon(faces[expressions.indexOf(mood)])
+  $('#mood .ic').outerHTML=moodIcon(mood)
+  selectMoodGroup(value)
 }
 let action='idle',started=0,walkTime=0,walking=0,paused=false
+let inspecting=false,pc:ReturnType<typeof pcAvatar>['pc']
 let nod=0,apart=0,star=0,swept=false,wave=0,bow=0
 let lastWave=0,lastBow=0,waveAt=0
 function setHair(on:boolean){
@@ -112,11 +169,12 @@ function setHair(on:boolean){
   staticView=''
 }
 function hairStyle(){
+  if(inspecting)return
   if(closeup&&(shot==='skirt'||shot==='shoes'))frameModel(true)
   setHair(!swept)
 }
 on('#swept',hairStyle)
-const titles:Record<string,string>={walk:'行走中',up:'抬头',down:'低头',apose:'展臂',star:'指星'}
+const titles:Record<string,string>={rest:'修形 T 姿',walk:'行走中',up:'抬头',down:'低头',apose:'展臂',star:'指星'}
 function pause(value:boolean){
   paused=value
   library.updatePlay()
@@ -131,13 +189,16 @@ function motionPopup(open:boolean){
   if(open)library.show(false)
   $('#motion').setAttribute('aria-expanded',String(open))
   $('#motions').hidden=!open
-  if(open)moods(false)
+  if(open){moods(false);outfitPanel(false)}
 }
 function setAction(next:string,fromLibrary=false){
+  idle.interrupt()
   if(!fromLibrary)library.clear()
   lastWave=wave;lastBow=bow
   if(next==='wave'&&!wave)waveAt=liveTime
   action=next
+  pressed($('#body-rest'),next==='rest')
+  pressed($('#body-stance'),next==='apose')
   started=liveTime
   staticView=''
   if(!walking)walkTime=0
@@ -162,36 +223,110 @@ function ease(time:number){
   return a*a*(3-2*a)
 }
 all('[data-action]').forEach(b=>b.onclick=()=>perform(b.dataset.action!))
+const handButtons=all('.hand-actions [data-hand]')
+function handSide(b:HTMLElement){return b.parentElement!.dataset.side as Side}
+function markHands(){
+  for(const b of handButtons)pressed(b,pc.hands[handSide(b)].mode===b.dataset.hand)
+}
+for(const b of handButtons)b.onclick=()=>{
+  if(!pc)return
+  if(closeup)frameModel(false)
+  idle.interrupt()
+  pc.hands[handSide(b)].play(b.dataset.hand as HandMode)
+  markHands()
+  staticView=''
+  pause(false)
+}
+const earButtons=all('#ear-actions [data-ear]')
+function markEars(){
+  earButtons.forEach(b=>pressed(b,b.dataset.ear===avatar.ears.mode))
+}
+for(const button of earButtons)button.onclick=()=>{
+  if(!avatar)return
+  const next=button.dataset.ear as EarMode
+  if(next!=='auto'){
+    if(closeup&&shot!=='head')frameModel(true)
+    if(inspecting&&$('#show-ears').getAttribute('aria-pressed')!=='true'){
+      pressed($('#show-ears'),true)
+      refreshBody()
+    }
+  }
+  idle.interrupt()
+  avatar.ears.play(next)
+  markEars()
+  staticView=''
+  pause(false)
+  motionPopup(false)
+  $('#motion').focus({preventScroll:true})
+}
+let tail:ReturnType<typeof tailGesture>
+const tailButtons=all('#tail-actions [data-tail]')
+function markTail(mode:TailMode){
+  tailButtons.forEach(b=>pressed(b,b.dataset.tail===mode))
+}
+for(const button of tailButtons)button.onclick=()=>{
+  if(!tail)return
+  const next=button.dataset.tail as TailMode
+  if(next!=='natural'){
+    if(closeup)frameModel(false)
+    if(inspecting&&$('#show-tail').getAttribute('aria-pressed')!=='true'){
+      pressed($('#show-tail'),true)
+      refreshBody()
+    }
+  }
+  idle.interrupt()
+  tail.play(next)
+  markTail(next)
+  pause(false)
+  motionPopup(false)
+  $('#motion').focus({preventScroll:true})
+}
 on('#motion',()=>motionPopup($('#motions').hidden))
 function libraryPanel(open:boolean){
   if(open){
-    motionPopup(false);moods(false)
+    motionPopup(false);moods(false);outfitPanel(false)
     if(closeup)frameModel(false)
   }
   library.show(open)
 }
 on('#library',()=>libraryPanel(!library.open))
 function moods(open:boolean){
-  if(open){motionPopup(false);library.show(false)}
+  if(open){motionPopup(false);outfitPanel(false);library.show(false)}
   $('#mood').setAttribute('aria-expanded',String(open))
   popup.hidden=!open
 }
-const faces=['smile','happy','wink','surprise','shy','closed','oh']
-expressions.forEach((value,i)=>{
-  const b=document.createElement('button')
-  b.dataset.mood=value
-  b.innerHTML=icon(faces[i])+value
-  b.onclick=()=>{
-    if(closeup&&(shot==='shoes'||shot==='skirt'))frameModel(true)
-    if(paused)pause(false)
-    petAt=-10
-    setMood(value);moods(false);$('#mood').focus({preventScroll:true})
-  }
-  popup.append(b)
+const selectMoodGroup=expressionMenu(popup,value=>{
+  // Clay inspection has no skin map for the painted lids, blush or tears.
+  if(inspecting){
+    inspectBody(false)
+    frameModel(true)
+    view(0)
+  }else if(closeup&&(shot==='shoes'||shot==='skirt'))frameModel(true)
+  if(paused)pause(false)
+  petAt=-10
+  setMood(value);moods(false);$('#mood').focus({preventScroll:true})
 })
 setMood('微笑')
 on('#mood',()=>moods(popup.hidden))
-document.addEventListener('pointerdown',e=>{if(!(e.target as Element).closest('#mood,#expressions,#motion,#motions')){moods(false);motionPopup(false)}})
+const outfit:Outfit={...fullOutfit}
+function outfitPanel(open:boolean){
+  if(open){moods(false);motionPopup(false);library.show(false)}
+  $('#outfit').setAttribute('aria-expanded',String(open))
+  outfitMenu.hidden=!open
+}
+on('#outfit',()=>outfitPanel(outfitMenu.hidden))
+for(const b of all('[data-garment]'))b.onclick=()=>{
+  if(inspecting||!avatar)return
+  const item=b.dataset.garment as keyof Outfit
+  outfit[item]=!outfit[item]
+  b.setAttribute('aria-checked',String(outfit[item]))
+  refreshBody()
+}
+document.addEventListener('pointerdown',e=>{
+  const target=e.target as Element
+  if(!target.closest('#mood,#expressions,#motion,#motions')){moods(false);motionPopup(false)}
+  if(!target.closest('#outfit,#outfit-panel'))outfitPanel(false)
+})
 function loadGallery(collection?:string){
   for(const image of originals){
     const card=image.parentElement!
@@ -224,16 +359,18 @@ function openReferences(){
 }
 function setMode(refs:boolean){
   if(refs)library.show(false)
-  if(refs)speech.show(false)
+  if(refs){idle.interrupt();speech.show(false)}
   const entering=refs&&gallery.hidden
   if(!refs&&!gallery.hidden)loadGallery()
   gallery.hidden=!refs
   $('#extra').hidden=!refs
   document.body.classList.toggle('archive',refs)
   if(entering)openReferences()
-  pressed($('#preview'),!refs&&!closeup);pressed($('#closeup'),!refs&&closeup);pressed($('#refs'),refs)
+  pressed($('#body-mode'),!refs&&inspecting&&!closeup)
+  pressed($('#preview'),!refs&&!closeup&&!inspecting);pressed($('#closeup'),!refs&&closeup);pressed($('#refs'),refs)
   moods(false)
   motionPopup(false)
+  outfitPanel(false)
   if(!refs)resume()
   else {cancelAnimationFrame(frame);frame=0}
 }
@@ -264,16 +401,67 @@ function frameModel(detail:boolean,part:Shot='head'){
   offsetX=offsetY=0
   setMode(false)
 }
-on('#preview',()=>!gallery.hidden&&!closeup?setMode(false):frameModel(false))
+function refreshBody(){
+  const enabled=(key:string)=>$(key).getAttribute('aria-pressed')==='true'
+  tail.restore()
+  avatar.display(inspecting,{ears:enabled('#show-ears'),tail:enabled('#show-tail'),outfit})
+  $('[data-frame="shoes"]').textContent=inspecting||!outfit.shoes?'足部':'鞋履'
+  library.refit()
+  staticView=''
+}
+function inspectBody(enabled:boolean){
+  inspecting=enabled
+  document.body.classList.toggle('inspecting',enabled)
+  pressed($('#body-preview'),enabled)
+  pressed($('#body-mode'),enabled&&!closeup)
+  pressed($('#preview'),!enabled&&!closeup)
+  $('#body-tools').hidden=!enabled
+  $<HTMLButtonElement>('#swept').disabled=enabled
+  $('[data-frame="skirt"]').textContent=enabled?'髋膝':'裙饰'
+  $('#outfit').hidden=enabled
+  if(enabled)outfitPanel(false)
+  refreshBody()
+}
+on('#preview',()=>{
+  if(inspecting)inspectBody(false)
+  if(!gallery.hidden&&!closeup)setMode(false)
+  else frameModel(false)
+})
+on('#body-mode',()=>{
+  inspectBody(true)
+  frameModel(false)
+})
+on('#body-preview',()=>{inspectBody(!inspecting)})
+for(const key of ['#show-ears','#show-tail'])on(key,()=>{
+  pressed($(key),$(key).getAttribute('aria-pressed')!=='true')
+  refreshBody()
+})
+on('#body-stance',()=>{
+  frameModel(false);view(0)
+  setAction(action==='apose'?'idle':'apose')
+})
+on('#body-rest',()=>{
+  frameModel(false);view(0)
+  setAction(action==='rest'?'idle':'rest')
+})
+on('#body-sit',()=>{
+  frameModel(false);view(1)
+  library.playClip('Sit_Down')
+})
+on('#body-star',()=>{
+  frameModel(false);view(5)
+  setAction('star')
+})
 on('#closeup',()=>!gallery.hidden&&closeup?setMode(false):frameModel(true))
 on('#refs',()=>setMode(true))
 function voicePanel(open:boolean){
   if(open)library.show(false)
-  moods(false);motionPopup(false)
+  moods(false);motionPopup(false);outfitPanel(false)
   if(open&&!library.active&&(!closeup||shot==='skirt'||shot==='shoes')){
     frameModel(true)
     view(0)
   }
+  if(open)idle.interrupt()
   speech.show(open)
   staticView=''
 }
@@ -281,7 +469,7 @@ on('#voice',()=>voicePanel(!speech.open))
 all('[data-frame]').forEach(b=>b.onclick=()=>{
   const part=b.dataset.frame as Shot
   frameModel(true,part)
-  if(part==='upper'&&!library.active&&action!=='star'&&action!=='up'&&action!=='down')setAction('wave')
+  if(part==='upper'&&!inspecting&&!library.active&&action!=='star'&&action!=='up'&&action!=='down')setAction('wave')
   else if(part==='head'&&action==='wave')setAction('idle')
 })
 
@@ -332,16 +520,20 @@ function auto(value:boolean){
 function view(i:number){
   motionPopup(false);moods(false)
   auto(false)
-  if((i>=3&&!closeup)||(views[i].pitch&&shot!=='head'))frameModel(true)
+  if((i>=3&&!closeup&&(!inspecting||views[i].pitch))||(views[i].pitch&&shot!=='head'))frameModel(true)
   yawTarget=closest(angle,views[i].yaw)
   pitchTarget=views[i].pitch??0
   if(motion.matches){angle=yawTarget;pitch=pitchTarget}
 }
 function home(){
-  library.show(false);library.clear(true)
+  idle.reset();speech.idle.disable();interval.value='60';markIdle()
+  library.show(false);library.clear()
   speech.show(false)
   view(0);frameModel(false)
   gazeX=gazeY=0
+  pc.hands.reset();markHands()
+  avatar.ears.reset();markEars()
+  tail.reset();markTail('natural')
   nod=apart=star=walking=wave=bow=0
   setAction('idle');setHair(false);setMood('微笑');petAt=-10
 }
@@ -405,7 +597,7 @@ const dragging=gestures(scene,(dx,dy)=>{
   }
   const size=Math.min(innerWidth,innerHeight)
   move(dx*4.9/size,dy*2.5/size)
-},factor=>setZoom(zoom*factor),()=>{if(!paused)petAt=liveTime})
+},factor=>setZoom(zoom*factor),()=>{if(!paused){idle.interrupt();petAt=liveTime}})
 scene.addEventListener('pointermove',e=>{
   if(dragging()||rotating||!follow||e.pointerType==='touch')return
   gazeX=clamp(e.clientX/innerWidth*2-1,-1,1)
@@ -470,7 +662,8 @@ document.addEventListener('keydown',e=>{
       break
     case 'f':case 'F':frameModel(!closeup);break
     case 'Escape':
-      if(!popup.hidden||!$('#motions').hidden){moods(false);motionPopup(false)}
+      if(!outfitMenu.hidden){outfitPanel(false);$('#outfit').focus({preventScroll:true})}
+      else if(!popup.hidden||!$('#motions').hidden){moods(false);motionPopup(false)}
       else if(library.open){libraryPanel(false);$('#library').focus({preventScroll:true})}
       else if(speech.open){voicePanel(false);$('#voice').focus({preventScroll:true})}
       break
@@ -492,11 +685,16 @@ function resize(){
 }
 window.addEventListener('resize',resize)
 
-let avatar:ReturnType<typeof blenderCharacter>,active=-1
+let avatar:ReturnType<typeof pcAvatar>,active=-1
+function canIdle(){
+  return action==='idle'&&!library.moving&&!speech.open&&liveTime-petAt>=1.18&&
+    !wave&&!bow&&!walking&&!nod&&!apart&&!star&&!avatar.ears.active&&!tail.active&&
+    !pc.hands.moving&&pc.hands.L.mode==='natural'&&pc.hands.R.mode==='natural'
+}
 function display(t:number){
   frame=0
   if(!renderer||!gallery.hidden||document.hidden)return
-  const dt=clamp((t-last)/1000,0,.045)
+  const clock=Math.max(0,(t-last)/1000),dt=Math.min(clock,.045)
   last=t
   if(!paused)liveTime+=dt
   if(rotating)yawTarget+=dt*.525
@@ -536,8 +734,9 @@ function display(t:number){
   if((action==='wave'&&phase>3.3)||(action==='bow'&&phase>2.4))setAction('idle')
   // Reuse the composited WebGL frame when motion has stopped. Keep polling
   // the camera so drag, zoom and screenshots work on a paused pose.
+  const idlePose=idle.tick(paused?0:dt,canIdle(),motion.matches,clock)
   const utterance=speech.sample()
-  const still=!speech.playing&&!library.dirty&&(paused||(motion.matches&&!library.moving&&action!=='walk'&&action!=='wave'&&action!=='bow'&&!wave&&!bow&&!walking&&!pet))
+  const still=!speech.playing&&!library.dirty&&(paused||(motion.matches&&!pc.hands.moving&&!avatar.ears.active&&!tail.active&&!library.moving&&action!=='walk'&&action!=='wave'&&action!=='bow'&&!wave&&!bow&&!walking&&!pet))
   let viewKey=''
   if(still){
     const coords=[angle,pitch,height,width,center,pivot,projection.shift,offsetX,offsetY]
@@ -547,35 +746,62 @@ function display(t:number){
   frame=requestAnimationFrame(display)
   if(still&&staticView===viewKey)return
   staticView=viewKey
-  if(avatar.stars)avatar.stars.visible=!closeup
-  if(!paused||library.dirty){
-    library.before()
-    walking=clamp(walking+(action==='walk'?dt*2.28:-dt*2.9))
-    if(walking)walkTime+=dt
-    const pitchIntent=action==='down'?1:action==='up'?-1:0
-    const step=motion.matches?2:dt*1.57
-    nod+=clamp(pitchIntent-nod,-step,step)
-    apart=clamp(apart+(action==='apose'?step:-step))
-    const pace=motion.matches?1:dt*(action==='star'?.86:1.14)
-    star=clamp(star+(action==='star'?pace:-pace))
+  if(avatar.stars)avatar.stars.visible=!closeup&&!inspecting
+  const seek=library.dirty
+  if(!paused||seek){
+    pc.restore()
+    pc.hands.update(paused?0:motion.matches?1:dt)
+    // Refit a paused frame without advancing a stride or pose transition.
+    if(!paused){
+      walking=clamp(walking+(action==='walk'?dt*2.28:-dt*2.9))
+      if(walking)walkTime+=dt
+      const pitchIntent=action==='down'?1:action==='up'?-1:0
+      const step=motion.matches?2:dt*1.57
+      nod+=clamp(pitchIntent-nod,-step,step)
+      apart=clamp(apart+(action==='apose'?step:-step))
+      const pace=motion.matches?1:dt*(action==='star'?.86:1.14)
+      star=clamp(star+(action==='star'?pace:-pace))
+    }
     const accent=!motion.matches&&mood==='微笑'&&action==='idle'&&!pet?utterance?.accent:undefined
+    const priorEarMode=avatar.ears.mode
     avatar.tick(liveTime,paused?0:dt,gazeX*followNow,gazeY*followNow,blink,pet>.12?'开心':mood,pet,!motion.matches,
-      wave,bow,liveTime-waveAt,ease(walking),walkTime,ease(nod),ease(-nod),swept,ease(apart),ease(star),accent)
-    const seek=library.dirty
+      wave,bow,liveTime-waveAt,ease(walking),walkTime,ease(nod),ease(-nod),swept,ease(apart),ease(star),accent,idlePose)
+    if(avatar.ears.mode!==priorEarMode)markEars()
     library.after(paused?0:dt)
-    avatar.updateHair(paused||seek?0:dt,!motion.matches,ease(star))
+    if(tail.active){
+      tail.update(paused?0:dt,ease(star))
+      if(!tail.active)markTail('natural')
+    }
   }
   if(utterance||paused)avatar.articulate(utterance?.pose)
-  ground.update(pitch,pivot)
+  {
+    const selected=library.playback
+    if(selected)pc.apply(selected.id,selected.time)
+    else if(action==='rest')pc.apply('Rest',0)
+    else if(action==='star'||star>0)pc.apply('Point',ease(star)*pc.duration('Point'))
+    else if(action==='apose'||apart>0)pc.apply('Apose',ease(apart)*pc.duration('Apose'))
+    else if(action==='walk')pc.apply('Standard_Walk',walkTime%pc.duration('Standard_Walk'))
+    else if(action==='wave')pc.apply('Wave',phase/3.3*pc.duration('Wave'))
+    else if(action==='bow')pc.apply('Bow',phase/2.4*pc.duration('Bow'))
+    else pc.apply('Male_Idle',motion.matches?0:liveTime%pc.duration('Male_Idle'),true,idlePose)
+  }
+  avatar.dress()
+  if(!inspecting)avatar.updateHair(paused||seek?0:dt,!motion.matches,ease(star))
+  ground.update(pitch,pivot,pc)
   render()
 }
 function resume(){
   if(!frame&&gallery.hidden&&renderer&&!document.hidden){staticView='';last=performance.now();frame=requestAnimationFrame(display)}
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)speech.pause();else resume()})
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){
+    speech.pause()
+    cancelAnimationFrame(frame);frame=0
+  }else resume()
+})
 function fallback(message:string){
   setMode(true)
-  $<HTMLButtonElement>('#preview').disabled=$<HTMLButtonElement>('#closeup').disabled=true
+  $<HTMLButtonElement>('#body-mode').disabled=$<HTMLButtonElement>('#preview').disabled=$<HTMLButtonElement>('#closeup').disabled=true
   notify(message,8000)
 }
 try{
@@ -584,22 +810,28 @@ try{
   const eyeArt=new T.TextureLoader().load(source(21),()=>{staticView='';resume()})
   eyeArt.colorSpace=T.SRGBColorSpace
   eyeArt.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
-  avatar=blenderCharacter(eyeArt)
-  library.bind(avatar.model)
-  const showBody=bodyPreview(avatar.model)
-  on('#body-preview',()=>{
-    const button=$('#body-preview')
-    const enabled=button.getAttribute('aria-pressed')!=='true'
-    pressed(button,enabled)
-    showBody(enabled)
-    library.refit()
-    staticView=''
-    notify(enabled?'素体检查 · 按 T 恢复着装':'已恢复着装',1400)
-  })
+  avatar=pcAvatar(eyeArt)
+  tail=tailGesture(avatar.model)
+  pc=avatar.pc
   spin.add(avatar.model)
   // The three free gems belong to the stage, off the character's turntable.
   if(avatar.stars)world.add(avatar.stars)
-  ground.bind(avatar.model)
+  if(document.body.dataset.start==='expressions'||location.hash==='#expressions'){
+    inspectBody(false)
+    frameModel(true)
+    moods(true)
+  }else if(document.body.dataset.start==='temples'){
+    inspectBody(false)
+    frameModel(true)
+    view(1)
+    angle=yawTarget
+  }else{
+    inspectBody(document.body.dataset.start==='body'||location.hash==='#body')
+    if(document.body.dataset.start==='body'){
+      apart=1
+      setAction('apose')
+    }
+  }
   resize()
   scene.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback('3D 画面暂时不可用，已切换到原画。')})
   scene.addEventListener('webglcontextrestored',()=>{$<HTMLButtonElement>('#preview').disabled=$<HTMLButtonElement>('#closeup').disabled=false;setMode(false)})

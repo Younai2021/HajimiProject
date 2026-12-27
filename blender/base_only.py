@@ -16,6 +16,9 @@ def save(dest):
         raise FileExistsError(dest)
     parts = linked_parts()
     body = parts['Body']
+    if body.get('Hajimi mannequin fit'):
+        from released_weights import bake
+        bake(body)
     keys = body.data.shape_keys
     # Bake the released shape as Basis. Keep arm/finger corrections relative
     # to it, removing the shoe compressions and their animation channels.

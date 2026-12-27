@@ -2,6 +2,7 @@ import * as T from 'three'
 import { MToonMaterial } from '@pixiv/three-vrm-materials-mtoon'
 import { colors,decode } from './buffers'
 import { clamp } from './geometry'
+import {eyebrow,expressionKeys,irisEffects} from './expressionRig'
 import { FACE,type OcularPose } from './face'
 
 type Surface={
@@ -171,11 +172,13 @@ export function portrait(model:T.Group,layers:Surface[],iris?:T.Texture){
   const flat=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true})
   const specular=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,transparent:true,depthWrite:false,forceSinglePass:true})
   const lens=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,map:iris??null})
-  const parts:{mesh:T.Mesh,sign:number,optical:boolean,iris:boolean,apply:(mood:Record<string,number>)=>void}[]=[]
+  const paintIris=irisEffects(lens)
+  const parts:{id:string,mesh:T.Mesh,sign:number,optical:boolean,iris:boolean,apply:(mood:Record<string,number>)=>void}[]=[]
   for(const p of layers){
     const geo=geometry(p)
     if(p.id==='Face'){
       face.geometry.dispose()
+      expressionKeys(geo)
       face.geometry=geo
       face.updateMorphTargets()
       face.material.dispose()
@@ -185,6 +188,17 @@ export function portrait(model:T.Group,layers:Surface[],iris?:T.Texture){
       continue
     }
     if(p.id==='Teeth'||p.id==='Tongue'){
+      if(p.id==='Tongue'){
+        const base=geo.attributes.position
+        const tip=new T.BufferAttribute(new Float32Array(base.count*3),3)
+        tip.name='吐舌'
+        for(let i=0;i<base.count;i++){
+          const x=base.getX(i),y=base.getY(i)
+          const edge=T.MathUtils.smoothstep(-y,.596,.635)
+          tip.setXYZ(i,-.18*x,-.045*edge,.076+.074*edge-.023*(x/.056)**2)
+        }
+        geo.morphAttributes.position!.push(tip)
+      }
       const mesh=new T.Mesh(geo,flat)
       mesh.name=p.id
       mesh.userData.blender=p.id
@@ -203,15 +217,24 @@ export function portrait(model:T.Group,layers:Surface[],iris?:T.Texture){
     const sign=side==='R'?-1:1
     const values=mesh.morphTargetInfluences!
     const channels=Object.keys(p.shapes??{})
-    parts.push({mesh,sign,iris:id==='Iris'||id==='Spark',optical:id==='Eyeball'||id==='Iris'||id==='Spark',
+    parts.push({id,mesh,sign,iris:id==='Iris'||id==='Spark',optical:id==='Eyeball'||id==='Iris'||id==='Spark',
       apply:weights=>{
         for(let i=0;i<channels.length;i++)values[i]=weights[channels[i]]??0
       }})
   }
   const move:OcularPose=(pose,blink,x,y)=>{
+    const w=pose.w
+    paintIris(w,pose.time)
+    const simplified=w.晕眩+w.死机>.5
+    const dot=w.豆豆眼>.5
+    const bias=w.害羞+w.疑惑+w.无语
+    x=x*(1-.76*bias)+.39*w.害羞-.46*w.疑惑-.57*w.无语
+    y=y*(1-.76*bias)+.56*w.害羞-.41*w.疑惑
     for(const sign of [-1,1]){
       const joy=clamp(pose.joy+(sign<0?pose.wink:0))
-      const shut=pose.closed+(1-joy-pose.closed)*blink
+      const half=.49*w.困倦+.35*w.无语+.27*w.得意+.21*w.黑化+.17*w.猫猫嘴+
+        .12*w.生气+.09*w.鼓腮+(sign>0?.16*w.疑惑:0)
+      const shut=pose.closed+half+(1-joy-pose.closed-half)*blink
       const open=clamp(1-joy-shut)
       const weights:Record<string,number>={
         Blink:shut,Joy:joy,Wide:pose.surprise*open,Shy:pose.shy*open,
@@ -224,7 +247,14 @@ export function portrait(model:T.Group,layers:Surface[],iris?:T.Texture){
       const aperture={...weights,Down:pose.down*pitch,Up:pose.up*pitch}
       for(const part of parts){
         if(part.sign!==sign)continue
-        if(part.optical)part.mesh.visible=open>.005
+        if(part.optical)part.mesh.visible=open>.005&&!(part.id==='Spark'&&simplified)
+        if(part.id==='Lashes')part.mesh.visible=!dot
+        if(part.id==='Brows'){
+          const brow=eyebrow(w,sign)
+          part.mesh.rotation.z=brow.angle
+          part.mesh.position.x=sign*.36*(1-Math.cos(brow.angle))+.11*Math.sin(brow.angle)
+          part.mesh.position.y=brow.height-sign*.36*Math.sin(brow.angle)+.11*(1-Math.cos(brow.angle))
+        }
         part.apply(part.iris?weights:aperture)
       }
     }

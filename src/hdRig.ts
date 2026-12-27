@@ -1,4 +1,5 @@
 import { Bone, MathUtils, Mesh, Quaternion, SkinnedMesh, Vector3 } from 'three'
+import {outfitFor} from './outfit'
 
 const {clamp,smoothstep,DEG2RAD}=MathUtils
 const identity=new Quaternion()
@@ -20,11 +21,15 @@ export function jointCorrectives(parts:Map<string,Mesh>){
   const keys=body.morphTargetDictionary!,values=body.morphTargetInfluences!
   const drive=(side:string)=>{
     const bend=keys['KneeFlex.'+side],lift=keys['HipFlex.'+side]
+    const fold=keys['KneeFold.'+side],tuck=keys['HipFold.'+side]
     if(bend===undefined&&lift===undefined)return
     const [thigh,knee]=(parts.get('Leg.'+side) as SkinnedMesh).skeleton.bones
     return ()=>{
-      if(bend!==undefined)values[bend]=smoothstep(bendX(knee.quaternion),20*DEG2RAD,95*DEG2RAD)
-      if(lift!==undefined)values[lift]=smoothstep(-bendX(thigh.quaternion),25*DEG2RAD,90*DEG2RAD)
+      const angle=bendX(knee.quaternion),raise=-bendX(thigh.quaternion)
+      if(bend!==undefined)values[bend]=smoothstep(angle,20*DEG2RAD,95*DEG2RAD)
+      if(fold!==undefined)values[fold]=smoothstep(angle,78*DEG2RAD,113*DEG2RAD)
+      if(lift!==undefined)values[lift]=smoothstep(raise,25*DEG2RAD,90*DEG2RAD)
+      if(tuck!==undefined)values[tuck]=smoothstep(raise,82*DEG2RAD,115*DEG2RAD)
     }
   }
   const left=drive('L'),right=drive('R')
@@ -35,7 +40,14 @@ export function jointCorrectives(parts:Map<string,Mesh>){
 // model, cache each sole vertex relative to the ankle and its weighted
 // displacement relative to the ball. This evaluates the same two-bone skin
 // used by the GPU without uploading, reading back or reskinning the avatar.
+const soles=new WeakMap<Bone,ReturnType<typeof measureFoot>>()
+
 export function barefootContact(body:SkinnedMesh|undefined,foot:Bone,ankle:Vector3,s:number){
+  if(!soles.has(foot))soles.set(foot,measureFoot(body,foot,ankle,s))
+  return soles.get(foot)
+}
+
+function measureFoot(body:SkinnedMesh|undefined,foot:Bone,ankle:Vector3,s:number){
   const toe=terminalJoint(foot)
   if(!toe||!body)return
   const {position:p,skinIndex,skinWeight}=body.geometry.attributes
@@ -45,6 +57,7 @@ export function barefootContact(body:SkinnedMesh|undefined,foot:Bone,ankle:Vecto
   const footIndex=body.skeleton.bones.indexOf(foot)
   if(toeIndex<0||footIndex<0)throw Error('Missing sole weights on the independent body')
   const sole:number[]=[]
+  const pads=[-1,-1],cost=[Infinity,Infinity],pivots=[Infinity,-Infinity]
   for(let i=0;i<p.count;i++){
     if(p.getY(i)>ankle.y||s*p.getX(i)<0)continue
     let weight=0,heel=0
@@ -57,12 +70,18 @@ export function barefootContact(body:SkinnedMesh|undefined,foot:Bone,ankle:Vecto
     const x=p.getX(i)+natural.getX(i)-ankle.x
     const y=p.getY(i)+natural.getY(i)-ankle.y
     const z=p.getZ(i)+natural.getZ(i)-ankle.z
+    if(y+ankle.y< -10.599){
+      const pad=z<.3?0:1
+      pivots[pad]=pad?Math.max(pivots[pad],z):Math.min(pivots[pad],z)
+      const dist=Math.hypot(x,z-(pad?.56:0))
+      if(dist<cost[pad]){cost[pad]=dist;pads[pad]=i}
+    }
     sole.push(x,y,z,weight*(x-s*toe.position.x),weight*(y-toe.position.y),weight*(z-toe.position.z))
   }
-  if(!sole.length)throw Error('Missing contact patch')
+  if(pads.includes(-1))throw Error('Missing contact patch')
   const patch=Float32Array.from(sole)
   const v=new Vector3(),q=new Quaternion()
-  const active=()=>body.morphTargetInfluences![key]>.5
+  const active=()=>body.morphTargetInfluences![key]>.5||!outfitFor(body).shoes
   function height(x:number,y:number,z:number){
     const a=toe!.quaternion
     q.set(a.x,s*a.y,s*a.z,a.w).invert()
@@ -84,7 +103,7 @@ export function barefootContact(body:SkinnedMesh|undefined,foot:Bone,ankle:Vecto
     const angle=q.angleTo(identity)
     out.slerp(q,weight*clamp(65*DEG2RAD/Math.max(angle,1e-6),0,1))
   }
-  return {height,active,pose}
+  return {height,active,pose,pads,pivots}
 }
 
 // Preserve the established torso hierarchy. Fit its long axis to the chord

@@ -126,6 +126,18 @@ def native_layer(pid,ob,part=None):
     if part:
         if 'bones' in part:
             layer.update(skin_weights(geo,ob,part['bones'],ids))
+            if pid=='Body' and ob.get('Hajimi mannequin fit'):
+                from released_weights import JOINTS, released
+                points, weights = released(ob)
+                # Expand the same four influences to both sides of UV seams.
+                # A sparse patch keeps the original binding available on toggle.
+                lookup = np.full(len(base), -1, dtype=np.int32)
+                lookup[points] = np.arange(len(points))
+                selected = np.flatnonzero(lookup[ids] >= 0)
+                layer['released'] = dict(
+                    bones=[part['bones'].index(k) for k in JOINTS],
+                    vertices=pack(selected.astype('<u4')),
+                    weights=pack(weights[lookup[ids[selected]]]))
         if 'grip' in part:
             layer['grip'] = part['grip']
     pos = transform(base,mat)

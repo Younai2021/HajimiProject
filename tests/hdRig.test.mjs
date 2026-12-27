@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {build} from 'esbuild'
 import {createCanvas,Path2D} from '@napi-rs/canvas'
-import {Quaternion,Vector3} from 'three'
+import {Quaternion,Ray,Vector3} from 'three'
 
 const scene=JSON.parse(await readFile(process.env.HAJIMI_HD_SCENE||'src/generated/hajimi.json','utf8'))
 const bundle=await build({
@@ -148,6 +148,86 @@ hd('Knee and hip correctives engage on sitting and release on return to idle',as
   }
 })
 
+hd('Deep flexion curves activate independently of the ordinary sitting keys',()=>{
+  const x=new Vector3(1,0,0)
+  const set=(name,angle)=>get(name).quaternion.setFromAxisAngle(x,angle*Math.PI/180)
+  for(const side of ['L','R']){
+    for(const [k,h,expected] of [[70,-70,0],[95.5,-98.5,.5],[120,-120,1],[0,0,0]]){
+      set('shin.'+side,k)
+      set('thigh.'+side,h)
+      preview(true)
+      for(const name of ['KneeFold.','HipFold.']){
+        const index=body.morphTargetDictionary[name+side]
+        assert.ok(Math.abs(body.morphTargetInfluences[index]-expected)<1e-6,name+side)
+      }
+    }
+  }
+})
+
+// Measure the line from the patella through the moving hinge to the back
+// of the knee. Its direction follows the bisector of the two segment axes.
+function kneeProbe(side){
+  const position=body.geometry.attributes.position
+  const indices=body.geometry.index.array
+  const ids=new Map(),tri=[]
+  const sign=side==='L'?1:-1
+  for(let i=0;i<indices.length;i+=3){
+    const k=indices[i]
+    if(position.getX(k)*sign<0||Math.abs(position.getY(k)+7.12)>1.10)continue
+    for(let j=i;j<i+3;j++){
+      const vertex=indices[j]
+      if(!ids.has(vertex))ids.set(vertex,new Vector3())
+      tri.push(ids.get(vertex))
+    }
+  }
+  const world=name=>get(name+'.'+side).getWorldPosition(new Vector3())
+  return ()=>{
+    const axis=world('shin')
+    const thigh=world('thigh').sub(axis).normalize(),shin=world('foot').sub(axis).normalize()
+    const outward=thigh.add(shin).normalize().negate()
+    for(const [i,v] of ids)body.getVertexPosition(i,v).applyMatrix4(body.matrixWorld)
+    const hit=new Vector3()
+    return [1,-1].map(s=>{
+      const ray=new Ray(axis,outward.clone().multiplyScalar(s))
+      let gap=Infinity
+      for(let j=0;j<tri.length;j+=3)if(ray.intersectTriangle(tri[j],tri[j+1],tri[j+2],false,hit))
+        gap=Math.min(gap,hit.distanceTo(axis))
+      return gap
+    })
+  }
+}
+
+hd('Pointing and sitting retain a continuous joint profile with and without boots',async t=>{
+  const left=kneeProbe('L'),right=kneeProbe('R')
+  const seated=await Promise.all(['Sit_Down','Sitting_Idle'].map(clip))
+  const totals=[]
+  for(const bare of [false,true]){
+    for(const weight of [0,.25,.5,.75,1]){
+      for(const restore of refs)restore()
+      preview(bare)
+      tick(0,1/60,0,0,0,'微笑',0,false,0,0,0,0,0,0,0,false,0,weight)
+      model.updateMatrixWorld(true)
+      const [front,back]=left()
+      const size=front+back
+      assert.ok(front>.25&&back>.20&&size>.48&&size<.75,'raised knee at '+weight+' measured '+size)
+      if(weight===1){
+        assert.ok(back>.31,'pinch behind the pointing knee')
+        totals.push(size)
+      }
+    }
+    for(const data of seated){
+      frame(data.sample(.72*data.duration),bare)
+      for(const probe of [left,right]){
+        const [front,back]=probe()
+        assert.ok(front>.25&&back>.30&&front+back<.77,'seated knee measured '+(front+back))
+      }
+    }
+  }
+  t.diagnostic('Pointing knee section along the bend bisector in mm (dressed, bare): '+
+    totals.map(d=>(140*d).toFixed(1)).join(', '))
+  frame(seated[0].sample(0),false,0)
+})
+
 hd('Recorded gestures keep the fingertip pads apart while allowing a closed hand',async t=>{
   const {skinIndex,skinWeight,position}=body.geometry.attributes
   // Estimate each pad centre from the bound skin, independent of vertex order.
@@ -190,4 +270,142 @@ hd('Recorded gestures keep the fingertip pads apart while allowing a closed hand
   }
   assert.ok(curl>2,'the recording lost deep finger flexion')
   t.diagnostic('Smallest pad spacing '+gap.toFixed(4)+' model units. Largest combined finger curl '+(curl*180/Math.PI).toFixed(1)+' degrees.')
+})
+
+// Optional triangle-level check of the two seated clips and the full pointing
+// transition. Ordinary tests need neither Blender nor external executables.
+if(process.env.HAJIMI_CHECK_JOINTS==='1')hd('Mannequin joint surfaces stay clear throughout the seated clips and pointing',async()=>{
+  const {execFileSync}=await import('node:child_process')
+  const {existsSync}=await import('node:fs')
+  const {mkdtemp,rm,writeFile}=await import('node:fs/promises')
+  const {join}=await import('node:path')
+  const {tmpdir}=await import('node:os')
+  const samples=[]
+  function sample(clip,step){
+    const matrices=body.skeleton.bones.map((b,i)=>b.matrixWorld.clone().multiply(body.skeleton.boneInverses[i]).toArray())
+    samples.push({clip,step,matrices,values:body.morphTargetInfluences.slice()})
+  }
+  for(const id of ['Sit_Down','Sitting_Idle']){
+    const data=await clip(id),steps=Math.round(data.duration*24)
+    for(let i=0;i<=steps;i++){
+      frame(data.sample(i*data.duration/steps),true)
+      sample(id,i)
+    }
+  }
+  for(let i=0;i<=60;i++){
+    for(const restore of refs)restore()
+    preview(true)
+    tick(0,1/60,0,0,0,'微笑',0,false,0,0,0,0,0,0,0,false,0,i/60)
+    model.updateMatrixWorld(true)
+    sample('Point',i)
+  }
+  const folder=await mkdtemp(join(tmpdir(),'hajimi-joints-'))
+  const mac='/Applications/Blender.app/Contents/MacOS/Blender'
+  const blender=process.env.BLENDER_PATH||(existsSync(mac)?mac:'blender')
+  try{
+    const file=join(folder,'poses.json')
+    await writeFile(file,JSON.stringify(samples))
+    execFileSync(blender,['-b','--factory-startup','--disable-autoexec','--python-exit-code','1','-t','2',
+      '-P','tests/check_joint_contact.py','--',process.env.HAJIMI_HD_SCENE||'src/generated/hajimi.json',file],{stdio:'inherit'})
+  }finally{await rm(folder,{recursive:true,force:true})}
+})
+
+if(scene.meshes.some(m=>m.id==='Body'&&m.released))hd('Natural waist and hips use the independent binding and restore it exactly',()=>{
+  preview(false)
+  const fitted=body.geometry.attributes
+  const index=fitted.skinIndex,weight=fitted.skinWeight
+  preview(true)
+  const bare=body.geometry.attributes
+  assert.notEqual(bare.skinWeight,weight)
+  let affected=0
+  for(let i=0;i<bare.skinWeight.count;i++){
+    let sum=0,changed=false
+    for(let j=0;j<4;j++){
+      const influence=bare.skinWeight.getComponent(i,j)
+      assert.ok(influence>=0&&influence<=1)
+      sum+=influence
+      if(influence!==weight.getComponent(i,j))changed=true
+    }
+    assert.ok(Math.abs(1-sum)<1e-5)
+    if(changed){
+      const y=bare.position.getY(i)
+      assert.ok(y< -1.98&&y> -5.41)
+      affected++
+    }
+  }
+  assert.ok(affected>0)
+  preview(false)
+  assert.equal(body.geometry.attributes.skinIndex,index)
+  assert.equal(body.geometry.attributes.skinWeight,weight)
+})
+
+hd('Socked and bare feet plant on the real sole and return to the original platform pose',async t=>{
+  const walk=await clip('Standard_Walk'),v=new Vector3()
+  const sides=['L','R'],legs=sides.map(s=>parts.get('Leg.'+s))
+  const base=body.geometry.attributes.position,normal=body.geometry.attributes.normal
+  const natural=body.geometry.morphAttributes.position[body.morphTargetDictionary['自然体']]
+  const feet=sides.map((_,j)=>Array.from({length:base.count},(_,i)=>i)
+    .filter(i=>base.getY(i)<-9.54&&(base.getX(i)>0)===(j===0)))
+  const boot=legs.map(m=>Array.from(new Set(m.geometry.index.array))
+    .filter(i=>m.geometry.attributes.position.getY(i)<-10))
+  const weight=name=>body.morphTargetInfluences[body.morphTargetDictionary[name]]
+  const bottom=(m,ids)=>{
+    let y=Infinity
+    for(const i of ids)y=Math.min(y,m.getVertexPosition(i,v).applyMatrix4(m.matrixWorld).y)
+    return y+10.6
+  }
+  function sample(time,pace=1,star=0){
+    for(const restore of refs)restore()
+    tick(time,1/60,0,0,0,'微笑',0,false,0,0,time,pace,time,0,0,false,0,star)
+    model.updateMatrixWorld(true)
+  }
+  const fit=(socks,shoes)=>preview(false,{outfit:{sleeves:true,socks,shoes}})
+  const joints=()=>legs.flatMap(m=>m.skeleton.bones.flatMap(b=>b.matrixWorld.toArray()))
+  fit(true,true)
+  sample(.72)
+  const original=joints()
+  let worst=0
+  for(const socks of [true,false])for(const shoes of [false,true]){
+    fit(socks,shoes)
+    const p=body.geometry.attributes.position
+    assert.equal(weight('自然体'),0)
+    for(const ids of feet)for(const i of ids){
+      assert.ok(Math.abs(p.getY(i)-base.getY(i)-(shoes?0:natural.getY(i)))<1e-6)
+    }
+    if(!socks){
+      for(let i=0;i<base.count;i++)if(base.getY(i)<-7.7&&base.getY(i)>-8.6){
+        assert.ok(Math.abs(p.getX(i)-base.getX(i)-natural.getX(i))<1e-6)
+        assert.ok(Math.abs(p.getZ(i)-base.getZ(i)-natural.getZ(i))<1e-6)
+      }
+    }
+    sample(0,0,1)
+    for(const side of sides)assert.equal(weight('Leg.'+side+':指星'),Number(socks))
+    const check=(label,both=false)=>{
+      const gaps=legs.map((m,i)=>shoes?bottom(m,boot[i]):bottom(body,feet[i]))
+      const error=both?Math.max(...gaps.map(Math.abs)):Math.abs(Math.min(...gaps))
+      worst=Math.max(worst,error)
+      assert.ok(error<.0001,label+' clearance '+gaps)
+      if(shoes)for(const side of sides)assert.ok(get('toes.'+side).quaternion.angleTo(rest)<1e-6)
+      return gaps
+    }
+    check('point')
+    sample(0,0)
+    check('standing',true)
+    const lifted=[0,0]
+    for(let i=0;i<48;i++){
+      const phase=i/48
+      sample(phase*1.24)
+      const gaps=check('gait '+i)
+      gaps.forEach((h,j)=>{lifted[j]=Math.max(lifted[j],h)})
+      frame(walk.sample(phase*walk.duration),false)
+      check('Standard_Walk '+i)
+    }
+    assert.ok(lifted.every(h=>h>.19&&h<.23))
+    sample(.72)
+    if(shoes)assert.deepEqual(joints(),original)
+  }
+  fit(true,true)
+  assert.equal(body.geometry.attributes.position,base)
+  assert.equal(body.geometry.attributes.normal,normal)
+  t.diagnostic('Maximum sampled floor error '+(worst*140).toFixed(4)+' mm')
 })

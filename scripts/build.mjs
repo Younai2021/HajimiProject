@@ -1,7 +1,7 @@
 import { build } from 'esbuild'
+import {pcScene} from './pc-scene.mjs'
 import { readFile,writeFile,mkdir } from 'node:fs/promises'
 import { dirname,join } from 'node:path'
-import { deflateSync } from 'node:zlib'
 
 const read=file=>readFile(file,'utf8')
 const libraries=['three','fflate','@pixiv/three-vrm-materials-mtoon']
@@ -23,24 +23,8 @@ const voices={
     })
   }
 }
-// Keep individual clips compressed. Only the selected one is expanded at runtime.
-const motions={
-  name:'offline-shapeweld',
-  setup(builder){
-    builder.onLoad({filter:/Shapeweld[\\/]catalog\.json$/},async({path})=>{
-      const items=JSON.parse(await read(path))
-      for(const item of items){
-        const data=await readFile(join(dirname(path),item.id+'.vrma'))
-        if(data.toString('ascii',0,4)!=='glTF'||data.readUInt32LE(8)!==data.length)
-          throw Error('Invalid VRMA: '+item.id)
-        item.packed=deflateSync(data,{level:6}).toString('base64')
-      }
-      return {contents:JSON.stringify(items),loader:'json'}
-    })
-  }
-}
 const [{outputFiles,metafile},source,style,licenses]=await Promise.all([
-  build({entryPoints:['src/main.ts'],plugins:[voices,motions],platform:'browser',write:false,bundle:true,metafile:true,target:'es2021',minify:true,legalComments:'inline'}),
+  build({entryPoints:['src/main.ts'],plugins:[voices,pcScene],platform:'browser',write:false,bundle:true,metafile:true,target:'es2021',minify:true,legalComments:'inline'}),
   read('index.html'),read('src/style.css'),
   Promise.all(libraries.map(async name=>name+'\n'+await read('node_modules/'+name+'/LICENSE')))
 ])
@@ -56,4 +40,20 @@ for(const match of new Set(source.match(/\.\/hajimi card\/[^"]+\.jpg/g))){
 }
 await mkdir('dist',{recursive:true})
 await writeFile('dist/Hajimi.html',html)
+await writeFile('dist/Hajimi-Body.html',html.replace('<body>', '<body data-start="body">'))
+await writeFile('dist/Hajimi-Expressions.html',html.replace('<body>', '<body data-start="expressions">'))
+await writeFile('dist/Hajimi-Temples.html',html.replace('<body>', '<body data-start="temples">'))
 console.log('dist/Hajimi.html', (Buffer.byteLength(html)/1024/1024).toFixed(2),'MiB')
+
+// The PC inspection page has no dependency on the old outfit or its skeleton.
+const [native,template]=await Promise.all([
+  build({entryPoints:['blender/migration/native_view.ts'],platform:'browser',write:false,
+    bundle:true,metafile:true,target:'es2021',minify:true,legalComments:'inline'}),
+  read('blender/migration/native_view.html')
+])
+if('src/generated/hajimi.json' in native.metafile.inputs||!('src/generated/siroino.json' in native.metafile.inputs))
+  throw Error('PC inspection requires only the native SiroinoSotai asset')
+const standalone=template.replace('<!--SCRIPT-->',()=>'<script>/*! '+licenses.join('\n')+'*/\n'+native.outputFiles[0].text.replaceAll(/<\/script/gi,'<\\/script')+'</script>')
+if(standalone===template)throw Error('Missing PC script placeholder')
+await writeFile('dist/Hajimi-Siroino.html',standalone)
+console.log('dist/Hajimi-Siroino.html',(Buffer.byteLength(standalone)/1024/1024).toFixed(2),'MiB')

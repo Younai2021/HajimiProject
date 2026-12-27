@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#d7dcff">
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2052%2048%22%20aria-hidden=%22true%22%20fill=%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22logo-bg%22%20x1=%22.1%22%20x2=%22.9%22%20y1=%22.1%22%20y2=%22.9%22%3E%3Cstop%20stop-color=%22%236582f9%22/%3E%3Cstop%20offset=%22.55%22%20stop-color=%22%238a63ef%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23da86e8%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill=%22url%28%23logo-bg%29%22%20d=%22M4%2022Q3%2014%205%206Q6%201%2011%204L21%2010Q26%209%2031%2010L41%204Q46%201%2047%206Q49%2015%2048%2022C55%2044%2031%2045%2026%2045S-3%2044%204%2022Z%22/%3E%3Cpath%20d=%22M26%2012C27.6%2022%2030%2024%2040.5%2026C30%2028%2027.6%2030%2026%2040C24%2030%2022%2028%2011.5%2026C22%2024%2024%2022%2026%2012Z%22%20fill=%22white%22/%3E%3C/svg%3E">
-  <title>Hajimi · 哈基米 v0.9</title>
+  <title>Hajimi · 哈基米 v0.12 · PC 着装</title>
   <link rel="stylesheet" href="./src/style.css">
 </head>
 <body>
@@ -37,10 +37,20 @@
       </div>
       <output id="percent" for="zoom">100%</output>
     </div>
+    <div id="body-tools" class="model-ui glass" role="group" aria-label="SiroinoSotai PC 素体检查" hidden>
+      <strong>Siroino PC</strong>
+      <button id="body-stance" title="对齐人台站姿，再次点击恢复自然站立" aria-pressed="false">人台站姿</button>
+      <button id="body-rest" title="查看按人台修形后的 T 姿，再次点击恢复站立" aria-pressed="false">修形 T 姿</button>
+      <button id="show-ears" aria-pressed="false">猫耳</button>
+      <button id="show-tail" aria-pressed="false">尾巴</button>
+      <span class="separator" aria-hidden="true"></span>
+      <button id="body-sit" title="从侧面查看坐下动作">坐下</button>
+      <button id="body-star" title="从侧面查看指星动作">指星</button>
+    </div>
     <section class="glass model-ui" id="library-panel" aria-label="Shapeweld 动作库" hidden>
       <div class="library-title">
         <strong>动作库</strong><small>Shapeweld · 30</small>
-        <button id="body-preview" aria-pressed="false" aria-keyshortcuts="T" title="切换素体与着装 (T)">素体</button>
+        <button id="body-preview" aria-pressed="false" aria-keyshortcuts="T" title="切换 Siroino PC 着装和素体 (T)">素体</button>
         <button id="library-close" data-icon="close" aria-label="收起动作库" title="收起动作库 (Esc)"></button>
       </div>
       <div id="clip-groups" role="group" aria-label="动作分类"></div>
@@ -106,12 +116,58 @@
         <button data-action="down" title="低头 30° (D)" aria-pressed="false">低头</button>
         <button data-action="apose" title="A 字站姿 (A)" aria-pressed="false">展臂</button>
         <button id="pause" data-icon="pause" aria-label="暂停动作" aria-pressed="false" title="暂停动作 (P)"></button>
+        <div id="idle-actions" role="group" aria-label="待机设置">
+          <button id="natural-idle" aria-pressed="false" title="随机转移重心、歪头或轻抬手，手动动作优先">自然待机</button>
+          <button id="idle-voice" aria-pressed="false" title="开启自然待机并随机轻声说话，手动配音优先">轻声说话</button>
+          <label>间隔
+            <select id="idle-interval" aria-label="待机说话间隔">
+              <option value="30">30～60 秒</option>
+              <option value="60" selected>1～2 分钟</option>
+              <option value="120">2～4 分钟</option>
+            </select>
+          </label>
+        </div>
+        <div class="hand-actions" data-side="L" role="group" aria-label="角色左手">
+          <span>左手</span>
+          <button data-hand="natural" aria-pressed="true" title="恢复当前动作的手势">自然</button>
+          <button data-hand="fist" aria-pressed="false">握拳</button>
+          <button data-hand="open" aria-pressed="false">张手</button>
+          <button data-hand="soft" aria-pressed="false">轻屈</button>
+        </div>
+        <div class="hand-actions" data-side="R" role="group" aria-label="角色右手">
+          <span>右手</span>
+          <button data-hand="natural" aria-pressed="true" title="恢复当前动作的手势">自然</button>
+          <button data-hand="fist" aria-pressed="false">握拳</button>
+          <button data-hand="open" aria-pressed="false">张手</button>
+          <button data-hand="soft" aria-pressed="false">轻屈</button>
+        </div>
+        <div id="ear-actions" role="group" aria-label="猫耳动作，左右以角色自身为准">
+          <span>猫耳</span>
+          <button data-ear="auto" aria-pressed="true" title="跟随当前表情">联动</button>
+          <button data-ear="left" aria-pressed="false" title="角色左耳，正面看在画面右侧">左耳抖</button>
+          <button data-ear="right" aria-pressed="false" title="角色右耳，正面看在画面左侧">右耳抖</button>
+          <button data-ear="perk" aria-pressed="false">双耳竖起</button>
+          <button data-ear="back" aria-pressed="false">向后压耳</button>
+        </div>
+        <div id="tail-actions" role="group" aria-label="尾巴动作">
+          <span>尾巴</span>
+          <button data-tail="natural" aria-pressed="true">自然</button>
+          <button data-tail="slow" aria-pressed="false">慢摆</button>
+          <button data-tail="flick" aria-pressed="false">快速甩尾</button>
+          <button data-tail="lift" aria-pressed="false">抬尾放松</button>
+        </div>
+      </div>
+      <div id="outfit-panel" class="glass" role="group" aria-label="服饰设置" hidden>
+        <button role="switch" aria-checked="true" data-garment="sleeves">衣袖</button>
+        <button role="switch" aria-checked="true" data-garment="socks">袜子</button>
+        <button role="switch" aria-checked="true" data-garment="shoes">鞋子</button>
       </div>
       <div id="dock" class="glass">
         <button id="turn" data-icon="orbit" aria-pressed="false"><span>自动旋转</span></button>
         <button id="look" data-icon="eye" aria-pressed="true"><span>视线跟随</span></button>
         <button id="mood" data-icon="smile" aria-expanded="false" aria-controls="expressions"><span>表情</span><i data-icon="up"></i></button>
         <button id="motion" data-icon="motion" aria-expanded="false" aria-controls="motions"><span>动作</span><i data-icon="up"></i></button>
+        <button id="outfit" data-icon="shirt" aria-expanded="false" aria-controls="outfit-panel" title="服饰设置" hidden><span>服饰</span><i data-icon="up"></i></button>
         <button id="library" data-icon="library" aria-expanded="false" aria-controls="library-panel" title="Shapeweld 动作库 (L)" aria-keyshortcuts="L"><span>动作库</span></button>
         <button id="voice" data-icon="voice" aria-expanded="false" aria-controls="speech" title="配音 · 按 V 播放或暂停"><span>配音</span><i data-icon="up"></i></button>
         <div class="separator"></div>
@@ -168,7 +224,8 @@
         </svg>Hajimi
       </div>
       <nav class="glass" aria-label="预览模式">
-        <button id="preview" data-icon="body" aria-pressed="true">全身</button>
+        <button id="preview" data-icon="body" title="SiroinoSotai PC 着装" aria-pressed="true">着装</button>
+        <button id="body-mode" data-icon="cube" aria-pressed="false" title="SiroinoSotai PC 素体检查 (T)" aria-keyshortcuts="T">素体</button>
         <button id="closeup" data-icon="head" aria-pressed="false">特写</button>
         <button id="refs" data-icon="images" aria-pressed="false" title="浏览原画与角色设定">原画</button>
       </nav>

@@ -9,14 +9,14 @@ import { createCanvas, Path2D } from '@napi-rs/canvas'
 const count=Number(process.argv[2]||360)
 if(!Number.isSafeInteger(count)||count<=0)throw new Error('Expected a positive number of camera angles')
 const scene=JSON.parse(await readFile(process.argv[3]||'src/generated/hajimi.json','utf8'))
-const compiled=await build({stdin:{contents:"export {blenderCharacter} from './src/blender'; export {meshParts} from './src/parts'",resolveDir:process.cwd()},bundle:true,format:'esm',platform:'node',write:false,
+const compiled=await build({stdin:{contents:"export {blenderCharacter} from './src/blender'; export {meshParts} from './src/parts';export {expressions} from './src/face'",resolveDir:process.cwd()},bundle:true,format:'esm',platform:'node',write:false,
   plugins:[{name:'external-scene',setup(ctx){
     ctx.onLoad({filter:/generated\/hajimi\.json$/},()=>({loader:'json',contents:'{}'}))
   }}]})
-const {blenderCharacter,meshParts}=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].contents).toString('base64'))
+const {blenderCharacter,meshParts,expressions}=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].contents).toString('base64'))
 globalThis.document={createElement:()=>createCanvas(1,1)}
 globalThis.Path2D=Path2D
-const {model,tick}=blenderCharacter(undefined,scene)
+const {model,tick,ears:control}=blenderCharacter(undefined,scene)
 const parts=meshParts(model)
 const camera=new OrthographicCamera(-2,2,2,-2,.1,65)
 camera.position.z=12
@@ -85,14 +85,21 @@ function overlap(ear,pin){
 }
 
 const poses=[
+  ...expressions.map(mood=>({name:mood,mood})),
+  ...['left','right','perk','back'].flatMap(mode=>{
+    const times=mode==='left'||mode==='right'?[.09,.205,.34,.56,.665]:[.12,.24,.4,.65,1.65,2.08,2.3]
+    return times.flatMap(time=>[-.195,.195].map(turn=>({name:mode+' '+time+' '+turn,mode,time,turn})))
+  }),
   ...[-.038,0,.105,.22,.308].map(t=>({name:'ear '+t,ear:t})),
   {name:'pet',pet:1},{name:'up',up:1},{name:'down',down:1},
   {name:'wave',wave:1},{name:'bow',bow:1},{name:'star',star:1},
   {name:'turn R',turn:-.195},{name:'turn L',turn:.195}
 ]
 const failures=new Map()
-for(const {name,ear:angle,pet=0,up=0,down=0,wave=0,bow=0,star=0,turn=0} of poses){
-  tick(1.2,1/60,0,0,0,pet?'开心':'微笑',pet,false,wave,bow,1.2,0,0,down,up,false,0,star)
+for(const {name,mode,time,mood,ear:angle,pet=0,up=0,down=0,wave=0,bow=0,star=0,turn=0} of poses){
+  control.reset()
+  if(mode)control.play(mode)
+  tick(1.2,time??1/60,0,0,0,mood??(pet?'开心':'微笑'),pet,false,wave,bow,1.2,0,0,down,up,false,0,star)
   if(angle!==undefined)ears.forEach(({m,home},k)=>m.parent.rotation.z=home+(k?1:-1)*angle)
   if(turn)parts.get('Hair').parent.rotation.y+=turn
   for(let j=0;j<count;j++){

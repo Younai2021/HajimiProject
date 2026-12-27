@@ -75,13 +75,26 @@ body.data.materials.append(mat)
 for f in body.data.polygons:
     f.use_smooth=True
     f.material_index=0
-if not any(m.type=='SUBSURF' for m in body.modifiers):
+native=bool(body.get('Siroino uniform scale'))
+if not native and not any(m.type=='SUBSURF' for m in body.modifiers):
     mod=body.modifiers.new('表面预览 · 1 级','SUBSURF')
     mod.levels=mod.render_levels=1
     mod.show_only_control_edges=True
 body['Hajimi variant']='SiroinoSotai PC · 1.0'
 scene['Hajimi variant']='Siroino head attachment test · Shapeweld x6'
-animate(arm,body)
+if native:
+    assert (len(body.data.vertices),len(body.data.shape_keys.key_blocks),len(arm.data.bones))==(8421,99,60)
+    if body.get('Hajimi mannequin fit'):
+        body['Hajimi variant']='SiroinoSotai PC · mannequin v0.12'
+        scene['Hajimi variant']=body['Hajimi variant']
+        scene.name='Hajimi · PC 人台拟合'
+    else:
+        scene['Hajimi variant']='SiroinoSotai PC 1.0 · original proportions'
+    for obj in scene.objects:
+        if obj.get('hajimi_id') in {'Crown','Hair','Fringe','Swept','Clip','Pins','Stars','Tail','Ear.L','Ear.R','Auricle.L','Auricle.R'} or obj.get('hajimi_attachment'):
+            obj.hide_set(True)
+            obj.hide_render=True
+animate(arm,body,native=native)
 for f in [1,96,181,299,416,508,584]:
     scene.frame_set(f)
     view.update()
