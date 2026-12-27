@@ -1,38 +1,129 @@
-# Hajimi
+<p align="center">
+  <img src="docs/banner.jpg" width="100%" alt="Hajimi Project" />
+</p>
 
-[打开离线网页](dist/Hajimi.html) · [建模进度与操作说明](TASKS.md) · [素体版本对比](assets/BodyHD/README.md) · [头发参考与授权](assets/HairReferences/README.md)
+<h1 align="center">✨ Hajimi Project · 哈基米 3D 角色工程</h1>
 
-## 文件放在哪里
+<p align="center">
+  <strong>中文</strong> · <a href="README_EN.md">English</a>
+</p>
 
-| 用途 | 目录和入口 |
-| --- | --- |
-| 角色建模 | [主工程](blender/Hajimi.blend)、[独立素体](blender/Hajimi-Base.blend) 和 [Siroino 试验版](blender/Hajimi-Siroino.blend) 分开保存。迁移脚本放在 [blender/migration/](blender/migration/)。 |
-| 模型与动作素材 | [assets/VRoid/](assets/VRoid/README.md) 保存角色工程，[assets/Shapeweld/](assets/Shapeweld/) 保存动作。新增素体和发型参考分别放在 [BodyHD/](assets/BodyHD/) 和 [HairReferences/](assets/HairReferences/)。 |
-| 原画与配音 | [hajimi card/](<hajimi card/>) 按视角和部位收图，[mannequin/](mannequin/) 保存比例参考，[哈基米配音/](哈基米配音/) 保存音频和时间标注。 |
-| 评审与交接 | [suggestion/](suggestion/Hajimi-Face-Handoff.md) 保留现有交接入口。新增评审图放在 [docs/reviews/](docs/reviews/)，例如 [v0.4 评审图](docs/reviews/Hajimi-v04-Review.png)。[头发研究页](docs/hair-study.html) 和 [弹簧数据](docs/hair-springs.csv) 在 docs 下。 |
-| 网页与测试 | [src/main.ts](src/main.ts) 是网页入口，[scripts/](scripts/) 存放构建和维护脚本，[tests/](tests/) 存放测试，[dist/](dist/) 存放本机导出结果。 |
-| 历史版本 | [v0.8](versions/v0.8/) 的源码和场景数据仍供迁移预览读取。[首次迁移](versions/siroino-initial/) 保留当时的工程和网页。[旧发型脚本](versions/legacy/hair.ts) 已从源码目录归档。 |
+<p align="center">
+  从 2D 原画到高精度 3D 角色与单文件离线 WebGL 交互查看器<br />
+  人台拟合素体 · 25 种实时表情与猫耳联动 · 36 条卷发动态 · 30 段 VRMA 动作库 · 中文配音口型同步
+</p>
 
-## 本地版本管理
+<p align="center">
+  <img src="https://img.shields.io/badge/Version-v0.12.0-7c6cf0?style=flat-square" alt="Version v0.12.0" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT_No_Claude_(MITNC--1.0)-d946ef?style=flat-square" alt="License: MIT No Claude (MITNC-1.0)" /></a>
+  <img src="https://img.shields.io/badge/Three.js-0.174-4e54c8?style=flat-square&logo=threedotjs&logoColor=white" alt="Three.js 0.174" />
+  <img src="https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5.9" />
+  <img src="https://img.shields.io/badge/Blender-5.3-e87d0d?style=flat-square&logo=blender&logoColor=white" alt="Blender 5.3" />
+  <img src="https://img.shields.io/badge/Viewer-Offline_WebGL-6c5ce7?style=flat-square" alt="Offline WebGL" />
+</p>
 
-在项目根目录运行以下命令。Git 历史保存在隐藏目录 `.hajimi.git/`（纯轻量仓库，不依赖 Git LFS），请随项目一起备份。这里使用独立的 Git 目录，直接运行 `git status` 不会自动找到它。
+<p align="center">
+  <a href="docs/AGENT_INSTALL.md"><img src="https://img.shields.io/badge/Agent_%E4%B8%80%E9%94%AE%E5%AE%89%E8%A3%85-%E6%9F%A5%E7%9C%8B%E6%95%99%E7%A8%8B-7c6cf0?style=for-the-badge&logo=robotframework&logoColor=white" alt="Agent 一键安装" /></a>
+  <a href="#-社区与交流"><img src="https://img.shields.io/badge/QQ%E7%BE%A4-1132230051-12B7F5?style=for-the-badge&logo=tencentqq&logoColor=white" alt="QQ 群 1132230051" /></a>
+  <a href="https://xhslink.com/o/5hjbB25gjoH"><img src="https://img.shields.io/badge/%E5%B0%8F%E7%BA%A2%E4%B9%A6-%E5%85%B3%E6%B3%A8%E4%B8%BB%E9%A1%B5-FF2442?style=for-the-badge&logo=xiaohongshu&logoColor=white" alt="小红书" /></a>
+  <a href="https://b23.tv/FSiuHPf"><img src="https://img.shields.io/badge/Bilibili-%E5%85%B3%E6%B3%A8%E4%B8%BB%E9%A1%B5-FB7299?style=for-the-badge&logo=bilibili&logoColor=white" alt="Bilibili" /></a>
+  <a href="https://discord.gg/H64fMbystc"><img src="https://img.shields.io/badge/Discord-%E5%8A%A0%E5%85%A5%E9%A2%91%E9%81%93-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord" /></a>
+</p>
 
-```sh
-./scripts/git-local status -sb
-./scripts/git-local log --oneline --decorate -5
+<p align="center">
+  <a href="#-news">News</a> ·
+  <a href="#-快速开始">快速开始</a> ·
+  <a href="#-核心特性">核心特性</a> ·
+  <a href="#-哈基米生态">哈基米生态</a> ·
+  <a href="#-社区与交流">社区与交流</a> ·
+  <a href="#-许可协议">许可协议</a> ·
+  <a href="#-star-history">Star History</a>
+</p>
+
+---
+
+## 📰 News
+
+- **`2026-12-27` · `v0.12.0`**：完成 `SiroinoSotai PC 1.0` 三视图人台拟合素体与肩宽校正（8,421 顶点 / 60 骨骼 / 99 形态键），32 段动作 4,634 帧全量复核零自交。
+- **`2026-12-27` · `v0.11–v0.12`**：上线 **25 种实时组合表情**、**猫耳动态联动** 与 **36 条卷发导向链**（267 段）+ 刘海/鬓发贴脸修形。
+- **`2026-12-26` · `v0.8–v0.9`**：接入 **30 段 Shapeweld VRMA 动作库**、角色空间头发弹簧物理与 **HachiMic 16 条中文配音逐字口型同步**。
+
+<details>
+<summary>查看更早动态</summary>
+
+- **`2026-12-26` · `v0.7`**：内置 8 句 × 2 语气（活泼 / 软糯）预录中文配音与逐字毫秒级口型驱动。
+- **`2026-12-26` · `v0.6`**：完成斜俯视刘海遮挡金眼局部修形与 747 机位扫角回归验证（完整迭代记录见 [TASKS.md](TASKS.md)）。
+
+</details>
+
+---
+
+## ⚡ 快速开始
+
+无需手动配置 Blender 或 Git LFS，直接把下面这段话发给你的 **AI Coding Agent**（如 Antigravity、Codex、Cursor、OpenCode 等），即可自动完成拉取、依赖安装、构建与测试：
+
+```text
+请阅读本仓库的 docs/AGENT_INSTALL.md，帮我完成 Hajimi Project 的本地部署与验证：
+1. 检查 Node.js（>= 20）与 npm 环境；
+2. 执行 npm ci、npm run build 和 npm test；
+3. 返回可直接双击打开的 dist/Hajimi.html 路径，并按需启动 npm run dev 预览。
 ```
 
-`v0.9.0` 标记当前轻量化基线。`main` 保存稳定版本，`dev` 用于集成，`feature/body`、`feature/hair`、`feature/face` 和 `feature/voice` 分别用于身体、头发、面部和配音。
+> 完整执行步骤、Blender 同步命令与交互快捷键速查，请见 **[Agent 一键安装指南](docs/AGENT_INSTALL.md)**。
 
-多个对话共用这个目录时，切换分支会改变所有对话看到的文件。并行开发可以使用独立工作树。在共享目录提交时，先检查差异，按本次修改的文件路径暂存和提交，避免把其他对话的改动一起提交。
+---
 
-## 本地素材与恢复
+## 🌟 核心特性
 
-Git 仓库保存全部源码、网页导出场景数据（`src/generated/hajimi.json`）、设定原画、配音与 Shapeweld 动作库，克隆后无需 Blender 或 Git LFS 即可构建测试。体量较大的 `.blend` / `.vroid` / `.vrm` 工程文件、下载的 ZIP、第三方发型参考原件、`versions/` 下的历史大文件快照以及 `dist/` 导出结果保留在本机，请另行备份。可在根目录校验现有素材。
+- **零依赖单文件离线网页**：基于 Three.js + MToon + esbuild 打包，双击 `dist/Hajimi.html` 即可在浏览器中完整运行，无需服务器或联网。
+- **人台拟合轻量化素体（v0.12）**：保留 `SiroinoSotai PC 1.0` 原拓扑（8,421 顶点 / 16,704 面 / 60 根骨骼 / 99 形态键），对照三视图人台完成肩宽、腰臀与关节比例校准。
+- **25 种实时表情与猫耳联动**：在 Blender 7 种基础表情之上实时组合眉眼、嘴型、腮红与高清动态虹膜；猫耳支持单耳轻抖、竖起、向后压耳与表情自动联动。
+- **36 条卷发导向链实时物理**：在 11 条主弹簧链基础上细化出 36 条卷发导向链（共 267 段），角色空间惯性积分（不受镜头旋转干扰），结合表面避让减少穿插。
+- **30 段 Shapeweld VRMA 动作库**：覆盖待机、问候、反应、舞蹈、移动五大类及专属「指星」「展臂」，支持 0.5×–1.5× 倍速、暂停单帧拖动与连播。
+- **预录中文配音与三维口型同步**：内置 HachiMic 合成的 8 句 × 2 种语气（活泼 / 软糯）共 16 条 WAV 与逐字时间轴，实时驱动唇形、牙齿与舌头。
 
-```sh
-(cd assets && shasum -a 256 -c SHA256SUMS)
-(cd assets/HairReferences && shasum -a 256 -c SHA256SUMS && shasum -a 256 -c BOOTH/SHA256SUMS)
-```
+---
 
-在独立恢复的副本中，先用 `npm ci` 安装依赖，再运行 `npm run build` 和 `npm test`。网页测试会读取生成的 `dist/Hajimi.html`。日常本地预览使用 `npm run dev`。
+## 🐾 哈基米生态
+
+| 类别 | 项目名称 | 仓库链接 | 简介与关联 |
+| --- | --- | --- | --- |
+| **语音工作室** | **HachiMic（哈基麦）** | [Hajimi0721owo/HachiMic](https://github.com/Hajimi0721owo/HachiMic) | 面向 AI Agent 的本地声音工作室；本项目 16 条「预设音色1-哈基米」中文配音的合成来源 |
+| **桌面宠物** | **HachiPet（哈基米桌宠）** | [Hajimi0721owo/HachiPet](https://github.com/Hajimi0721owo/HachiPet) | 哈基米主题跨平台桌面宠物开源项目（macOS / Windows，多套皮肤与小动作） |
+| **语音加速** | **qwen3-tts-turbo** | [Hajimi0721owo/qwen3-tts-turbo](https://github.com/Hajimi0721owo/qwen3-tts-turbo) | Qwen3-TTS 语音克隆加速方案（面向未来实时语音对话的候选参考） |
+| **伴侣插件** | **Hajimi Starlight** | [yuelenghan/hajimi-starlight](https://github.com/yuelenghan/hajimi-starlight) | Google Antigravity 实时伴侣桌宠与星光主题插件：6 种模型性格、14 种 Hook 动画、上下文/额度遥测与 macOS 悬浮窗 + MCP 侧边栏舞台 |
+
+> 本项目使用的 3D 素体、VRoid 预设、Shapeweld 动作库、头发物理参考及开源渲染依赖等完整清单与授权边界，请查阅 **[docs/REFERENCES.md](docs/REFERENCES.md)**。
+
+---
+
+## 💬 社区与交流
+
+| 渠道 | 入口 / 群号 | 说明 |
+| --- | --- | --- |
+| **QQ 群** | `1132230051` | 日常交流、模型试玩反馈与共创讨论 |
+| **小红书** | [点击访问小红书主页](https://xhslink.com/o/5hjbB25gjoH) | 角色开发日常、渲染图与进度分享 |
+| **Bilibili** | [点击访问 B 站主页](https://b23.tv/FSiuHPf) | 角色演示视频、动态更新与实机展示 |
+| **Discord** | [加入 Discord 服务器](https://discord.gg/H64fMbystc) | 社区交流、动作与技术讨论 |
+
+---
+
+## 📜 许可协议
+
+本项目原创代码与文档采用 **[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)** 协议（`SPDX-License-Identifier: LicenseRef-MITNC-1.0`）。
+
+> 第三方 3D 素体、VRoid 预设、BOOTH 发型参考与外部动作各自遵循原始条款，详情请见 **[docs/REFERENCES.md](docs/REFERENCES.md)**。
+
+---
+
+## ⭐ Star History
+
+<p align="center">
+  <a href="https://www.star-history.com/#Younai2021/HajimiProject&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Younai2021/HajimiProject&type=Date&theme=dark" />
+      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Younai2021/HajimiProject&type=Date" />
+      <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=Younai2021/HajimiProject&type=Date" />
+    </picture>
+  </a>
+</p>
