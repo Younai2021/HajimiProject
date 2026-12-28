@@ -2,14 +2,14 @@
   <img src="docs/banner.jpg" width="100%" alt="Hajimi Project" />
 </p>
 
-<h1 align="center">✨ Hajimi Project · 3D Character &amp; Offline WebGL Viewer</h1>
+<h1 align="center">✨ Hajimi Project · 3D Character &amp; WebGL Viewer</h1>
 
 <p align="center">
   <a href="README.md">中文</a> · <strong>English</strong>
 </p>
 
 <p align="center">
-  From 2D concept sheets to a stylized 3D character &amp; standalone offline WebGL viewer<br />
+  From 2D concept sheets to a stylized 3D character &amp; interactive WebGL viewer<br />
   Mannequin-Fitted Body · 25 Real-Time Expressions &amp; Cat-Ear Motion · 36 Curl Guide Chains · 30 VRMA Motions · Chinese Voice Lip-Sync
 </p>
 
@@ -19,12 +19,11 @@
   <img src="https://img.shields.io/badge/Three.js-0.174-4e54c8?style=flat-square&logo=threedotjs&logoColor=white" alt="Three.js 0.174" />
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5.9" />
   <img src="https://img.shields.io/badge/Blender-5.3-e87d0d?style=flat-square&logo=blender&logoColor=white" alt="Blender 5.3" />
-  <img src="https://img.shields.io/badge/Viewer-Offline_WebGL-6c5ce7?style=flat-square" alt="Offline WebGL" />
+  <img src="https://img.shields.io/badge/Viewer-WebGL_2-6c5ce7?style=flat-square" alt="WebGL 2" />
 </p>
 
 <p align="center">
   <a href="https://younai2021.github.io/HajimiProject/"><img src="https://img.shields.io/badge/Website-Live_Demo-6c5ce7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Website · Live Demo" /></a>
-  <a href="https://github.com/Younai2021/HajimiProject/releases/latest/download/Hajimi.html"><img src="https://img.shields.io/badge/Download-Hajimi.html-4e54c8?style=for-the-badge&logo=github&logoColor=white" alt="Download · Hajimi.html" /></a>
   <a href="docs/AGENT_INSTALL_EN.md"><img src="https://img.shields.io/badge/Agent_One--Click_Install-Guide-7c6cf0?style=for-the-badge&logo=robotframework&logoColor=white" alt="Agent One-Click Install" /></a>
 </p>
 
@@ -74,7 +73,7 @@
 
 ## ⚡ Quick Start
 
-Open the viewer in a WebGL 2 browser. For offline use, save **Hajimi.html** from [Releases](https://github.com/Younai2021/HajimiProject/releases) and open it locally. The following steps are for building from source.
+Open the [online viewer](https://younai2021.github.io/HajimiProject/) in a WebGL 2 browser. The following steps are for building from source.
 
 No Blender or Git LFS setup needed — copy the prompt below and send it to your **AI Coding Agent** (Antigravity, Codex, Cursor, OpenCode, etc.) to install, build, and verify everything automatically:
 
@@ -92,7 +91,7 @@ Please read docs/AGENT_INSTALL_EN.md in this repository and deploy Hajimi Projec
 ## 🌟 Highlights
 
 - **100% Vibe Coding**: Built end-to-end through AI-driven vibe coding using **GPT 6.3 Astra**, **Nanobanana 3**, and **Gemini Neon**.
-- **Zero-Server Single-File Offline Viewer**: Bundled with Three.js + MToon + esbuild — double-click `dist/Hajimi.html` to run locally with no backend or internet access.
+- **Local preview from source**. Run `npm run build` and open `dist/Hajimi.html` in a browser.
 - **Lightweight Mannequin-Fitted Body (v0.12)**: Built on `SiroinoSotai PC 1.0` topology (8,421 vertices / 16,704 tris / 60 bones / 99 shape keys) with calibrated proportions across 4,634 verified frames.
 - **25 Real-Time Expressions & Dynamic Cat Ears**: Blends brow, eyelid, mouth, blush, and HD iris rigs above 7 Blender base expressions, paired with single-ear flicks, perks, flatten, and mood-linked ear poses.
 - **36 Curl Guide Chains Hair Simulation**: Extends the 11 primary spring chains with 36 individual curl guides (267 segments), integrated in character space so camera orbits never add spurious inertia.

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  从 2D 原画到高精度 3D 角色与单文件离线 WebGL 交互查看器<br />
+  从 2D 原画到高精度 3D 角色与 WebGL 交互查看器<br />
   人台拟合素体 · 25 种实时表情与猫耳联动 · 36 条卷发动态 · 30 段 VRMA 动作库 · 中文配音口型同步
 </p>
 
@@ -19,12 +19,11 @@
   <img src="https://img.shields.io/badge/Three.js-0.174-4e54c8?style=flat-square&logo=threedotjs&logoColor=white" alt="Three.js 0.174" />
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5.9" />
   <img src="https://img.shields.io/badge/Blender-5.3-e87d0d?style=flat-square&logo=blender&logoColor=white" alt="Blender 5.3" />
-  <img src="https://img.shields.io/badge/Viewer-Offline_WebGL-6c5ce7?style=flat-square" alt="Offline WebGL" />
+  <img src="https://img.shields.io/badge/Viewer-WebGL_2-6c5ce7?style=flat-square" alt="WebGL 2" />
 </p>
 
 <p align="center">
   <a href="https://younai2021.github.io/HajimiProject/"><img src="https://img.shields.io/badge/Website-%E5%9C%A8%E7%BA%BF%E4%BD%93%E9%AA%8C-6c5ce7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Website · 在线体验" /></a>
-  <a href="https://github.com/Younai2021/HajimiProject/releases/latest/download/Hajimi.html"><img src="https://img.shields.io/badge/Download-Hajimi.html-4e54c8?style=for-the-badge&logo=github&logoColor=white" alt="Download · Hajimi.html" /></a>
   <a href="docs/AGENT_INSTALL.md"><img src="https://img.shields.io/badge/Agent_%E4%B8%80%E9%94%AE%E5%AE%89%E8%A3%85-%E6%9F%A5%E7%9C%8B%E6%95%99%E7%A8%8B-7c6cf0?style=for-the-badge&logo=robotframework&logoColor=white" alt="Agent 一键安装" /></a>
 </p>
 
@@ -74,7 +73,7 @@
 
 ## ⚡ 快速开始
 
-在线体验需要支持 WebGL 2 的浏览器。离线使用时，在 [Releases](https://github.com/Younai2021/HajimiProject/releases) 下载 **Hajimi.html**，双击即可打开。以下步骤适用于从源码构建。
+使用支持 WebGL 2 的浏览器即可[在线体验](https://younai2021.github.io/HajimiProject/)。以下步骤适用于从源码构建。
 
 无需手动配置 Blender 或 Git LFS，直接把下面这段话发给你的 **AI Coding Agent**（如 Antigravity、Codex、Cursor、OpenCode 等），即可自动完成拉取、依赖安装、构建与测试：
 
@@ -92,7 +91,7 @@
 ## 🌟 核心特性
 
 - **100% Vibe Coding 打造**：本项目全流程由 AI 协同驱动完成，使用的核心 AI 工具为 **GPT 6.3 Astra**、**Nanobanana 3** 与 **Gemini Neon**。
-- **零依赖单文件离线网页**：基于 Three.js + MToon + esbuild 打包，双击 `dist/Hajimi.html` 即可在浏览器中完整运行，无需服务器或联网。
+- **本地构建单文件预览**：基于 Three.js + MToon + esbuild 打包，双击 `dist/Hajimi.html` 即可在浏览器中完整运行，无需服务器或联网。
 - **人台拟合轻量化素体（v0.12）**：保留 `SiroinoSotai PC 1.0` 原拓扑（8,421 顶点 / 16,704 面 / 60 根骨骼 / 99 形态键），对照三视图人台完成肩宽、腰臀与关节比例校准。
 - **25 种实时表情与猫耳联动**：在 Blender 7 种基础表情之上实时组合眉眼、嘴型、腮红与高清动态虹膜；猫耳支持单耳轻抖、竖起、向后压耳与表情自动联动。
 - **36 条卷发导向链实时物理**：在 11 条主弹簧链基础上细化出 36 条卷发导向链（共 267 段），角色空间惯性积分（不受镜头旋转干扰），结合表面避让减少穿插。

@@ -46,14 +46,6 @@ jobs:
         if: github.ref == 'refs/heads/main'
         with:
           path: dist/publish/site
-      - uses: actions/upload-artifact@v4
-        if: github.event_name != 'pull_request'
-        with:
-          name: offline
-          path: dist/publish/offline/
-          if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
 
   pages:
     needs: verify
@@ -97,19 +89,13 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: offline
-          path: offline
-      - name: Publish the tested viewer without replacing an existing release
-        working-directory: offline
+      - name: Publish release notes without replacing an existing release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.verify.outputs.tag }}
         run: |
           set -euo pipefail
-          sha256sum -c SHA256SUMS
           if gh release view "$TAG" --json url; then
             echo "Existing release preserved"
             exit 0
@@ -124,8 +110,5 @@ jobs:
             fi
           fi
           gh release create "$TAG" "${args[@]}" --title "Hajimi $TAG" --generate-notes \
-            --notes "下载 Hajimi.html 后用支持 WebGL 2 的浏览器打开。无需安装或联网。 Open Hajimi.html in a WebGL 2 browser for offline use." \
-            Hajimi.html SHA256SUMS
-          gh release view "$TAG" --json url,assets
-          gh release download "$TAG" --pattern Hajimi.html --dir verify
-          cmp Hajimi.html verify/Hajimi.html
+            --notes "[在线体验 · Online viewer](https://younai2021.github.io/HajimiProject/)"
+          gh release view "$TAG" --json url

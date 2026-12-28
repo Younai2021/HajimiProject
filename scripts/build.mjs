@@ -63,5 +63,5 @@ console.log('dist/Hajimi-Siroino.html',(Buffer.byteLength(standalone)/1024/1024)
 
 if(process.argv.includes('--publish')){
   const {publishViewer}=await import('./publish-viewer.mjs')
-  await publishViewer({source,style,script,illustrations,offline:html})
+  await publishViewer({source,style,script,illustrations})
 }
