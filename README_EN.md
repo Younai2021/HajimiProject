@@ -23,9 +23,12 @@
 </p>
 
 <p align="center">
-  <a href="https://younai2021.github.io/HajimiProject/"><strong>Try online</strong></a> · <a href="https://github.com/Younai2021/HajimiProject/releases/latest/download/Hajimi.html"><strong>Download offline</strong></a> · <a href="docs/AGENT_INSTALL_EN.md"><strong>Installation</strong></a>
-  <br /><br />
+  <a href="https://younai2021.github.io/HajimiProject/"><img src="https://img.shields.io/badge/Website-Live_Demo-6c5ce7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Website · Live Demo" /></a>
+  <a href="https://github.com/Younai2021/HajimiProject/releases/latest/download/Hajimi.html"><img src="https://img.shields.io/badge/Download-Hajimi.html-4e54c8?style=for-the-badge&logo=github&logoColor=white" alt="Download · Hajimi.html" /></a>
   <a href="docs/AGENT_INSTALL_EN.md"><img src="https://img.shields.io/badge/Agent_One--Click_Install-Guide-7c6cf0?style=for-the-badge&logo=robotframework&logoColor=white" alt="Agent One-Click Install" /></a>
+</p>
+
+<p align="center">
   <a href="#-community"><img src="https://img.shields.io/badge/QQ_Group-1132230051-12B7F5?style=for-the-badge&logo=tencentqq&logoColor=white" alt="QQ Group 1132230051" /></a>
   <a href="https://xhslink.com/o/5hjbB25gjoH"><img src="https://img.shields.io/badge/Xiaohongshu-Follow-FF2442?style=for-the-badge&logo=xiaohongshu&logoColor=white" alt="Xiaohongshu" /></a>
   <a href="https://b23.tv/FSiuHPf"><img src="https://img.shields.io/badge/Bilibili-Watch-FB7299?style=for-the-badge&logo=bilibili&logoColor=white" alt="Bilibili" /></a>

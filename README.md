@@ -23,9 +23,12 @@
 </p>
 
 <p align="center">
-  <a href="https://younai2021.github.io/HajimiProject/"><strong>在线体验</strong></a> · <a href="https://github.com/Younai2021/HajimiProject/releases/latest/download/Hajimi.html"><strong>离线下载</strong></a> · <a href="docs/AGENT_INSTALL.md"><strong>安装教程</strong></a>
-  <br /><br />
+  <a href="https://younai2021.github.io/HajimiProject/"><img src="https://img.shields.io/badge/Website-%E5%9C%A8%E7%BA%BF%E4%BD%93%E9%AA%8C-6c5ce7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Website · 在线体验" /></a>
+  <a href="https://github.com/Younai2021/HajimiProject/releases/latest/download/Hajimi.html"><img src="https://img.shields.io/badge/Download-Hajimi.html-4e54c8?style=for-the-badge&logo=github&logoColor=white" alt="Download · Hajimi.html" /></a>
   <a href="docs/AGENT_INSTALL.md"><img src="https://img.shields.io/badge/Agent_%E4%B8%80%E9%94%AE%E5%AE%89%E8%A3%85-%E6%9F%A5%E7%9C%8B%E6%95%99%E7%A8%8B-7c6cf0?style=for-the-badge&logo=robotframework&logoColor=white" alt="Agent 一键安装" /></a>
+</p>
+
+<p align="center">
   <a href="#-社区与交流"><img src="https://img.shields.io/badge/QQ%E7%BE%A4-1132230051-12B7F5?style=for-the-badge&logo=tencentqq&logoColor=white" alt="QQ 群 1132230051" /></a>
   <a href="https://xhslink.com/o/5hjbB25gjoH"><img src="https://img.shields.io/badge/%E5%B0%8F%E7%BA%A2%E4%B9%A6-%E5%85%B3%E6%B3%A8%E4%B8%BB%E9%A1%B5-FF2442?style=for-the-badge&logo=xiaohongshu&logoColor=white" alt="小红书" /></a>
   <a href="https://b23.tv/FSiuHPf"><img src="https://img.shields.io/badge/Bilibili-%E5%85%B3%E6%B3%A8%E4%B8%BB%E9%A1%B5-FB7299?style=for-the-badge&logo=bilibili&logoColor=white" alt="Bilibili" /></a>
