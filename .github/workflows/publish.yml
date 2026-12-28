@@ -88,7 +88,7 @@ jobs:
     if: >-
       startsWith(github.ref, 'refs/tags/v') ||
       (github.ref == 'refs/heads/main' &&
-       (github.event_name == 'workflow_dispatch' || needs.verify.outputs.tag == 'v0.12.0'))
+       (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, '[release] ')))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:
@@ -118,7 +118,10 @@ jobs:
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             args=(--verify-tag)
           elif gh api "repos/$GH_REPO/git/ref/tags/$TAG" --silent 2>/dev/null; then
-            test "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
+            if [[ "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" != "$GITHUB_SHA" ]]; then
+              echo "::error::$TAG points at another commit. Bump the package version."
+              exit 1
+            fi
           fi
           gh release create "$TAG" "${args[@]}" --title "Hajimi $TAG" --generate-notes \
             --notes "下载 Hajimi.html 后用支持 WebGL 2 的浏览器打开。无需安装或联网。 Open Hajimi.html in a WebGL 2 browser for offline use." \

@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-v0.12.0-7c6cf0?style=flat-square" alt="Version v0.12.0" />
+  <img src="https://img.shields.io/badge/Version-v0.12.1-7c6cf0?style=flat-square" alt="Version v0.12.1" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT_No_Claude_(MITNC--1.0)-d946ef?style=flat-square" alt="License: MIT No Claude (MITNC-1.0)" /></a>
   <img src="https://img.shields.io/badge/Three.js-0.174-4e54c8?style=flat-square&logo=threedotjs&logoColor=white" alt="Three.js 0.174" />
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5.9" />
@@ -52,6 +52,8 @@
 ---
 
 ## 📰 News
+
+- **`2026-12-28` · `v0.12.1`** 上线网页版与单文件离线下载，自动校验构建产物。建模评审、参考视频和历史快照移至本地制作区。
 
 - **`2026-12-27` · `v0.12.0`**：完成 `SiroinoSotai PC 1.0` 三视图人台拟合素体与肩宽校正（8,421 顶点 / 60 骨骼 / 99 形态键），32 段动作 4,634 帧全量复核零自交。
 - **`2026-12-27` · `v0.11–v0.12`**：上线 **25 种实时组合表情**、**猫耳动态联动** 与 **36 条卷发导向链**（267 段）+ 刘海/鬓发贴脸修形。

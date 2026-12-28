@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-v0.12.0-7c6cf0?style=flat-square" alt="Version v0.12.0" />
+  <img src="https://img.shields.io/badge/Version-v0.12.1-7c6cf0?style=flat-square" alt="Version v0.12.1" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT_No_Claude_(MITNC--1.0)-d946ef?style=flat-square" alt="License: MIT No Claude (MITNC-1.0)" /></a>
   <img src="https://img.shields.io/badge/Three.js-0.174-4e54c8?style=flat-square&logo=threedotjs&logoColor=white" alt="Three.js 0.174" />
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5.9" />
@@ -52,6 +52,8 @@
 ---
 
 ## 📰 News
+
+- **`2026-12-28` · `v0.12.1`** Online viewer, offline HTML downloads and automated release checks. Production files are kept separate from the public source tree.
 
 - **`2026-12-27` · `v0.12.0`**: Completed 3-view mannequin-fitted `SiroinoSotai PC 1.0` body & shoulder calibration (8,421 vertices / 60 bones / 99 shape keys), verified with zero self-intersection across 4,634 frames of 32 motions.
 - **`2026-12-27` · `v0.11–v0.12`**: Shipped **25 real-time blended expressions**, **dynamic cat-ear gestures**, and **36 hair curl guide chains** (267 segments) with refined bangs & temple locks.

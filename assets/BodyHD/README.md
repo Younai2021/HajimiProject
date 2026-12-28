@@ -133,7 +133,7 @@ Blender 检查了 4,634 个动作帧，应用修改器后的素体未发现非�
 
 ## 2026-12-27 · v0.11
 
-- **来源**　从[用户提供的压缩包](../SiroinoSotai_1.0.zip)读取 SiroinoSotai.blend 中的 SiroinoSotai_PC。只做脚底归零、全身等比缩放约 1.29759 倍。未套用人台拟合、旧版腰腿改形或 VRoid 身体权重。
+- **来源**　从用户提供的压缩包（本地 `../SiroinoSotai_1.0.zip`）读取 SiroinoSotai.blend 中的 SiroinoSotai_PC。只做脚底归零、全身等比缩放约 1.29759 倍。未套用人台拟合、旧版腰腿改形或 VRoid 身体权重。
 - **原始比例**　PC 原模（本地 `../../blender/Hajimi-Siroino.blend`） 保留 8,421 个顶点、16,704 个三角面、99 个形态键（含 Basis）、60 根身体骨骼及原始权重。导入时逐点核对所有形态键。网页「原始 T 姿」直接读取未变形网格。
 - **动作**　Hajimi 素体工程（本地 `../../versions/v0.11/blender/Hajimi-Base.blend`） 包含 PC 身体及 Hajimi 头部和附属件。原有头部跟随 Head，尾巴跟随 Hips。动作版重分配肩臂、膝弯权重，并为屈髋和指根增加独立修正。原始 T 姿手指根部有少量原生自交，保留供核对。动作显示时修正 30 个指根顶点，最大移动约 0.82 毫米。
 - **查看**　主网页默认显示素体。按 P 暂停，点「坐下」「指星」可查看侧面。独立 PC 页不加载旧模型，可展开线框和逐帧检查。旧着装仍使用旧身体，暂不套用到 PC。
@@ -192,9 +192,9 @@ Blender 与网页播放器均检查了 32 段动作的 4,634 个整数帧。两�
 
 | 素材 | 项目内文件 | 用途 |
 | --- | --- | --- |
-| [Blender Studio Human Base Meshes v1.4.1](https://www.blender.org/download/demo-files/#assets) | [官方压缩包](./human-base-meshes-bundle-v1.4.1.zip) | B 的腿部截面 |
-| [Siroino Works · SiroinoSotai 1.0](https://booth.pm/ja/items/8268676) | [用户下载的压缩包](../SiroinoSotai_1.0.zip) | v0.11 原模及 v0.12 人台版的身体来源。此前也用于 B 的手足参考与 C 的迁移试验 |
-| [Rosen church · VRoid 预设](../VRoid/README.md) | [VRoid 工程](../VRoid/Hajimi.vroid) | A、B 的身体来源及三版共用的脸部基础 |
+| [Blender Studio Human Base Meshes v1.4.1](https://www.blender.org/download/demo-files/#assets) | 官方压缩包（本地 `./human-base-meshes-bundle-v1.4.1.zip`） | B 的腿部截面 |
+| [Siroino Works · SiroinoSotai 1.0](https://booth.pm/ja/items/8268676) | 用户下载的压缩包（本地 `../SiroinoSotai_1.0.zip`） | v0.11 原模及 v0.12 人台版的身体来源。此前也用于 B 的手足参考与 C 的迁移试验 |
+| [Rosen church · VRoid 预设](../VRoid/README.md) | VRoid 工程（本地 `../VRoid/Hajimi.vroid`） | A、B 的身体来源及三版共用的脸部基础 |
 
 Blender Studio 人体素材和 SiroinoSotai PC 的 Blender 模型按 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 提供。Siroino 标志与第三方插件不在该授权范围内。Hajimi 的角色原画、VRoid 预设及动作另有来源，不能将两套参考素材的授权套用于整个项目。
 
