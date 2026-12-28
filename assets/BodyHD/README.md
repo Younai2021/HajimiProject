@@ -1,10 +1,10 @@
 # Hajimi 素体 · SiroinoSotai PC 1.0
 
-[人台站姿](../../dist/Hajimi-Body.html) · [修形前后 T 姿](../../dist/Hajimi-Siroino.html) · [人台三视图对照](../../docs/reviews/Hajimi-Mannequin-Fit.png) · [动作检查图](../../docs/reviews/Hajimi-Mannequin-Motion.png)
+人台站姿（本地 `../../dist/Hajimi-Body.html`） · 修形前后 T 姿（本地 `../../dist/Hajimi-Siroino.html`） · 人台三视图对照（本地 `../../docs/reviews/Hajimi-Mannequin-Fit.png`） · 动作检查图（本地 `../../docs/reviews/Hajimi-Mannequin-Motion.png`）
 
 ## 2026-12-27 · 肘膝弯曲与前臂旋转
 
-[伸直与弯曲对照](../../docs/reviews/Hajimi-Joint-Bends.png) · [两轮修形对照](../../docs/reviews/Hajimi-Joint-Detail.png) · [着装侧视图](../../docs/reviews/Hajimi-Joint-Side.png)
+伸直与弯曲对照（本地 `../../docs/reviews/Hajimi-Joint-Bends.png`） · 两轮修形对照（本地 `../../docs/reviews/Hajimi-Joint-Detail.png`） · 着装侧视图（本地 `../../docs/reviews/Hajimi-Joint-Side.png`）
 
 本轮在第一轮局部双四元数蒙皮的基础上，减轻折痕平滑，补回肘膝两侧的宽度。前臂同时屈曲和旋转时，单独补偿容易被压薄的方向。脚本可直接升级第一轮动作工程，重复执行不会叠加修改器。
 
@@ -25,7 +25,7 @@ Blender 检查了 4,634 个动作帧，应用修改器后的素体未发现非�
 
 ## 2026-12-27 · 第一轮肘膝弯曲修形
 
-[着装侧视对比](../../docs/reviews/Hajimi-Joint-Profile.png) · [关节厚度对比](../../docs/reviews/Hajimi-Joints.png) · [指星动作慢放](../../docs/reviews/Hajimi-Joint-Motion.mp4)
+着装侧视对比（本地 `../../docs/reviews/Hajimi-Joint-Profile.png`） · 关节厚度对比（本地 `../../docs/reviews/Hajimi-Joints.png`） · 指星动作慢放（本地 `../../docs/reviews/Hajimi-Joint-Motion.mp4`）
 
 以「指星」末帧为例。沿弯曲平面内的角平分线，分别从关节中心向两侧网格发射射线，取最近交点间距。伸直时在绑定姿势测量对应方向。数值为局部厚度，不能代表整个关节体积。
 
@@ -37,7 +37,7 @@ Blender 检查了 4,634 个动作帧，应用修改器后的素体未发现非�
 
 - [修形脚本](../../blender/migration/joint_volume.py)在动作工程中生成肘膝独立的保形权重和修形曲线。按局部屈曲角驱动骨点轮廓和内侧折痕，前臂叠加旋转时单独调节保形力度。线性蒙皮与双四元数蒙皮共用同一份输入，在关节区域混合后局部平滑。
 - 与改动前相比，导出的绑定顶点、索引、骨骼权重、原版对照网格和 32 段骨骼矩阵均相同。自然站立和人台站姿的修正数据也完全相同。人台源文件仍保留静态参考，动作版和着装版包含新修改器。
-- 网页按 24 Hz 动作帧导出 Blender 相对线性蒙皮的顶点偏移，帧间插值。修改 [Hajimi-Base.blend](../../blender/Hajimi-Base.blend) 后使用 `npm run body`，再用 `npm run outfit:blend` 更新着装模板。新建人台动作工程时 [join.py](../../blender/migration/join.py) 自动装配修改器。请勿在网页端重复应用保形蒙皮。
+- 网页按 24 Hz 动作帧导出 Blender 相对线性蒙皮的顶点偏移，帧间插值。修改 Hajimi-Base.blend（本地 `../../blender/Hajimi-Base.blend`） 后使用 `npm run body`，再用 `npm run outfit:blend` 更新着装模板。新建人台动作工程时 [join.py](../../blender/migration/join.py) 自动装配修改器。请勿在网页端重复应用保形蒙皮。
 - [截面测量](../../tests/pc-sections.mjs)随 `npm test` 检查「指星」「坐下」和指星中间时刻。Blender 和网页的 4,634 个整数帧均未发现素体自交。另查网页 4,602 个相邻帧中点，旧版与新版在 Disco 第 150.5 帧（双脚）和助跑前翻第 5.5 帧（手指与大腿）均有短时相交，帧号从 0 起算。未对连续时间内的所有姿势作保证。
 - 参考了 [Blender 的混合骨骼修改器](https://docs.blender.org/manual/en/latest/modeling/modifiers/deform/armature.html)、[Blender Studio 姿态修形](https://studio.blender.org/blog/rig-with-shape-keys-like-never-before/)、[SIGGRAPH 蒙皮课程](https://skinning.org/direct-methods.pdf)和 [Proko 的关节骨点说明](https://www.proko.com/course-lesson/landmarks-of-the-human-body)。局部轮廓也参考了项目中的坐姿人台，未导入外部模型。
 
@@ -45,10 +45,10 @@ Blender 检查了 4,634 个动作帧，应用修改器后的素体未发现非�
 
 ## 2026-12-27 · PC 着装迁移
 
-[着装网页](../../dist/Hajimi.html)和[素体站姿](../../dist/Hajimi-Body.html)共用同一个 SiroinoSotai PC 网格和骨架。按 T 切换，按 P 暂停。[动作检查](../../docs/reviews/Hajimi-PC-Outfit.png)与[八种穿搭](../../docs/reviews/Hajimi-PC-Combinations.png)按实际网格投影绘制，着色与网页略有差别。
+[着装网页](https://younai2021.github.io/HajimiProject/)和素体站姿（本地 `../../dist/Hajimi-Body.html`）共用同一个 SiroinoSotai PC 网格和骨架。按 T 切换，按 P 暂停。动作检查（本地 `../../docs/reviews/Hajimi-PC-Outfit.png`）与八种穿搭（本地 `../../docs/reviews/Hajimi-PC-Combinations.png`）按实际网格投影绘制，着色与网页略有差别。
 
 - [网页装配](../../src/pcAvatar.ts)读取旧上衣、裙装、袖子和鞋袜的裁片与颜色，按 PC 重新拟合。上衣锚定躯干，袖口跟随肘腕，侧裙给手掌和腿部让位。服装下的部分三角面仅在绘制时隐藏，切回素体后全部恢复。
-- [Blender 着装模板](../../blender/Hajimi-Dressed.blend)基于现有动作工程，含 13 件可编辑服装网格与 6 类开关。默认打开在展臂帧。在「PC · 着装开关」的自定义属性中切换衣物。模板采用基础蒙皮和固定鞋底增高，抽检部分动作的鞋底高度误差约 2 毫米。网页会逐帧调整衣褶、避让与落地。手工编辑模板后请另存，网页构建不会反向导入模板修改。
+- Blender 着装模板（本地 `../../blender/Hajimi-Dressed.blend`）基于现有动作工程，含 13 件可编辑服装网格与 6 类开关。默认打开在展臂帧。在「PC · 着装开关」的自定义属性中切换衣物。模板采用基础蒙皮和固定鞋底增高，抽检部分动作的鞋底高度误差约 2 毫米。网页会逐帧调整衣褶、避让与落地。手工编辑模板后请另存，网页构建不会反向导入模板修改。
 - `npm run outfit:check` 对全部 32 段动作的 4,634 帧分别检查 8 种组合，共 37,072 次。检查衣物显隐、顶点数值、绘制索引和相对于原动作的接地高度。原动作的腾空高度保留。
 - 另行检查了衣料与身体的三角面相交。裙摆在指星、坐下、坐姿待机、走路全轨及站立、Disco 抽样、T 姿和展臂定格共 493 帧通过。思考、街舞、跑动翻转的部分过渡帧仍可见手指或腰侧与饰带的短时接触。
 - 逐帧检测默认衣袖和可见身体，4,634 个动作帧中有 6 帧局部接触。以各片段首帧为 0，Dance_Hip_Hop 的 73 和 132 帧、Bboy_Uprock 的 27 至 29 帧和 51 帧可复查。该检查不覆盖插值时刻、头发及衣料之间的碰撞。
@@ -56,7 +56,7 @@ Blender 检查了 4,634 个动作帧，应用修改器后的素体未发现非�
 
 ## 2026-12-27 · v0.12 人台拟合
 
-从 [v0.11 等比原模](../../blender/Hajimi-Siroino.blend) 直接开始。依据[人台目录](<../../hajimi card/mannequin/>)的 mannequin-front.jpeg、mannequin-back.jpeg 和 mannequin-side.jpeg 三张站姿图，按头顶至脚底 163.3 cm 对齐，排除猫耳和尾巴。正背面共同约束肩线、腰宽、腿距和关节高度。侧图并非正交侧视，按双腿前缘的间距估算约 13.25° 偏航，结合躯干侧面轮廓调整厚度。参考图本身存在视角与比例差异。
+从 v0.11 等比原模（本地 `../../blender/Hajimi-Siroino.blend`） 直接开始。依据[人台目录](<../../hajimi card/mannequin/>)的 mannequin-front.jpeg、mannequin-back.jpeg 和 mannequin-side.jpeg 三张站姿图，按头顶至脚底 163.3 cm 对齐，排除猫耳和尾巴。正背面共同约束肩线、腰宽、腿距和关节高度。侧图并非正交侧视，按双腿前缘的间距估算约 13.25° 偏航，结合躯干侧面轮廓调整厚度。参考图本身存在视角与比例差异。
 
 | 测量项（厘米） | PC 等比原模 | 人台版 |
 | --- | ---: | ---: |
@@ -69,13 +69,13 @@ Blender 检查了 4,634 个动作帧，应用修改器后的素体未发现非�
 
 测量取自同一坐标系下的静止网格横截面和骨骼关节。最大横宽取离地 79 至 90 cm 的截面峰值。大腿与小腿比例按髋、膝、踝三个关节重新确定。采用 PC 自带的局部胸廓形态并平滑下胸、髋侧和膝部。上臂和前臂随肩、肘、腕重新定位，调整手部与脚掌比例。
 
-- [人台版 PC 网格](../../blender/Hajimi-Mannequin.blend) 仅含可编辑的身体及骨架，保留 8,421 个顶点、16,704 个三角面、60 根骨骼和 99 个形态键（含 Basis）。[拟合脚本](../../blender/migration/native_mannequin.py) 同步变换骨骼和形态键，并在 pc_original_basis 点属性中保存等比原模。
-- [带头部和动作的工程](../../blender/Hajimi-Base.blend) 使用原有 Hajimi 头部。调整肩臂、手指、膝和髋部变形，按新骨长重做展臂和指星。该文件单独保留无服装的身体，着装由上方的 PC 衣装流程生成。
-- [独立页](../../dist/Hajimi-Siroino.html) 默认显示人台站姿。「T 姿对照」并列显示同一尺度的 PC 原版和修形后静止网格，支持同步旋转和线框。原始 T 姿的指根局部交叠仍可见，实际动作会启用指根修正。
+- 人台版 PC 网格（本地 `../../blender/Hajimi-Mannequin.blend`） 仅含可编辑的身体及骨架，保留 8,421 个顶点、16,704 个三角面、60 根骨骼和 99 个形态键（含 Basis）。[拟合脚本](../../blender/migration/native_mannequin.py) 同步变换骨骼和形态键，并在 pc_original_basis 点属性中保存等比原模。
+- 带头部和动作的工程（本地 `../../blender/Hajimi-Base.blend`） 使用原有 Hajimi 头部。调整肩臂、手指、膝和髋部变形，按新骨长重做展臂和指星。该文件单独保留无服装的身体，着装由上方的 PC 衣装流程生成。
+- 独立页（本地 `../../dist/Hajimi-Siroino.html`） 默认显示人台站姿。「T 姿对照」并列显示同一尺度的 PC 原版和修形后静止网格，支持同步旋转和线框。原始 T 姿的指根局部交叠仍可见，实际动作会启用指根修正。
 
 ### v0.12 全身轮廓复核
 
-[四栏叠图](../../docs/reviews/Hajimi-Outline.png) · [离线对照页](../../docs/reviews/Hajimi-Outline.html) · [各截面测量值](../../docs/reviews/Hajimi-Outline-Measurements.csv)
+四栏叠图（本地 `../../docs/reviews/Hajimi-Outline.png`） · 离线对照页（本地 `../../docs/reviews/Hajimi-Outline.html`） · 各截面测量值（本地 `../../docs/reviews/Hajimi-Outline-Measurements.csv`）
 
 前三栏用同一 A 姿末帧。第四栏使用同一张网格，仅改变手臂骨骼旋转，模拟斜侧图双臂一前一后的站姿。该姿势只用于诊断，未写进播放动作。网页可切换人台、调整前、调整后及前后叠加。橙线代表本轮开始时已收肩的 PC，绿线代表现在的 PC，蓝灰线代表保留的 Hajimi 头部。侧面观察时原有脸和后脑轮廓与人台仍有差异。
 
@@ -109,7 +109,7 @@ Blender 检查了 4,634 个动作帧，应用修改器后的素体未发现非�
 
 ### v0.12 肩宽校正记录（上轮）
 
-[正背面肩线叠图](../../docs/reviews/Hajimi-Shoulder-Fit.png)按原图头顶至脚底等高对齐。人台正面与背面的肩峰高度略有差异，采用两张图在相同高度的轮廓宽度均值作为目标。下表为 A 姿末帧水平截面的左右外缘间距，包含三角肌，不能当作两侧关节中心的距离。
+正背面肩线叠图（本地 `../../docs/reviews/Hajimi-Shoulder-Fit.png`）按原图头顶至脚底等高对齐。人台正面与背面的肩峰高度略有差异，采用两张图在相同高度的轮廓宽度均值作为目标。下表为 A 姿末帧水平截面的左右外缘间距，包含三角肌，不能当作两侧关节中心的距离。
 
 | 离地高度 | 正面参考 | 背面参考 | 校正前 | 校正后 |
 | --- | ---: | ---: | ---: | ---: |
@@ -134,8 +134,8 @@ Blender 检查了 4,634 个动作帧，应用修改器后的素体未发现非�
 ## 2026-12-27 · v0.11
 
 - **来源**　从[用户提供的压缩包](../SiroinoSotai_1.0.zip)读取 SiroinoSotai.blend 中的 SiroinoSotai_PC。只做脚底归零、全身等比缩放约 1.29759 倍。未套用人台拟合、旧版腰腿改形或 VRoid 身体权重。
-- **原始比例**　[PC 原模](../../blender/Hajimi-Siroino.blend) 保留 8,421 个顶点、16,704 个三角面、99 个形态键（含 Basis）、60 根身体骨骼及原始权重。导入时逐点核对所有形态键。网页「原始 T 姿」直接读取未变形网格。
-- **动作**　[Hajimi 素体工程](../../versions/v0.11/blender/Hajimi-Base.blend) 包含 PC 身体及 Hajimi 头部和附属件。原有头部跟随 Head，尾巴跟随 Hips。动作版重分配肩臂、膝弯权重，并为屈髋和指根增加独立修正。原始 T 姿手指根部有少量原生自交，保留供核对。动作显示时修正 30 个指根顶点，最大移动约 0.82 毫米。
+- **原始比例**　PC 原模（本地 `../../blender/Hajimi-Siroino.blend`） 保留 8,421 个顶点、16,704 个三角面、99 个形态键（含 Basis）、60 根身体骨骼及原始权重。导入时逐点核对所有形态键。网页「原始 T 姿」直接读取未变形网格。
+- **动作**　Hajimi 素体工程（本地 `../../versions/v0.11/blender/Hajimi-Base.blend`） 包含 PC 身体及 Hajimi 头部和附属件。原有头部跟随 Head，尾巴跟随 Hips。动作版重分配肩臂、膝弯权重，并为屈髋和指根增加独立修正。原始 T 姿手指根部有少量原生自交，保留供核对。动作显示时修正 30 个指根顶点，最大移动约 0.82 毫米。
 - **查看**　主网页默认显示素体。按 P 暂停，点「坐下」「指星」可查看侧面。独立 PC 页不加载旧模型，可展开线框和逐帧检查。旧着装仍使用旧身体，暂不套用到 PC。
 
 ### 本轮检查结果
@@ -144,21 +144,21 @@ Blender 与网页播放器均检查了 32 段动作的 4,634 个整数帧。两�
 
 原始 T 姿未经动作修正，指根有 38 对非邻接面相交。本轮检查不覆盖任意插值时刻、头发、配饰或衣服。检查图来自网页模型的实际顶点，采用统一灰模材质。离线网页完成打包和数据检查，未在浏览器里实测。
 
-[原版比例与动作存档](../../versions/v0.11/) · [v0.11 检查图](../../docs/reviews/Hajimi-Siroino-Native.png)
+原版比例与动作存档（本地 `../../versions/v0.11/`） · v0.11 检查图（本地 `../../docs/reviews/Hajimi-Siroino-Native.png`）
 
 ### 早期迁移
 
-以下 A、B、C 对比结果仅用于回溯。v0.10 模型和离线预览存放在 [本机归档](../../versions/v0.10/)。
+以下 A、B、C 对比结果仅用于回溯。v0.10 模型和离线预览存放在 本机归档（本地 `../../versions/v0.10/`）。
 
 | 版本 | 身体与绑定 | 对照入口 |
 | --- | --- | --- |
-| A · v0.8 基线 | 已分离服装的 VRoid 衍生网格，原 48 根骨骼 | [历史三版对照](../../dist/Hajimi-Siroino-Comparison.png) |
-| B · v0.10 主线 | 保持 B 的 60 根骨骼和原有网格连接关系，调整自然轮廓、权重和髋膝校正 | [B 的新旧对照](../../docs/reviews/Hajimi-Body.png) |
-| C · Siroino 迁移试验 | 直接使用 SiroinoSotai PC 身体和原生骨架，独立适配 Hajimi 头部和尾巴 | [B 与 C 的六动作同步预览](../../versions/v0.10/dist/Hajimi-Siroino.html) |
+| A · v0.8 基线 | 已分离服装的 VRoid 衍生网格，原 48 根骨骼 | 历史三版对照（本地 `../../dist/Hajimi-Siroino-Comparison.png`） |
+| B · v0.10 主线 | 保持 B 的 60 根骨骼和原有网格连接关系，调整自然轮廓、权重和髋膝校正 | B 的新旧对照（本地 `../../docs/reviews/Hajimi-Body.png`） |
+| C · Siroino 迁移试验 | 直接使用 SiroinoSotai PC 身体和原生骨架，独立适配 Hajimi 头部和尾巴 | B 与 C 的六动作同步预览（本地 `../../versions/v0.10/dist/Hajimi-Siroino.html`） |
 
 ## 2026-12-27 · v0.10 素体检查
 
-[人台参考](<../../hajimi card/mannequin/>) 和 [修改意见](../../suggestion/人体与配饰问题.pptx) 第 2、3 页用于校准身体。本轮保留旧服装，后续按选定的素体重新贴合。
+[人台参考](<../../hajimi card/mannequin/>) 和 修改意见（本地 `../../suggestion/人体与配饰问题.pptx`） 第 2、3 页用于校准身体。本轮保留旧服装，后续按选定的素体重新贴合。
 
 - **主线 B**　[轮廓](../../blender/mannequin_fit.py) 保留 76,383 个身体顶点。以脚底为零点，离地 127 cm 处的外宽由 33.7 cm 调到 30.4 cm，离地 85 cm 处的外宽从 25.4 cm 调到 30.5 cm。测量不计两侧手掌。膝轴高度保留 48.7 cm，C 的膝轴高 52.2 cm。斜侧参考不能唯一确定厚度。
 - **动作 B**　[关节校正](../../blender/joint_fit.py) 增加深屈髋和深屈膝时的形态。指星抬腿时，沿关节角平分线测得膝部厚度从 56.3 mm 增至 90.5 mm。[独立权重](../../blender/released_weights.py) 在导出独立素体时写入骨骼组，在网页切换素体时启用。仅在主工程把「自然体」拉到 1 可以查看轮廓，检查最终变形请用独立工程或灰模网页。
@@ -169,11 +169,11 @@ Blender 与网页播放器均检查了 32 段动作的 4,634 个整数帧。两�
 
 在项目根目录运行 `HAJIMI_CHECK_JOINTS=1 node --test tests/hdRig.test.mjs` 复查坐姿和指星。用 Blender 后台模式加载独立工程，执行 [check_body_base.py](../../tests/check_body_base.py) 检查身体时间线。加载 C 版后运行 [check_contacts.py](../../blender/migration/check_contacts.py)，在 `--` 后传入结果 JSON 路径与 `--strict`。
 
-从 v0.9 的 B 工程重建时先运行 mannequin_fit.py，再对其输出运行 joint_fit.py。每一步都在 `--` 后指定新的 Blender 文件路径。用 base_only.py 从新主工程生成独立素体。已完成的工程直接重新发布即可，无需重复拟合。C 版从 v0.9 校准工程依次执行 [body_finish.py](../../blender/migration/body_finish.py) 和 [finger_clearance.py](../../blender/migration/finger_clearance.py)，再运行 export.py 和 build.cjs。旧版动作演示见 [A 与 B](../../dist/Hajimi-HD-Compare.mp4) 和 [A 与 C](../../versions/v0.9/dist/Hajimi-Siroino.html)。
+从 v0.9 的 B 工程重建时先运行 mannequin_fit.py，再对其输出运行 joint_fit.py。每一步都在 `--` 后指定新的 Blender 文件路径。用 base_only.py 从新主工程生成独立素体。已完成的工程直接重新发布即可，无需重复拟合。C 版从 v0.9 校准工程依次执行 [body_finish.py](../../blender/migration/body_finish.py) 和 [finger_clearance.py](../../blender/migration/finger_clearance.py)，再运行 export.py 和 build.cjs。旧版动作演示见 A 与 B（本地 `../../dist/Hajimi-HD-Compare.mp4`） 和 A 与 C（本地 `../../versions/v0.9/dist/Hajimi-Siroino.html`）。
 
 ## B · 保留原拓扑的精修
 
-[主工程](../../blender/Hajimi.blend) 保留分件服装和原 600 帧时间线。[独立素体](../../versions/v0.10/blender/Hajimi-Base.blend) 单独保存自然腰线和赤足形态。网页上的 30 段 [Shapeweld 动作](../Shapeweld/catalog.json) 由播放器实时映射，独立于 Blender 时间线。
+主工程（本地 `../../blender/Hajimi.blend`） 保留分件服装和原 600 帧时间线。独立素体（本地 `../../versions/v0.10/blender/Hajimi-Base.blend`） 单独保存自然腰线和赤足形态。网页上的 30 段 [Shapeweld 动作](../Shapeweld/catalog.json) 由播放器实时映射，独立于 Blender 时间线。
 
 - **腿部轮廓**　[截面采样](../../blender/hd_sections.py) 从 Blender Studio 的 `GEO-body_female_stylized` 提取 65 个高度、每层 24 个方向的半径。按 Hajimi 的踝、腿肚、膝和大腿围度归一化，分区混合到原网格。衣物覆盖处保留原有贴合面。
 - **身体与关节**　[局部造型](../../blender/hd_figure.py) 调整锁骨、肩胛、腰腹、肘腕、髌骨和踝部。两侧 `KneeFlex` 和 `HipFlex` 分别在屈膝 20° 至 95°、屈髋 25° 至 90° 之间渐进生效。极深屈曲、交叉肢体或快速切换姿势仍可能发生局部穿插。
@@ -182,9 +182,9 @@ Blender 与网页播放器均检查了 32 段动作的 4,634 个整数帧。两�
 
 ## C · 原网格迁移
 
-[独立 Blender 工程](../../versions/v0.10/blender/Hajimi-Siroino.blend) 使用 `SiroinoSotai_PC` 的 8,421 个控制点、16,704 个三角面和原有 60 根身体骨骼。它与 B 的骨骼数量相同，名称、层级和静止姿态各自独立。头部、头发、猫耳、饰品及尾巴保留 Hajimi 的辅助骨架，头和尾分别跟随 Siroino 的 `Head` 与 `Hips`。
+独立 Blender 工程（本地 `../../versions/v0.10/blender/Hajimi-Siroino.blend`） 使用 `SiroinoSotai_PC` 的 8,421 个控制点、16,704 个三角面和原有 60 根身体骨骼。它与 B 的骨骼数量相同，名称、层级和静止姿态各自独立。头部、头发、猫耳、饰品及尾巴保留 Hajimi 的辅助骨架，头和尾分别跟随 Siroino 的 `Head` 与 `Hips`。
 
-首次迁移版见 [归档](../../versions/siroino-initial/Hajimi-Siroino.html) 和三版静态对照。v0.9 校准版参考 [人台图](<../../hajimi card/mannequin/>) 中的正背面轮廓和斜侧图调整关节与身材，保留原网格、权重和形态键。见 [比例校准图](../../dist/Hajimi-Mannequin.png)。以不含发型和猫耳的 163.3 cm 高度为基准，离地 85 cm 处外宽由 25.7 cm 增到 30.6 cm，108.3 cm 处腰宽由 16.7 cm 增到 17.0 cm。斜侧图带有转角，厚度为估算。脚长约 20.2 cm，踝轴高 10.4 cm，膝轴高 52.2 cm，肩旋转中心高 127.3 cm。展示采用中性灰模，Blender 中的一级细分可关闭查看原始布线。
+首次迁移版见 归档（本地 `../../versions/siroino-initial/Hajimi-Siroino.html`） 和三版静态对照。v0.9 校准版参考 [人台图](<../../hajimi card/mannequin/>) 中的正背面轮廓和斜侧图调整关节与身材，保留原网格、权重和形态键。见 比例校准图（本地 `../../dist/Hajimi-Mannequin.png`）。以不含发型和猫耳的 163.3 cm 高度为基准，离地 85 cm 处外宽由 25.7 cm 增到 30.6 cm，108.3 cm 处腰宽由 16.7 cm 增到 17.0 cm。斜侧图带有转角，厚度为估算。脚长约 20.2 cm，踝轴高 10.4 cm，膝轴高 52.2 cm，肩旋转中心高 127.3 cm。展示采用中性灰模，Blender 中的一级细分可关闭查看原始布线。
 
 时间线共 584 帧，每秒 24 帧，包含自然站立、挥手、原地走、坐下、鞠躬与嘻哈。六段动作用于比较动作迁移效果。C 尚未适配主线七件衣物及完整 30 段动作。修改 C 不会同步到 B。
 

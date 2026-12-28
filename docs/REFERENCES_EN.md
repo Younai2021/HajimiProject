@@ -38,8 +38,6 @@ This document lists the third-party 3D assets, motion libraries, hair physics st
 | Document | Description |
 | --- | --- |
 | [CHARACTER_EN.md](CHARACTER_EN.md) | Hajimi Character Card (personality, relationships, interaction guide; illustration by [ZipZipPipe](https://www.pixiv.net/users/18604994), lore ref [Bilibili](https://b23.tv/oMOp0OG)) |
-| [TASKS.md](../TASKS.md) | Full milestone log, QA benchmarks, and regression test documentation |
-| [GEMINI.md](../GEMINI.md) | Archive of 26 multi-angle 2D character sheet & expression generation prompts |
 | [assets/BodyHD/README.md](../assets/BodyHD/README.md) | v0.9–v0.12 body refinement, Siroino migration, and mannequin-fit measurements |
 | [assets/VRoid/README.md](../assets/VRoid/README.md) | VRoid preset provenance, assembly workflow, and SHA-256 checksums |
 | [assets/HairReferences/README.md](../assets/HairReferences/README.md) | Hair spring dataset, BOOTH FBX bone displacement checks, and terms |

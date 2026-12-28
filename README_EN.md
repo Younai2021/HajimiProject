@@ -23,6 +23,8 @@
 </p>
 
 <p align="center">
+  <a href="https://younai2021.github.io/HajimiProject/"><strong>Try online</strong></a> · <a href="https://github.com/Younai2021/HajimiProject/releases/latest/download/Hajimi.html"><strong>Download offline</strong></a> · <a href="docs/AGENT_INSTALL_EN.md"><strong>Installation</strong></a>
+  <br /><br />
   <a href="docs/AGENT_INSTALL_EN.md"><img src="https://img.shields.io/badge/Agent_One--Click_Install-Guide-7c6cf0?style=for-the-badge&logo=robotframework&logoColor=white" alt="Agent One-Click Install" /></a>
   <a href="#-community"><img src="https://img.shields.io/badge/QQ_Group-1132230051-12B7F5?style=for-the-badge&logo=tencentqq&logoColor=white" alt="QQ Group 1132230051" /></a>
   <a href="https://xhslink.com/o/5hjbB25gjoH"><img src="https://img.shields.io/badge/Xiaohongshu-Follow-FF2442?style=for-the-badge&logo=xiaohongshu&logoColor=white" alt="Xiaohongshu" /></a>
@@ -59,13 +61,15 @@
 <summary>Earlier updates</summary>
 
 - **`2026-12-26` · `v0.7`**: Embedded 8 lines × 2 styles (lively / soft) of pre-recorded voice takes with millisecond syllable articulation.
-- **`2026-12-26` · `v0.6`**: Refined oblique top-down bangs clearance with a 747-viewpoint visibility sweep (full changelog in [TASKS.md](TASKS.md)).
+- **`2026-12-26` · `v0.6`**: Refined oblique top-down bangs clearance with a 747-viewpoint visibility sweep.
 
 </details>
 
 ---
 
 ## ⚡ Quick Start
+
+Open the viewer in a WebGL 2 browser. For offline use, save **Hajimi.html** from [Releases](https://github.com/Younai2021/HajimiProject/releases) and open it locally. The following steps are for building from source.
 
 No Blender or Git LFS setup needed — copy the prompt below and send it to your **AI Coding Agent** (Antigravity, Codex, Cursor, OpenCode, etc.) to install, build, and verify everything automatically:
 
@@ -89,6 +93,7 @@ Please read docs/AGENT_INSTALL_EN.md in this repository and deploy Hajimi Projec
 - **36 Curl Guide Chains Hair Simulation**: Extends the 11 primary spring chains with 36 individual curl guides (267 segments), integrated in character space so camera orbits never add spurious inertia.
 - **30 Shapeweld VRMA Clips + Custom Poses**: Covers idle, greeting, reaction, dance, and locomotion plus star-point & A-pose with 0.5×–1.5× speed, pause scrubbing, and playlist playback.
 - **Pre-Recorded Voice & 3D Lip-Sync**: Embeds 16 HachiMic Chinese takes (8 lines × lively / soft styles) with per-character millisecond timing driving lips, teeth, and tongue.
+- **[Promo video toolkit](video/promo/README.md)** · Run `npm run promo` for a 60 fps sample. Combine a 3D presenter with timed WAV recordings or optional HachiMic narration and export animated captions separately.
 
 ---
 

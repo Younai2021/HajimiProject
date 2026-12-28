@@ -6,7 +6,34 @@
 # Dependencies, builds and editor backups
 node_modules/
 dist/
-/video/
+# Only the reusable promo pipeline goes into source control.
+!/video/
+/video/*
+!/video/promo/
+/video/promo/*
+!/video/promo/*.mjs
+!/video/promo/*.ts
+!/video/promo/README.md
+!/video/promo/examples/
+/video/promo/examples/*
+!/video/promo/examples/*.json
+!/video/promo/plugins/
+/video/promo/plugins/*
+!/video/promo/plugins/*.mjs
+!/video/capture/
+/video/capture/*
+!/video/capture/browser.mjs
+!/video/render/
+/video/render/*
+!/video/render/angle.mjs
+!/video/render/encode.mjs
+!/video/lipsync/
+/video/lipsync/*
+!/video/lipsync/index.ts
+!/video/lipsync/pronounce.ts
+!/video/lipsync/readings.json
+!/video/lipsync/dictionary.py
+!/video/lipsync/align.py
 .vite/
 coverage/
 *.tsbuildinfo
@@ -30,12 +57,25 @@ __pycache__/
 # Keep source code, src/generated/hajimi.json, reference art, motion clips and voice bank in Git.
 *.vroid
 *.vrm
-/versions/*/Hajimi*.html
-/versions/v0.8/src/generated/hajimi.json
-/versions/v0.11/src/generated/siroino.json
 /assets/**/*.zip
 /assets/**/*.unitypackage
 /assets/VRoid/Preset_Tx.*
 
-# Complete local snapshot before PC clothing migration
-/versions/v0.12/ViewerSource.zip
+# Production files and archives are local. Preserve existing authoring paths.
+/workspace/
+/versions
+/suggestion
+/docs/reviews
+/hajimi card/expressions
+/hajimi card/video_reference
+/hajimi card/tail
+/TASKS.md
+/GEMINI.md
+/generated_images
+/Hajimi-Wave-Covers
+/Hajimi-*.jpg
+/Hajimi*.html
+/*.zip
+/*.mp4
+/*.pptx
+*.blend@

@@ -1,0 +1,11 @@
+{
+  "title":"让哈基米说话",
+  "format":"16:9",
+  "scenes":[
+    {"id":"intro","template":"片头","subtitle":"从声音到嘴型","durationMs":1600},
+    {"id":"greet","template":"小窗讲解","title":"打个招呼","bank":"01","emotion":"正常讲解"},
+    {"id":"demo","template":"全屏主持","bank":"05","emotion":"炸毛"},
+    {"id":"lesson","template":"技术讲解","title":"「不」的口型怎么做？","items":["先让双唇闭合","发出声母 b，嘴唇逐渐打开","嘴唇收圆，接上韵母 u"],"durationMs":3800},
+    {"id":"bye","template":"结尾互动","title":"明天见！","pip":true,"bank":"08","take":"软糯","emotion":"害羞"}
+  ]
+}

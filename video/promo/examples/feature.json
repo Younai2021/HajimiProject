@@ -1,0 +1,10 @@
+{
+  "title": "猫耳也会回应你",
+  "format": "9:16",
+  "scenes": [
+    {"id":"question","template":"全屏主持","bank":"02","emotion":"疑惑"},
+    {"id":"ears","template":"功能演示","title":"轻点一下，让猫耳动起来","source":"../../../docs/demo/ears.gif","durationMs":2650},
+    {"id":"slow","template":"慢动作回放","source":"@ears","rate":0.5,"durationMs":3700},
+    {"id":"end","template":"结尾互动","title":"左耳，还是右耳？","subtitle":"Hajimi Project","durationMs":1800}
+  ]
+}

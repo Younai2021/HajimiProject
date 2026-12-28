@@ -1,0 +1,16 @@
+{
+  "title": "哈基米的尾巴会怎么动？",
+  "version": "开发预览",
+  "format": "16:9",
+  "voice": {"plugin":"hachimic","id":"kimi","seed":13},
+  "scenes": [
+    {"id":"open","template":"片头","subtitle":"尾巴动作更新","durationMs":1800},
+    {"id":"hello","template":"全屏主持","emotion":"疑惑","dialogue":"你们有没有注意过，我的尾巴是怎么动的？"},
+    {"id":"notes","template":"更新清单","items":["保持原有的弯曲形态","尾尖跟着尾根动","摆动结束后逐渐归位"],"pip":true,"dialogue":"这回，我试着让尾尖慢半拍，再轻轻收回来。"},
+    {"id":"compare","template":"版本对比","before":"v0.12","after":"current","labels":["v0.12","当前版本"],"steps":["back",{"atMs":600,"action":"tail_swing"}],"durationMs":6600,"clean":true},
+    {"id":"move","template":"功能演示","title":"快速甩尾","steps":["back",{"atMs":650,"action":"tail_flick"}],"durationMs":3100},
+    {"id":"detail","template":"局部特写","title":"观察尾尖","source":"@move","focus":"tail","offsetMs":600,"durationMs":2200},
+    {"id":"replay","template":"慢动作回放","source":"@move","offsetMs":650,"rate":0.5,"focus":"tail","durationMs":3400},
+    {"id":"end","template":"结尾互动","title":"下一次想看什么动作？","subtitle":"Hajimi Project","durationMs":2100}
+  ]
+}

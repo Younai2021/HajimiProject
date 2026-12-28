@@ -32,9 +32,11 @@ for(const id of Object.keys(metafile.inputs)){
   if(/^src\/(model|arms|torso|hair|skirt|skirtPose|sleevePose|armRig|legRig|fringe|legs|tail|illustrationHair)\.ts$/.test(id))
     throw new Error('The web preview must use the saved Blender model. Found authoring module: '+id)
 }
+const script='/*! '+licenses.join('\n')+'*/\n'+outputFiles[0].text
 let html=source.replace('<link rel="stylesheet" href="./src/style.css">',()=>'<style>'+style+'</style>')
-  .replace('<script type="module" src="./src/main.ts"></script>',()=>'<script>/*! '+licenses.join('\n')+'*/\n'+outputFiles[0].text.replaceAll(/<\/script/gi,'<\\/script')+'</script>')
-for(const match of new Set(source.match(/\.\/hajimi card\/[^"]+\.jpg/g))){
+  .replace('<script type="module" src="./src/main.ts"></script>',()=>'<script>'+script.replaceAll(/<\/script/gi,'<\\/script')+'</script>')
+const illustrations=new Set(source.match(/\.\/hajimi card\/[^"]+\.jpg/g))
+for(const match of illustrations){
   const data=(await readFile(match)).toString('base64')
   html=html.replaceAll(match,'data:image/jpeg;base64,'+data)
 }
@@ -57,3 +59,9 @@ const standalone=template.replace('<!--SCRIPT-->',()=>'<script>/*! '+licenses.jo
 if(standalone===template)throw Error('Missing PC script placeholder')
 await writeFile('dist/Hajimi-Siroino.html',standalone)
 console.log('dist/Hajimi-Siroino.html',(Buffer.byteLength(standalone)/1024/1024).toFixed(2),'MiB')
+
+
+if(process.argv.includes('--publish')){
+  const {publishViewer}=await import('./publish-viewer.mjs')
+  await publishViewer({source,style,script,illustrations,offline:html})
+}

@@ -1,0 +1,9 @@
+{
+  "title": "Hajimi",
+  "gapMs": 240,
+  "lines": [
+    {"bank":"01", "mood":"开心", "ear":"perk"},
+    {"bank":"05", "mood":"生气", "style":"angry", "ear":"back"},
+    {"bank":"08", "take":"软糯", "mood":"微笑", "style":"soft", "ear":"right"}
+  ]
+}

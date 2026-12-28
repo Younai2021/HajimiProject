@@ -8,11 +8,11 @@
 
 | 本地文件 | 头发弹簧组 | 建议观察 |
 | --- | ---: | --- |
-| [Sendagaya Shino](VRoid/Sendagaya_Shino.vrm) | 15 | 长发分层、发梢分段 |
-| [Victoria Rubin](VRoid/Victoria_Rubin.vrm) | 13 | 马尾和贴脸发束的回弹差异 |
-| [Vivi](VRoid/Vivi.vrm) | 19 | 双发髻旁的短发束 |
-| [Vita](VRoid/Vita.vrm) | 15 | 头顶与两侧短发的轮廓 |
-| [HairSample Female](VRoid/HairSample_Female.vrm) | 7 | 少量骨骼的双侧发束与刘海 |
+| Sendagaya Shino（本地 `VRoid/Sendagaya_Shino.vrm`） | 15 | 长发分层、发梢分段 |
+| Victoria Rubin（本地 `VRoid/Victoria_Rubin.vrm`） | 13 | 马尾和贴脸发束的回弹差异 |
+| Vivi（本地 `VRoid/Vivi.vrm`） | 19 | 双发髻旁的短发束 |
+| Vita（本地 `VRoid/Vita.vrm`） | 15 | 头顶与两侧短发的轮廓 |
+| HairSample Female（本地 `VRoid/HairSample_Female.vrm`） | 7 | 少量骨骼的双侧发束与刘海 |
 
 原件来自 [madjin/vrm-samples 的 vroid/beta 目录](https://github.com/madjin/vrm-samples/tree/master/vroid/beta)，通过 jsDelivr 获取，文件名未改动。五份文件内的 VRM 元数据均标注 CC0。另见 [pixiv 样本说明](https://vroid.pixiv.help/hc/en-us/articles/4402614652569) 和 [Sendagaya Shino 说明](https://vroid.pixiv.help/hc/en-us/articles/360013482714-Sendagaya-Shino)。
 
@@ -20,14 +20,14 @@
 
 两份原始 ZIP 保留在上一级 `assets/`。从包中提取的 FBX、预设和检查结果放在本机 `BOOTH/` 下，供研究使用。用 Unity 时请从原始 ZIP 导入完整的 unitypackage。单独提取的预设供查阅参数，未包含配套资源与 .meta 文件。
 
-[骨骼与形变对照图](BOOTH/FBX-check.png) · [作者提供的 10 秒动态对比](BOOTH/kita/previews/Free3_Motion_Preview.mp4) · [Aurora 包内清单](BOOTH/Aurora/package-files.json)
+骨骼与形变对照图（本地 `BOOTH/FBX-check.png`） · 作者提供的 10 秒动态对比（本地 `BOOTH/kita/previews/Free3_Motion_Preview.mp4`） · Aurora 包内清单（本地 `BOOTH/Aurora/package-files.json`）
 
 | FBX | 骨骼总数 | PhysBone 组件数 | 旋转一根发骨时发生位移的顶点 |
 | --- | ---: | ---: | ---: |
-| [HD001 短发](BOOTH/kita/FBX/HD001_Hair_Rigged.fbx) | 28 | 10 | 538 |
-| [HD023 波波头](BOOTH/kita/FBX/HD023_Hair_Rigged.fbx) | 40 | 13 | 400 |
-| [HD078 侧马尾](BOOTH/kita/FBX/HD078_Hair_Rigged.fbx) | 57 | 9 | 202 |
-| [Aurora 长卷双马尾](BOOTH/Aurora/fbx/Aurora%20Hair.fbx) | 59 | 4 | 2,980 |
+| HD001 短发（本地 `BOOTH/kita/FBX/HD001_Hair_Rigged.fbx`） | 28 | 10 | 538 |
+| HD023 波波头（本地 `BOOTH/kita/FBX/HD023_Hair_Rigged.fbx`） | 40 | 13 | 400 |
+| HD078 侧马尾（本地 `BOOTH/kita/FBX/HD078_Hair_Rigged.fbx`） | 57 | 9 | 202 |
+| Aurora 长卷双马尾（本地 `BOOTH/Aurora/fbx/Aurora Hair.fbx`） | 59 | 4 | 2,980 |
 
 两份 ZIP 通过 CRC 检查。kita 包内清单的 31 项 SHA-256 均匹配，三份 FBX 与 Unity 包中的副本逐字节一致。四段 MP4 均通过完整解码检查。在本目录执行 `shasum -a 256 -c BOOTH/SHA256SUMS` 可复核本地文件。
 

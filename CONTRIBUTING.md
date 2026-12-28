@@ -4,6 +4,8 @@
   <a href="#中文指南">中文</a> · <a href="#english-guide">English</a> · <a href="README.md">README</a> · <a href="LICENSE">License</a>
 </p>
 
+[发布流程与文件边界 / Release guide](docs/RELEASING.md)
+
 ---
 
 <a id="中文指南"></a>

@@ -23,6 +23,8 @@
 </p>
 
 <p align="center">
+  <a href="https://younai2021.github.io/HajimiProject/"><strong>在线体验</strong></a> · <a href="https://github.com/Younai2021/HajimiProject/releases/latest/download/Hajimi.html"><strong>离线下载</strong></a> · <a href="docs/AGENT_INSTALL.md"><strong>安装教程</strong></a>
+  <br /><br />
   <a href="docs/AGENT_INSTALL.md"><img src="https://img.shields.io/badge/Agent_%E4%B8%80%E9%94%AE%E5%AE%89%E8%A3%85-%E6%9F%A5%E7%9C%8B%E6%95%99%E7%A8%8B-7c6cf0?style=for-the-badge&logo=robotframework&logoColor=white" alt="Agent 一键安装" /></a>
   <a href="#-社区与交流"><img src="https://img.shields.io/badge/QQ%E7%BE%A4-1132230051-12B7F5?style=for-the-badge&logo=tencentqq&logoColor=white" alt="QQ 群 1132230051" /></a>
   <a href="https://xhslink.com/o/5hjbB25gjoH"><img src="https://img.shields.io/badge/%E5%B0%8F%E7%BA%A2%E4%B9%A6-%E5%85%B3%E6%B3%A8%E4%B8%BB%E9%A1%B5-FF2442?style=for-the-badge&logo=xiaohongshu&logoColor=white" alt="小红书" /></a>
@@ -59,13 +61,15 @@
 <summary>查看更早动态</summary>
 
 - **`2026-12-26` · `v0.7`**：内置 8 句 × 2 语气（活泼 / 软糯）预录中文配音与逐字毫秒级口型驱动。
-- **`2026-12-26` · `v0.6`**：完成斜俯视刘海遮挡金眼局部修形与 747 机位扫角回归验证（完整迭代记录见 [TASKS.md](TASKS.md)）。
+- **`2026-12-26` · `v0.6`**：完成斜俯视刘海遮挡金眼局部修形与 747 机位扫角回归验证。
 
 </details>
 
 ---
 
 ## ⚡ 快速开始
+
+在线体验需要支持 WebGL 2 的浏览器。离线使用时，在 [Releases](https://github.com/Younai2021/HajimiProject/releases) 下载 **Hajimi.html**，双击即可打开。以下步骤适用于从源码构建。
 
 无需手动配置 Blender 或 Git LFS，直接把下面这段话发给你的 **AI Coding Agent**（如 Antigravity、Codex、Cursor、OpenCode 等），即可自动完成拉取、依赖安装、构建与测试：
 
@@ -89,6 +93,7 @@
 - **36 条卷发导向链实时物理**：在 11 条主弹簧链基础上细化出 36 条卷发导向链（共 267 段），角色空间惯性积分（不受镜头旋转干扰），结合表面避让减少穿插。
 - **30 段 Shapeweld VRMA 动作库**：覆盖待机、问候、反应、舞蹈、移动五大类及专属「指星」「展臂」，支持 0.5×–1.5× 倍速、暂停单帧拖动与连播。
 - **预录中文配音与三维口型同步**：内置 HachiMic 合成的 8 句 × 2 种语气（活泼 / 软糯）共 16 条 WAV 与逐字时间轴，实时驱动唇形、牙齿与舌头。
+- **[宣发视频制作](video/promo/README.md)**　运行 `npm run promo` 生成 60 fps 小窗样片。支持本地录音、可选 HachiMic 配音、同步口型和可独立导出的动态字幕。
 
 ---
 

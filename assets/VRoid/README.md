@@ -1,6 +1,6 @@
 # Hajimi 的 VRoid 素体
 
-项目以 [Hajimi.blend](../../blender/Hajimi.blend) 为主模型。这里保存素体的来源、可回到 VRoid Studio 调整的预设，以及用于 Blender 初次建模的中间文件。打开 [主网页](../../dist/Hajimi.html) 可以直接查看完整角色。
+项目以 Hajimi.blend（本地 `../../blender/Hajimi.blend`） 为主模型。这里保存素体的来源、可回到 VRoid Studio 调整的预设，以及用于 Blender 初次建模的中间文件。打开 [主网页](https://younai2021.github.io/HajimiProject/) 可以直接查看完整角色。
 
 | 文件 | 用途 |
 | --- | --- |
@@ -13,7 +13,7 @@
 
 Blender 取用素体的脸部、耳廓、躯干、手臂、手掌、手指、腰胯、双腿和足部。肩线、腰胯和足部在同一个 Body 网格上焊接。衣物和鞋袜位于独立集合，与素体共用同一套骨架。v0.9 保留原有 48 根骨骼，新增 10 根手指末节骨和 2 根前掌骨，合计 60 根。详见[素体精修与迁移记录](../BodyHD/README.md)。
 
-[独立素体](../../blender/Hajimi-Base.blend) 已移除所有服装和鞋袜，并应用了自然腰线与赤足形态。眼眶、眼睑、虹膜、口腔、头发、猫耳、服装、鞋和星饰在角色工程中另行制作。原始整人和 VRoid 骨架都不会作为第二个角色加载。
+独立素体（本地 `../../blender/Hajimi-Base.blend`） 已移除所有服装和鞋袜，并应用了自然腰线与赤足形态。眼眶、眼睑、虹膜、口腔、头发、猫耳、服装、鞋和星饰在角色工程中另行制作。原始整人和 VRoid 骨架都不会作为第二个角色加载。
 
 `Hajimi.vroid` 和 `Hajimi.vrm` 只包含基础造型。角色在 Blender 里的改动不会自动同步回 VRoid。修改成品后，保存主工程并从项目根目录执行 `npm run blender`。
 
