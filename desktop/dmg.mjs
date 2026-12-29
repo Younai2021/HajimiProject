@@ -11,7 +11,7 @@ const name='Hajimi-macOS-arm64.dmg'
 const run=(cmd,...args)=>execFileSync(cmd,args,{encoding:'utf8'}).trim()
 if(run('plutil','-extract','CFBundleShortVersionString','raw',app+'/Contents/Info.plist')!==version)
   throw Error('Build Hajimi.app for '+version+' first')
-run('lipo','-verify_arch','arm64',app+'/Contents/MacOS/Hajimi')
+run('lipo',app+'/Contents/MacOS/Hajimi','-verify_arch','arm64')
 run('codesign','--verify','--strict',app)
 
 const width=700,height=396
