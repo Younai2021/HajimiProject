@@ -16,7 +16,9 @@ export interface GarmentContext {
   faces:Uint16Array
 }
 export interface Garment {
-  update:(outfit:Outfit)=>void
+  // Omit dt for an absolute pose (initial fit, timeline seek, reduced
+  // motion). Zero holds the current state while the camera is moving.
+  update:(outfit:Outfit,dt?:number)=>void
   covered?:(a:number,b:number,c:number,outfit:Outfit)=>boolean
   lift?:()=>number
 }

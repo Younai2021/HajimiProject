@@ -30,7 +30,24 @@ def check(parts, rig):
     rig.data.pose_position = 'REST'
     bpy.context.view_layer.update()
     obj = parts['Fringe']
-    panels = lock_panels(obj.data)
+    native = obj.get('Hajimi Head FBX')
+    if native:
+        # The reconstructed volume has one shell with named selections
+        # across continuous roots. Check every shared edge and vertex fan.
+        import bmesh
+        bm = bmesh.new()
+        try:
+            bm.from_mesh(obj.data)
+            assert all(e.is_manifold and e.is_contiguous for e in bm.edges), 'Open or flipped lock edge'
+            assert all(v.is_manifold for v in bm.verts), 'Non-manifold hair vertex'
+            assert bm.calc_volume(signed=True) > 0, 'Inside-out fringe'
+        finally:
+            bm.free()
+        from temple_fit import ribbons
+        panels = list(ribbons(obj.data))
+        assert len(panels) == 1, 'Detached fragment of the front hair'
+    else:
+        panels = lock_panels(obj.data)
     groups = {g.index:g.name for g in obj.vertex_groups if g.name.startswith('前发 · ')}
     assert set(groups.values()) == {'前发 · '+k for k in (
         '分缝', '中央刘海', '侧刘海.L', '侧刘海.R', '鬓发.L', '鬓发.R')}
@@ -39,9 +56,11 @@ def check(parts, rig):
         labels = [g.group for g in v.groups if g.group in groups and g.weight == 1.]
         assert len(labels) == 1, f'Incorrect lock selection at {v.index}'
         assignment[v.index] = labels[0]
+    assert set(assignment) == set(groups), 'Empty lock selection'
     island = np.empty(len(assignment), np.int32)
     for k, panel in enumerate(panels):
-        assert np.all(assignment[panel] == assignment[panel[0]]), f'Split lock {k}'
+        if not native:
+            assert np.all(assignment[panel] == assignment[panel[0]]), f'Split lock {k}'
         island[panel] = k
 
     hair, triangles = surface(obj)
@@ -59,6 +78,20 @@ def check(parts, rig):
             assert not set(a).isdisjoint(b), f'Self-intersection in lock {one}, triangles {i}, {j}'
         else:
             contacts.update((one, two))
+    if native:
+        crown, _ = surface(parts['Crown'])
+        assert hair.overlap(crown), 'Fringe detached from the crown'
+        ears = {o.get('portrait_id'): o for o in bpy.context.scene.objects
+                if o.get('portrait_id') in ('Auricle.L', 'Auricle.R')}
+        assert len(ears) == 2, 'Missing auricle'
+        for name, obj in ears.items():
+            ear, faces = surface(obj)
+            assert not hair.overlap(ear), f'Fringe pierces {name}'
+            for i, j in ear.overlap(ear):
+                if i < j:
+                    assert not set(faces[i]).isdisjoint(faces[j]), f'Fold through {name}'
+        print('Closed FBX fringe checked against the crown, face, ears, selections and self-intersections.')
+        return
     missing = set(range(len(panels))) - contacts
     assert not missing, f'Detached locks {missing}'
     print(f'{len(panels)} connected blades checked against the rest face, selections and self-intersections.')

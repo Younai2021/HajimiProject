@@ -2,6 +2,7 @@ import * as T from 'three'
 import {decode} from './buffers'
 import atlas from './generated/pcSkin.json'
 import type {GarmentContext} from './pcGarment'
+import type {RenderStyle} from './renderStyle'
 
 const shorts=(s:string)=>new Uint16Array(decode(s))
 export const skinSeams=shorts(atlas.copies)
@@ -61,7 +62,7 @@ function castShadows(model:T.Group,root:T.Group){
   return {projection,texture:target.depthTexture,render}
 }
 
-export function pcSkin(model:T.Group,ctx:GarmentContext,g:T.BufferGeometry,ready?:()=>void){
+export function pcSkin(model:T.Group,ctx:GarmentContext,g:T.BufferGeometry,style:RenderStyle,ready?:()=>void){
   const {base,palette,bones}=ctx,n=base.length/3
   if(ao.length!==n||uv.length!==2*(n+skinSeams.length)||ctx.faces.length!==faces.length||
      faces.some((v,i)=>(v<n?v:skinSeams[v-n])!==ctx.faces[i]))throw Error('Rebake PC skin for this topology')
@@ -96,7 +97,7 @@ export function pcSkin(model:T.Group,ctx:GarmentContext,g:T.BufferGeometry,ready
   const skin=new T.ShaderMaterial({
     name:'Body · 着装皮肤',side:T.DoubleSide,
     uniforms:{
-      detail:normal,normalGain:amplitude,folds:{value:folds},
+      ...style.uniforms,detail:normal,normalGain:amplitude,folds:{value:folds},
       lightSpace:{value:shadows.projection},casterDepth:{value:shadows.texture}
     },
     vertexShader:`
@@ -140,6 +141,9 @@ const skinPaint=/* glsl */`
   uniform sampler2D detail,casterDepth;
   uniform float normalGain;
   uniform vec4 folds;
+  uniform vec4 toon;
+  uniform float nightLight;
+  uniform bool economy;
   varying vec3 bind,posed,N,shadowUV,eye;
   varying vec2 tex;
   varying float cavity;
@@ -153,6 +157,14 @@ const skinPaint=/* glsl */`
     if(any(lessThan(p,vec2(2.)))||any(greaterThan(p,vec2(size)-3.)))return 0.;
     vec2 f=fract(p);
     float total=0.;
+    if(economy){
+      for(int j=0;j<=1;j++)for(int i=0;i<=1;i++){
+        vec2 w=1.-abs(vec2(i,j)-f);
+        float dz=(shadowUV.z-texelFetch(casterDepth,ivec2(p)+ivec2(i,j),0).x)*30.;
+        total+=w.x*w.y*smoothstep(.004,.060,dz)*(1.-smoothstep(.40,1.22,dz));
+      }
+      return total;
+    }
     for(int j=-1;j<=2;j++)for(int i=-1;i<=2;i++){
       vec2 w=2.-abs(vec2(i,j)-f);
       float dz=(shadowUV.z-texelFetch(casterDepth,ivec2(p)+ivec2(i,j),0).x)*30.;
@@ -162,13 +174,18 @@ const skinPaint=/* glsl */`
   }
   void main(){
     vec3 n=normalize(N)*(gl_FrontFacing?1.:-1.);
-    mat3 frame=getTangentFrame(posed,n,tex);
-    vec3 map=texture2D(detail,tex).xyz*2.-1.;
-    n=normalize(n+frame[0]*map.x*normalGain+frame[1]*map.y*normalGain);
+    if(!economy){
+      mat3 frame=getTangentFrame(posed,n,tex);
+      vec3 map=texture2D(detail,tex).xyz*2.-1.;
+      n=normalize(n+frame[0]*map.x*normalGain+frame[1]*map.y*normalGain);
+    }
     vec3 view=normalize(eye);
     vec3 key=normalize(vec3(-.33,.72,.82));
     float lit=dot(n,key),facing=max(0.,dot(n,view));
     float shade=.59*(1.-smoothstep(-.27,.65,lit))+.41*(1.-smoothstep(.05,.98,lit));
+    float roll=toon.y*2.4+.018+fwidth(lit);
+    float plane=1.-smoothstep(.22-roll,.22+roll,lit);
+    shade=mix(shade,plane,.48*toon.x);
     float edge=pow(1.-facing,2.);
     float occlusion=contact()*smoothstep(-.02,.58,dot(n,normalize(vec3(-.074,.468,1.))));
     float x=abs(bind.x),d=-bind.y,z=bind.z;
@@ -223,6 +240,44 @@ const skinPaint=/* glsl */`
       wash+=(.16+.36*elbow)*spot((x-2.25)/.06,(d-1.58)/.13);
       gleam+=.15*spot((x-2.83)/.42,(d-1.45)/.081)*front;
       wash+=.18*bell((x-3.67)/.065)+.16*bell((d-.988)/.167);
+      if(x>3.72){
+        // Shallow palm lines and knuckle folds follow the bind surface
+        // through opposite wrist turns, including a closed fist.
+        float palm=smoothstep(1.52,1.58,d);
+        float u=x-4.013;
+        float arch=z+.028+2.6*(u+.074)*(u+.074);
+        wash+=palm*(.13*spot(u/.146,arch/.018)+
+              .12*spot((u-.105+.31*z)/.019,(z+.11)/.133));
+        if(x>4.035&&z<.148){
+          // Tip, transverse centre, nail bed depth and middle joint.
+          vec4 finger=z>.016?vec4(4.716,.063,1.494,4.412):
+                      z>-.089?vec4(4.775,-.044,1.467,4.449):
+                      z>-.188?vec4(4.708,-.137,1.479,4.399):
+                                vec4(4.538,-.238,1.48,4.302);
+          float v=z-finger.y;
+          float knuckle=x-finger.w+2.4*v*v;
+          float axis=bell(v/.036);
+          warm+=axis*(.17*bell(knuckle/.048)+.18*bell((x-finger.x)/.083));
+          wash+=axis*.16*(bell(knuckle/.009)+.68*bell((knuckle-.019)/.005)
+                +.79*bell((x-finger.x+.155+1.72*v*v)/.008));
+          gleam+=.18*spot((knuckle+.04)/.035,v/.028);
+          float top=1.-smoothstep(.009,.025,d-finger.z);
+          float tip=x-finger.x+.071;
+          float nail=length(vec2(tip/.059,v/.032));
+          float bed=top*(1.-smoothstep(.82,1.08,nail));
+          warm+=.12*bed;
+          crease+=.22*top*bell((nail-.99)/.114);
+          gleam+=bed*(.18+.62*smoothstep(.026,.052,tip));
+          shine+=.65*bed*spot((tip+.009)/.019,(v-.012)/.006);
+        }else if(z>.24){
+          float tip=.79*(x-4.192)+.61*(z-.335);
+          float across=d-1.714-.33*tip;
+          float nail=length(vec2(tip/.069,across/.042));
+          float top=smoothstep(.004,.024,z-.317-.64*(x-4.192));
+          crease+=.22*top*bell((nail-1.)/.126);
+          gleam+=top*(1.-smoothstep(.86,1.08,nail))*(.17+.39*smoothstep(.028,.057,tip));
+        }
+      }
     }
     vec3 col=mix(vec3(1.,.842,.795),vec3(.896,.335,.37),min(warm,.6));
     col*=1.-vec3(.132,.305,.277)*shade;
@@ -233,7 +288,10 @@ const skinPaint=/* glsl */`
     float sheen=pow(max(dot(n,halfDir)/max(.001,length(halfDir)),0.),26.);
     col=mix(col,vec3(1.,.962,.888),min(.68,gleam+.105*sheen));
     col=mix(col,vec3(1.,.992,.958),shine*smoothstep(.12,.62,lit));
-    col*=1.-vec3(.19,.368,.316)*occlusion;
+    col*=1.-vec3(.19,.368,.316)*occlusion*(.84+.40*toon.x);
+    col*=mix(vec3(1.),vec3(.861,.879,1.013),nightLight);
+    vec3 bounce=mix(vec3(1.,.805,.912),vec3(.64,.755,1.),nightLight);
+    col=mix(col,bounce,edge*toon.z*(.32+.19*nightLight)*(1.-occlusion));
     gl_FragColor=vec4(col,1.);
     #include <colorspace_fragment>
   }

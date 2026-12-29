@@ -29,13 +29,14 @@ export function turnAxis(){
 // Fit each close-up between the controls at 100%, and rotate around the
 // selected part, so a tilt does not move the shoes off screen.
 const shots={
-  head:{top:1.67,base:-1.03,span:3.19,min:4.5,pivot:0},
+  // Include the lowest chin position mid-tilt in the same fixed frame.
+  head:{top:1.67,base:-1.10,span:3.19,min:4.5,pivot:0},
   upper:{top:1.72,base:-3.58,span:5.37,min:6.56,pivot:-.91},
   skirt:{top:-2.22,base:-8.05,span:6.56,min:7.67,pivot:-5.11},
   shoes:{top:-7.25,base:-10.96,span:3.79,min:4.82,pivot:-9.10}
 }
 export type Shot=keyof typeof shots
-export function cameraBounds(w:number,h:number,zoom:number,focus=0,topInset=0,bottomInset=0,shot:Shot='head',pitch=0){
+export function cameraBounds(w:number,h:number,zoom:number,focus=0,topInset=0,bottomInset=0,shot:Shot='head',spiked=false){
   const portrait=w<=740&&(h>560||w<=h)
   const short=h<=560&&w>h
   const base=topInset+(short ? 53 : portrait ? 113 : clamp(h*.039,20,48)+62)
@@ -45,9 +46,9 @@ export function cameraBounds(w:number,h:number,zoom:number,focus=0,topInset=0,bo
   const top=base+(short?33:portrait?46:49),bottom=foot+(portrait?12:0)
   const target=shots[shot]
   const clearWidth=portrait?w:Math.max(.61*w,w-(short?125:Math.min(w*.066,128)+165))
-  const tilt=shot==='head'?lensWeight(pitch):0
-  const high=target.top+.24*tilt,low=target.base-.09*tilt
-  const closeHeight=Math.max(target.min,(target.span+.32*tilt)*h/clearWidth,(high-low)*h/Math.max(74,h-top-bottom))
+  const low=target.base
+  const high=spiked===true&&(shot==='head'||shot==='upper')?1.92:target.top
+  const closeHeight=Math.max(target.min,target.span*h/clearWidth,(high-low)*h/Math.max(74,h-top-bottom))
   const height=(fullHeight*(1-focus)+closeHeight*focus)*100/zoom
   const fullCenter=-4.5+(base-foot)/2*fullHeight/h
   const preferred=shot==='head'?(portrait?.14:-.072):target.pivot
@@ -57,32 +58,17 @@ export function cameraBounds(w:number,h:number,zoom:number,focus=0,topInset=0,bo
   return {height,width:height*w/h,center,pivot:-4.5*(1-focus)+focus*target.pivot}
 }
 
-// Gradually bring the eye in from infinity. The plane at the head pivot
-// retains its apparent size while the shoulders and long locks foreshorten.
-// Keep the near and far planes fixed so depth-based outlines stay continuous.
 export const overhead=Math.PI/3
-function lensWeight(pitch:number){
-  const u=clamp((pitch-.52)/(overhead-.52))
-  return u*u*(3-2*u)
-}
-export function cameraLens(camera:OrthographicCamera,pitch:number){
+
+// Orbit the model around its selected pivot. Only the viewport and zoom
+// set the orthographic frame, so depth never magnifies the ears or fringe.
+export function cameraLens(camera:OrthographicCamera){
+  camera.position.z=12
   camera.updateProjectionMatrix()
-  const amount=lensWeight(pitch)
-  camera.position.z=12+(5.65-12)*amount
-  if(!amount)return
-  const {near,far}=camera,m=camera.projectionMatrix.elements
-  // Clip w = s * distance + t. Map the near and far depths to -1 and +1.
-  const s=amount/camera.position.z,t=1-amount
-  m[10]=-(s*(far+near)+2*t)/(far-near)
-  m[14]=(m[10]-s)*near-t
-  m[11]=-s
-  m[15]=t
-  m[9]=-s*m[13]
-  m[13]*=t
-  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
 }
+
 type P={x:number,y:number}
-export function gestures(element:Element,drag:(x:number,y:number)=>void,zoom:(factor:number)=>void,tap:()=>void){
+export function gestures(element:Element,drag:(x:number,y:number)=>void,zoom:(factor:number)=>void,tap:(x:number,y:number)=>void){
   const pointers=new Map<number,P>()
   let dragged=0
   const gap=()=>{
@@ -108,7 +94,10 @@ export function gestures(element:Element,drag:(x:number,y:number)=>void,zoom:(fa
     else if(pointers.size===1&&dragged>3)drag(dx,dy)
   })
   element.addEventListener('pointerup',e=>{
-    if(pointers.delete((e as PointerEvent).pointerId)&&dragged<=4)tap()
+    const {pointerId,clientX,clientY}=e as PointerEvent
+    const p=pointers.get(pointerId)
+    pointers.delete(pointerId)
+    if(p&&dragged+Math.hypot(clientX-p.x,clientY-p.y)<=3)tap(clientX,clientY)
   })
   for(const type of ['pointercancel','lostpointercapture'])element.addEventListener(type,e=>pointers.delete((e as PointerEvent).pointerId))
   element.addEventListener('wheel',event=>{

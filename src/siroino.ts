@@ -1,11 +1,16 @@
+import type {BodyPose} from './tracking/body'
 import * as T from 'three'
 import {handControls,pcFingers} from './handGesture'
+import {elbowVolume} from './elbowVolume'
+import {pcMotion,type MotionFrame} from './pcMotion'
+import {kneeFold} from './kneeFold'
 import {standingArms} from './pcStance'
 import type {IdlePose} from './naturalIdle'
 import { decode } from './buffers'
 import { studioClay } from './hdSkin'
 import source from './generated/siroino.json'
 
+type TrackedBody={pitch:number,yaw:number,roll:number,breath:number,body?:BodyPose}
 type Clip={label:string,ticks:number,matrices:string,offsets:number[],rows:string}
 const clips:Record<string,Clip>=source.clips
 const floats=(s:string)=>new Float32Array(decode(s))
@@ -24,6 +29,9 @@ export function pcSurface(seams?:Uint16Array){
   g.setAttribute('recess',new T.BufferAttribute(new Float32Array(position.count),1))
   g.setIndex(new T.BufferAttribute(new Uint16Array(decode(source.faces)),1))
   const fullTopology=g.index!
+  const restoreElbows=elbowVolume(base,fullTopology.array as Uint16Array,source.bones)
+  const fold=kneeFold(base,fullTopology.array as Uint16Array,source.bones)
+  const mixer=pcMotion(source.bones,base)
   // Smooth across the complete, welded PC surface. Append UV copies only
   // after deformation so the rig, collision probes and fold indices stay intact.
   function refreshSurface(){
@@ -66,6 +74,7 @@ export function pcSurface(seams?:Uint16Array){
   const sides=['L','R'].map((side,i)=>({
     side,sign:i?-1:1,
     leg:['UpperLeg_'+side,'LowerLeg_'+side],
+    upperArm:['UpperArm_'+side,'UpperArm_Twist_'+side],
     forearm:['LowerArm_'+side,'LowerArm_Twist_'+side],
     hand:source.bones.filter(name=>name.endsWith('_'+side)&&/^(Hand|Index|Middle|Ring|Little|Thumb)/.test(name))
   }))
@@ -104,10 +113,32 @@ export function pcSurface(seams?:Uint16Array){
     }
   }
   let last='Rest',previous=0,previousIdle:IdlePose|undefined
-  let previousStance=0
+  const upper=torso.filter(name=>name!=='Hips'&&name!=='Spine')
+  function followNeck({pitch,yaw,roll,breath}:TrackedBody){
+    // The separate portrait receives full rotation once in pcCharacter.
+    // Distribute only a fraction into the neck skin around the same joint.
+    offset.makeTranslation(0,.014*breath,.006*breath)
+    adjust(upper)
+    readBone('Head',bone)
+    pivot.set(0,-.65,0).applyMatrix4(bone)
+    offset.makeRotationFromEuler(new T.Euler(.36*pitch,.48*yaw,.32*roll))
+    offset.setPosition(v.copy(pivot).applyMatrix4(offset).negate().add(pivot))
+    adjust(['Neck'])
+  }
+  let previousStance=0,wasTracking=false
   const mannequin=new Float32Array(stride),fitArms=standingArms(source.bones)
   let matrices:Float32Array,rows:Int16Array
+  let waveMatrices:Float32Array|undefined
+  const wavePose=new Float32Array(stride)
+  function waveLayer(time:number){
+    const clip=clips.Wave
+    waveMatrices??=floats(clip.matrices)
+    const f=T.MathUtils.clamp(time*source.fps,0,clip.ticks-1),i=Math.floor(f),j=Math.min(i+1,clip.ticks-1)
+    for(let k=0;k<stride;k++)wavePose[k]=T.MathUtils.lerp(waveMatrices[i*stride+k],waveMatrices[j*stride+k],f-i)
+    return wavePose
+  }
   const hands=handControls(),applyFingers=pcFingers(hands,source.bones,base,original)
+  let neutralFingers:typeof applyFingers|undefined
   let handVersion=0
   // Preserve untouched bind vertices exactly, including the opposite hand.
   const fingerSide=source.bones.map(name=>/^(Index|Middle|Ring|Little|Thumb)/.test(name)?(name.endsWith('_L')?1:2):0)
@@ -129,18 +160,24 @@ export function pcSurface(seams?:Uint16Array){
       coords[i]=a;coords[i+1]=b;coords[i+2]=c
     }
   }
-  function correct(offsets:number[],frame:number,w:number){
+  function correct(offsets:number[],frame:number,w:number,out=coords){
     if(!w)return
     const gain=w/source.scale
     for(let i=offsets[frame]*4,end=offsets[frame+1]*4;i<end;i+=4){
       const k=rows[i]*3
-      coords[k]+=rows[i+1]*gain;coords[k+1]+=rows[i+2]*gain;coords[k+2]+=rows[i+3]*gain
+      out[k]+=rows[i+1]*gain;out[k+1]+=rows[i+2]*gain;out[k+2]+=rows[i+3]*gain
     }
   }
   function duration(id:string){return id==='Rest'||id==='Original'?0:(clips[id].ticks-1)/source.fps}
-  function sample(id:string,seconds:number,idle?:IdlePose,stance=0){
+  let wasAnimated=false
+  const residual=new Float32Array(base.length),fromResidual=new Float32Array(base.length)
+  let air=0,fromAir=0
+  function sample(id:string,seconds:number,idle?:IdlePose,stance=0,tracked?:TrackedBody,frame?:MotionFrame){
     const time=T.MathUtils.clamp(seconds,0,duration(id))
-    if(id===last&&time===previous&&handVersion===hands.version&&idle===previousIdle&&stance===previousStance)return
+    if(!frame&&!wasAnimated&&!tracked&&!wasTracking&&id===last&&time===previous&&handVersion===hands.version&&idle===previousIdle&&stance===previousStance)return
+    if(!frame&&wasAnimated)mixer.reset()
+    wasAnimated=!!frame
+    wasTracking=!!tracked
     previousStance=stance
     previousIdle=idle
     handVersion=hands.version
@@ -166,21 +203,67 @@ export function pcSurface(seams?:Uint16Array){
       if(stance){
         mannequin.set(m)
         fitArms(m,stance)
-        applyFingers(m,false,stance,mannequin)
-        if(idle)applyIdle(idle)
+        if(tracked){
+          neutralFingers??=pcFingers(handControls(),source.bones,base,original)
+          neutralFingers(m,false,stance,mannequin)
+          followNeck(tracked)
+          if(tracked.body)mixer.capture(m,tracked.body)
+        }else{
+          applyFingers(m,false,stance,mannequin)
+          if(idle)applyIdle(idle)
+        }
       }else{
         if(id==='Male_Idle'&&idle)applyIdle(idle)
-        applyFingers(m,false)
+        if(!frame)applyFingers(m,false)
+        // The walk was captured with bare arms swinging through the wide
+        // side panels. Open the shoulder a little, carrying the entire chain
+        // so the palm still follows the original forearm and finger pose.
+        if(id==='Standard_Walk'||id==='Laugh')for(const {side,sign,upperArm,forearm,hand} of sides){
+          let lift=0,open=.205
+          if(id==='Laugh'){
+            // The left palm brushes the suspended waist jewel at the low
+            // point of the laugh. Ease it in front, leaving high poses alone.
+            if(side!=='L')continue
+            readBone('Hand_L',bone)
+            v.set(4.1,-1.46,-.062).applyMatrix4(bone)
+            lift=-.217*T.MathUtils.smoothstep(-v.y,2.74,3.53)
+            open=-.25*lift
+          }
+          rotateAt('UpperArm_'+side,sign*.733831,-1.460775,-.013149,sign*open,lift)
+          adjust(upperArm);adjust(forearm);adjust(hand)
+        }
       }
-      deform()
-      correct(clip.offsets,i,1-a);correct(clip.offsets,j,a)
+      const mix=frame?mixer.update(m,frame,frame.waveTime===undefined?undefined:waveLayer(frame.waveTime)):1
+      if(frame&&!stance)applyFingers(m,false)
+      // Bone transitions also carry the baked fold deltas. A second switch
+      // during a fade starts at the visible surface, including airborne poses.
+      if(frame){
+        if(mixer.changed){fromResidual.set(residual);fromAir=air}
+        residual.fill(0)
+        if(!frame.external){
+          correct(clip.offsets,i,(1-a)*mix,residual);correct(clip.offsets,j,a*mix,residual)
+        }
+        if(mix<1)for(let k=0;k<residual.length;k++)residual[k]+=(1-mix)*fromResidual[k]
+      }
+      const skin=()=>{
+        deform()
+        if(frame)for(let k=0;k<coords.length;k++)coords[k]+=residual[k]
+        else{correct(clip.offsets,i,1-a);correct(clip.offsets,j,a)}
+      }
+      skin()
+      if(frame&&!hands.L.active&&!hands.R.active&&mixer.finishHands(m,coords))skin()
+      fold(coords,m)
+      restoreElbows(coords,m)
       readBone('Head',head);readBone('Hips',hips)
       // A heel-to-toe change can leave both interpolated soles briefly in
       // the air. Translate the whole pose, preserving the head attachment.
-      if(a>0&&id!=='Backflip'&&id!=='Male_Run2Flip'){
+      const jump=id==='Backflip'||id==='Male_Run2Flip'
+      if(frame||tracked?.body?.size||a>0&&!jump){
         let floor=Infinity
         for(let k=1;k<coords.length;k+=3)floor=Math.min(floor,coords[k])
-        const shift=-10.6-floor
+        const height=Math.max(0,floor+10.6)*(frame?.external?mixer.lift:Number(jump))
+        air=(1-mix)*fromAir+mix*height
+        const shift=air-10.6-floor
         for(let k=1;k<coords.length;k+=3)coords[k]+=shift
         for(let k=7;k<stride;k+=12)m[k]+=shift
         head.elements[13]+=shift
@@ -208,7 +291,7 @@ export function pcSurface(seams?:Uint16Array){
 }
 
 /** The head and tail follow the same fitted PC joints in both display modes. */
-export function pcCharacter(model:T.Group,seams?:Uint16Array){
+export function pcCharacter(model:T.Group,seams?:Uint16Array,fitTail?:(hips:T.Matrix4,coords:Float32Array,soles:number[])=>void){
   const surface=pcSurface(seams)
   model.add(surface.mesh)
   model.updateWorldMatrix(true,true)
@@ -218,7 +301,7 @@ export function pcCharacter(model:T.Group,seams?:Uint16Array){
     const rest=inverse.clone().multiply(node.matrixWorld)
     return {node,rest,motion}
   })
-  const extra=new T.Matrix4(),tailFrame=new T.Matrix4()
+  const extra=new T.Matrix4()
   function restore(){
     for(const {node} of links){
       if(node.matrixAutoUpdate)continue
@@ -226,8 +309,8 @@ export function pcCharacter(model:T.Group,seams?:Uint16Array){
       node.updateMatrix()
     }
   }
-  function apply(id:string,seconds:number,track=false,idle?:IdlePose,stance=0){
-    surface.sample(id,seconds,idle,stance)
+  function apply(id:string,seconds:number,track=false,idle?:IdlePose,stance=0,tracked?:TrackedBody,frame?:MotionFrame){
+    surface.sample(id,seconds,idle,stance,tracked,frame)
     model.updateWorldMatrix(true,false)
     for(const {node,motion,rest} of links){
       const parent=node.parent!
@@ -235,22 +318,19 @@ export function pcCharacter(model:T.Group,seams?:Uint16Array){
       node.matrixAutoUpdate=false
       node.matrix.copy(parent.matrixWorld).invert().multiply(model.matrixWorld).multiply(motion).multiply(rest)
       if(track||motion===surface.hips)node.matrix.multiply(extra.makeRotationFromQuaternion(node.quaternion))
-      if(motion===surface.hips&&(id==='Sit_Down'||id==='Sitting_Idle')){
-        // When the hips descend, sweep the long tail behind the skirt.
-        // Solve for the tip in model coordinates, independent of the orbit.
-        const b=tailFrame.multiplyMatrices(motion,rest).elements
-        const squat=T.MathUtils.smoothstep(-b[13],4.16,5.58)
-        const reach=Math.acos(T.MathUtils.clamp((10.23+b[13])/5.45,0,1))
-        const angle=Math.max(0,reach-.15+Math.atan2(b[9],b[5]))
-        node.matrix.multiply(extra.makeRotationX(squat*(angle+.12)))
-      }
       node.matrixWorldNeedsUpdate=true
     }
+    fitTail?.(surface.hips,surface.binding.coords,surface.soles)
   }
   // The first Apose frame has the broad library stance. Blend just the
   // upper limbs on its final frame so inspecting the mannequin keeps feet planted.
-  function stand(mannequinWeight=0,idle?:IdlePose){
-    apply('Apose',surface.duration('Apose'),mannequinWeight<1,idle,1-mannequinWeight)
+  function stand(mannequinWeight=0,idle?:IdlePose,tracked?:TrackedBody){
+    apply('Apose',surface.duration('Apose'),mannequinWeight<1,idle,1-mannequinWeight,tracked)
   }
-  return {...surface,restore,apply,stand}
+  function animate(frame:MotionFrame){
+    const id=frame.external?'Apose':frame.id
+    apply(id,frame.time,!frame.external&&((frame.stance??0)>0||id==='Standard_Walk'||id==='Wave'),
+      frame.idle,frame.external?0:frame.stance,undefined,frame)
+  }
+  return {...surface,restore,apply,stand,animate}
 }

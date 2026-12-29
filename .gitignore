@@ -79,3 +79,16 @@ __pycache__/
 /*.mp4
 /*.pptx
 *.blend@
+
+# Private recordings, lyrics, local singing runtime and exports
+/music_demo/
+/singing/.runtime/
+/singing/output/
+
+# Local reference exports and release staging.
+/hajimi card/3d_models/
+/其他AI角色/
+/*-3x4.jpg
+/*-4x3.jpg
+/*-封面.jpg
+*.dmg

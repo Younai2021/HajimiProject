@@ -46,7 +46,7 @@ export function naturalIdle(voice:Voice,random=Math.random){
     if(!interval)voice.stop()
     sayIn=undefined
   }
-  function tick(dt:number,available:boolean,reduced=false,clock=dt){
+  function tick(dt:number,available:boolean,reduced=false,clock=dt,reserved=false){
     if(!dt)return pose
     if(!enabled||!available)interrupt()
     if(reduced){gesture=undefined;release=0;pose=rest}
@@ -61,14 +61,14 @@ export function naturalIdle(voice:Voice,random=Math.random){
       sayIn??=silence()
       sayIn-=clock
       // Leave room for the syllable-timed head movements and eyelids.
-      if(sayIn<=0&&!gesture){
+      if(sayIn<=0&&!gesture&&!reserved){
         sayIn=silence()
         moveIn=gap()
         voice.start()
         return pose
       }
     }
-    if(reduced)return pose
+    if(reduced||reserved)return pose
     if(!gesture){
       if(!moveIn)moveIn=gap()
       moveIn-=clock
@@ -89,5 +89,5 @@ export function naturalIdle(voice:Voice,random=Math.random){
   }
   return {configure,interrupt,tick,
     reset(){configure(false,0);release=0;pose=rest},
-    get enabled(){return enabled},get interval(){return interval}}
+    get moving(){return !!(gesture||release)},get enabled(){return enabled},get interval(){return interval}}
 }

@@ -123,6 +123,30 @@ def oral_arc(points):
     return points
 
 
+def lip_paint(colors, count, start):
+    """Shade the visible rim and the recessed wall in lip-loop space.
+
+    Each vertex keeps its pigment as the seam opens, including on vowels
+    and tilted poses. The final quad disk belongs to the back wall.
+    """
+    angle = (np.arange(count)-start)*(2*pi/count)
+    side, height = np.abs(np.cos(angle)), np.sin(angle)
+    loops = colors[:33*count,:3].reshape(33,count,3)
+    rose = np.array([1.,.55,.54])
+    for j, strength in [(15,.035),(16,.079),(17,.12),(18,.10),(19,.05)]:
+        loops[j] = mix(loops[j], rose, strength*(1.-.74*side[:,None]))
+    # Concentrate the strongest ink at the tips of the smile. Fade the
+    # centre of the lower lip into the skin rather than outlining a seam.
+    for j in (20,21,22):
+        outer = ramp((side-.63)/.34)
+        loops[j] = mix(loops[j], [.094,.022,.03], (.42*outer)[:,None])
+        loops[j] = mix(loops[j], [1.,.68,.61], (.13*ramp(-height))[:,None])
+    for j in range(23,33):
+        shade = .14+.29*ramp(height+.22)+.13*side
+        loops[j] *= 1.-shade[:,None]*[.68,.97,.53]
+    colors[33*count:,:3] *= [.78,.67,.86]
+
+
 def patch(positions,faces,rgba,poses,border):
     """Sew the lip loops to the smoothed oral opening of the VRoid head."""
     from facial_mesh import cheek_depth as cheek
@@ -269,7 +293,9 @@ def patch(positions,faces,rgba,poses,border):
     edge = (1.-ramp((abs(x)-.137)/.089))*ramp((-y-.45)/.078)
     upper = ramp((y+.636-.025*roll)/.046)
     keys['抬颌'][:,1] += .0285*roll*edge*upper*ramp((z-.538)/.084)
-    return vertices,np.asarray(quads,np.int32),np.vstack(color),keys
+    paint = np.vstack(color)
+    lip_paint(paint[len(positions):], count, start)
+    return vertices,np.asarray(quads,np.int32),paint,keys
 
 
 def section(u,v):
@@ -300,6 +326,9 @@ def elements(part):
         sheen = (ramp(.99-x*x)*(.68+.32*ramp(z)))[:,None]
         tint = mix(np.array([.645,.371,.362]),np.array([1.,.961,.939]),sheen)
         tint *= 1-.42*ramp((y[:,None]-.77)/.23)
+        # Shade the tooth roots and outer corners under the upper lip.
+        tint *= 1.-ramp((.33-y[:,None])/.87)*[.17,.24,.19]
+        tint *= 1.-ramp((abs(x[:,None])-.47)/.53)*[.12,.16,.13]
     else:
         light = (.29+.48*ramp(z)+.23*ramp(y+.25))[:,None]
         tint = mix(np.array([.393,.066,.095]),np.array([1.,.39,.369]),light)
@@ -307,6 +336,11 @@ def elements(part):
         tint *= 1.-dimple[:,None]*np.array([.032,.127,.059])
         rim = (ramp((y-.47)/.17)*(1.-ramp((y-.83)/.18)))[:,None]
         tint = mix(tint,np.array([1.,.499,.419]),.28*rim)
+        tint *= 1.-ramp((.11-y[:,None])/.94)*[.27,.39,.24]
+        groove = np.exp(-((x/.075)**2+((y+.18)/.40)**2))
+        tint *= 1.-groove[:,None]*[.06,.15,.09]
+        glint = np.exp(-(((x+.33)/.14)**2+((y-.30+.26*x*x)/.081)**2))
+        tint = mix(tint, [1.,.79,.68], (.49*glint*ramp(z))[:,None])
     def shape(name):
         w,c,t,b,pt,pb,zc,zt,zb = PROFILES[name]
         h = b-t

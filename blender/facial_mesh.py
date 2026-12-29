@@ -199,6 +199,75 @@ def mandible(points):
     return np.column_stack((x,height,z+drift))
 
 
+def round_chin(skin):
+    """Widen the tangent arc at the tip, fading out before the lips and neck."""
+    x,h,z = skin.T*320.
+    return ((4.7*np.exp(-(x/21.)**2)-4.62*np.exp(-(x/61.)**2))
+            *transition((-h-214.)/32.)
+            *transition((z-48.)/82.)/320.)
+
+
+def jaw_fairing(skin):
+    """Smooth the lower cheek into a short round chin in head-front.jpg units."""
+    x,h,z = skin.T*320.
+    a = np.abs(x)
+    # Mean lower envelope of the fitted cage, sampled every five guide
+    # pixels. Correct the roll at 30-60 and the corner below each sidelock
+    # without flattening the volume behind the silhouette.
+    border = [841.96,841.69,841.06,840.18,839.,837.50,835.68,833.31,830.44,
+              827.62,824.83,822.12,819.51,816.96,814.34,811.70,809.08,
+              806.27,803.38,800.52,797.72,794.80,791.37,787.78,784.19,
+              780.38,776.16,771.47,765.07,756.57,748.54,742.20,735.90]
+    u = np.arange(len(border))*5.
+    # Zero slope at the midline. The curvature increases again towards
+    # the cheek, so no straight segment meets a circular cap at a corner.
+    target = (844.30-.505*24.*np.log(np.cosh(u/24.))-.00018*u**2
+              -1.18e-8*u**4-6.9e-17*u**8)
+    shift = np.asarray(border)-target
+    # Blend back into the hidden cheek behind the sidelock.
+    shift[-4:] = [-.53, -1.55, -.93, 0.]
+    offset = curve(a, [(-5.,shift[1]), *zip(u,shift)])
+    depth = 148.-.61*(np.hypot(a,10.)-10.)+19.*transition((a-102.)/32.)
+    width = transition((56.-np.abs(z-depth))/40.)
+    width *= 1.-.64*transition((z-depth+2.)/23.)
+    bottom = curve(a, list(zip(u,border)))
+    offset *= width
+    # Round the underside seen from below. Fade before the front rim
+    # and the neck, keeping both the lip rig and the frontal arc fixed.
+    support = transition((z-78.)/27.)*transition((143.-z)/23.)
+    support *= transition((depth-z-2.)/15.)
+    underside = curve(a, [(-5.,1.26),(0.,1.5),(5.,1.26),(10.,.55),
+                           (16.,0.),(25.,-.12),(35.,.35),(40.,.14),
+                           (46.,-.18),(56.,0.)])
+    rim = (offset-support*underside)*transition((568.-h-bottom+40.)/34.)
+    # Carry part of the added height through the underside to avoid
+    # steepening the slope between the tip and the base of the jaw.
+    base = transition((z-24.)/32.)*transition((97.-z)/30.)
+    base *= transition((76.-a)/55.)*transition((-h-188.)/30.)
+    return (rim-1.40*base)/320.
+
+
+def chin_lift(skin):
+    """Vertical rest-pose correction in head units, shared by all expressions."""
+    x,h,z = skin.T*320.
+    a = np.abs(x)
+    # Soften the point without flattening the short arc under the mouth.
+    # Ease the two straight shoulders into the cheek at drawing scale.
+    tip = 2.22*np.exp(-(x/16.)**2)
+    jaw = curve(a, [(0.,0.), (24.,0.), (40.,-.2), (64.,1.06),
+                    (92.,1.56), (110.,1.55), (125.,1.08), (150.,0.)])
+    # Fade in from below the lip and roll off under the jaw before the neck.
+    side = transition((146.-z)/31.)
+    lower = transition((-h-246.+57.*side)/(23.+11.*side))
+    front = transition((z-12.)/67.)
+    lift = (tip+jaw)*lower*front/320.
+    fitted = skin.copy()
+    fitted[:,1] += lift
+    rounded = round_chin(fitted)
+    fitted[:,1] += rounded
+    return lift+rounded+jaw_fairing(fitted)
+
+
 def fit_boundaries(q,tri,outline,openings,oral):
     """Spread the lid and lip margins into the surrounding loops.
 

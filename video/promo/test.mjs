@@ -193,3 +193,19 @@ test('scene edits preserve adjacent frames, silent cuts, PCM duration and frozen
   const frozen=await studio(saved,join(out,'copy'),'prepare',JSON.parse(readFileSync(saved)))
   assert.equal(frozen.frames,57)
 })
+
+test('每期封面包含三种独立画幅，ZIP 与磁盘一致',async t=>{
+  const {exportCovers}=await import('./covers.mjs')
+  const {loadImage}=await import('@napi-rs/canvas')
+  const {unzipSync}=await import('fflate')
+  const out=scratch(t)
+  exportCovers(out,(ctx,w,h)=>ctx.fillRect(0,0,w,h))
+  const zip=unzipSync(readFileSync(join(out,'covers.zip')))
+  assert.equal(Object.keys(zip).length,3)
+  for(const [ratio,w,h] of [['16x9',3840,2160],['4x3',2880,2160],['3x4',2160,2880]]){
+    const name='cover-'+ratio+'.jpg',bytes=readFileSync(join(out,'covers',name))
+    assert.ok(bytes.equals(zip[name]))
+    const image=await loadImage(bytes)
+    assert.deepEqual([image.width,image.height],[w,h])
+  }
+})

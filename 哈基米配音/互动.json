@@ -1,0 +1,2281 @@
+{
+  "character": "哈基米",
+  "generator": "HachiMic",
+  "voiceId": "kimi",
+  "voiceName": "预设音色1-哈基米",
+  "synthetic": true,
+  "sampleRateHz": 24000,
+  "channels": 1,
+  "encoding": "WAV PCM_S16LE",
+  "timingNotes": "活泼与软糯使用同一预设，分别合成。逐字时间由本地听写和波形估计。呼噜与哈气为单独合成的非语言音效。 23 起为本地哈基米预设录音剪辑，叹气由软糯元音和滤波气流合成。",
+  "lines": [
+    {
+      "id": "09",
+      "key": "back",
+      "title": "回来了",
+      "text": "哼，你还知道回来呀？好啦，原谅你啦！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "互动/活泼/09-回来了.wav",
+          "durationMs": 3631.083,
+          "samples": 87146,
+          "syllables": [
+            {
+              "char": "哼",
+              "startMs": 120,
+              "endMs": 250
+            },
+            {
+              "char": "你",
+              "startMs": 760,
+              "endMs": 840
+            },
+            {
+              "char": "还",
+              "startMs": 840,
+              "endMs": 1030
+            },
+            {
+              "char": "知",
+              "startMs": 1030,
+              "endMs": 1140
+            },
+            {
+              "char": "道",
+              "startMs": 1140,
+              "endMs": 1300
+            },
+            {
+              "char": "回",
+              "startMs": 1300,
+              "endMs": 1420
+            },
+            {
+              "char": "来",
+              "startMs": 1420,
+              "endMs": 1600
+            },
+            {
+              "char": "呀",
+              "startMs": 1600,
+              "endMs": 1770
+            },
+            {
+              "char": "好",
+              "startMs": 2220,
+              "endMs": 2380
+            },
+            {
+              "char": "啦",
+              "startMs": 2380,
+              "endMs": 2550
+            },
+            {
+              "char": "原",
+              "startMs": 2930,
+              "endMs": 3040
+            },
+            {
+              "char": "谅",
+              "startMs": 3040,
+              "endMs": 3220
+            },
+            {
+              "char": "你",
+              "startMs": 3220,
+              "endMs": 3340
+            },
+            {
+              "char": "啦",
+              "startMs": 3340,
+              "endMs": 3540
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "互动/软糯/09-回来了.wav",
+          "durationMs": 4070.042,
+          "samples": 97681,
+          "syllables": [
+            {
+              "char": "哼",
+              "startMs": 70,
+              "endMs": 230
+            },
+            {
+              "char": "你",
+              "startMs": 630,
+              "endMs": 710
+            },
+            {
+              "char": "还",
+              "startMs": 710,
+              "endMs": 880
+            },
+            {
+              "char": "知",
+              "startMs": 880,
+              "endMs": 1070
+            },
+            {
+              "char": "道",
+              "startMs": 1070,
+              "endMs": 1240
+            },
+            {
+              "char": "回",
+              "startMs": 1240,
+              "endMs": 1420
+            },
+            {
+              "char": "来",
+              "startMs": 1420,
+              "endMs": 1600
+            },
+            {
+              "char": "呀",
+              "startMs": 1600,
+              "endMs": 1800
+            },
+            {
+              "char": "好",
+              "startMs": 2260,
+              "endMs": 2440
+            },
+            {
+              "char": "啦",
+              "startMs": 2440,
+              "endMs": 2720
+            },
+            {
+              "char": "原",
+              "startMs": 3160,
+              "endMs": 3290
+            },
+            {
+              "char": "谅",
+              "startMs": 3290,
+              "endMs": 3510
+            },
+            {
+              "char": "你",
+              "startMs": 3510,
+              "endMs": 3650
+            },
+            {
+              "char": "啦",
+              "startMs": 3650,
+              "endMs": 3940
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "key": "tail",
+      "title": "尾巴",
+      "text": "尾巴是我的，不许抓！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "互动/活泼/10-尾巴.wav",
+          "durationMs": 1688.667,
+          "samples": 40528,
+          "syllables": [
+            {
+              "char": "尾",
+              "startMs": 80,
+              "endMs": 250
+            },
+            {
+              "char": "巴",
+              "startMs": 250,
+              "endMs": 410
+            },
+            {
+              "char": "是",
+              "startMs": 410,
+              "endMs": 580
+            },
+            {
+              "char": "我",
+              "startMs": 580,
+              "endMs": 780
+            },
+            {
+              "char": "的",
+              "startMs": 780,
+              "endMs": 930
+            },
+            {
+              "char": "不",
+              "startMs": 1100,
+              "endMs": 1200
+            },
+            {
+              "char": "许",
+              "startMs": 1200,
+              "endMs": 1390
+            },
+            {
+              "char": "抓",
+              "startMs": 1390,
+              "endMs": 1580
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "互动/软糯/10-尾巴.wav",
+          "durationMs": 1971.958,
+          "samples": 47327,
+          "syllables": [
+            {
+              "char": "尾",
+              "startMs": 90,
+              "endMs": 290
+            },
+            {
+              "char": "巴",
+              "startMs": 290,
+              "endMs": 460
+            },
+            {
+              "char": "是",
+              "startMs": 460,
+              "endMs": 640
+            },
+            {
+              "char": "我",
+              "startMs": 640,
+              "endMs": 880
+            },
+            {
+              "char": "的",
+              "startMs": 880,
+              "endMs": 1060
+            },
+            {
+              "char": "不",
+              "startMs": 1290,
+              "endMs": 1370
+            },
+            {
+              "char": "许",
+              "startMs": 1370,
+              "endMs": 1540
+            },
+            {
+              "char": "抓",
+              "startMs": 1540,
+              "endMs": 1840
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "key": "work",
+      "title": "摸鱼报告",
+      "text": "我有在工作呀！进度嘛……极其稳定！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "互动/活泼/11-摸鱼报告.wav",
+          "durationMs": 3280.5,
+          "samples": 78732,
+          "syllables": [
+            {
+              "char": "我",
+              "startMs": 90,
+              "endMs": 170
+            },
+            {
+              "char": "有",
+              "startMs": 170,
+              "endMs": 350
+            },
+            {
+              "char": "在",
+              "startMs": 350,
+              "endMs": 510
+            },
+            {
+              "char": "工",
+              "startMs": 510,
+              "endMs": 640
+            },
+            {
+              "char": "作",
+              "startMs": 640,
+              "endMs": 820
+            },
+            {
+              "char": "呀",
+              "startMs": 820,
+              "endMs": 1050
+            },
+            {
+              "char": "进",
+              "startMs": 1430,
+              "endMs": 1670
+            },
+            {
+              "char": "度",
+              "startMs": 1670,
+              "endMs": 1840
+            },
+            {
+              "char": "嘛",
+              "startMs": 1840,
+              "endMs": 2160
+            },
+            {
+              "char": "极",
+              "startMs": 2340,
+              "endMs": 2500
+            },
+            {
+              "char": "其",
+              "startMs": 2500,
+              "endMs": 2680
+            },
+            {
+              "char": "稳",
+              "startMs": 2680,
+              "endMs": 2860
+            },
+            {
+              "char": "定",
+              "startMs": 2860,
+              "endMs": 3160
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "互动/软糯/11-摸鱼报告.wav",
+          "durationMs": 4104.667,
+          "samples": 98512,
+          "syllables": [
+            {
+              "char": "我",
+              "startMs": 90,
+              "endMs": 170
+            },
+            {
+              "char": "有",
+              "startMs": 170,
+              "endMs": 350
+            },
+            {
+              "char": "在",
+              "startMs": 350,
+              "endMs": 580
+            },
+            {
+              "char": "工",
+              "startMs": 580,
+              "endMs": 770
+            },
+            {
+              "char": "作",
+              "startMs": 770,
+              "endMs": 940
+            },
+            {
+              "char": "呀",
+              "startMs": 940,
+              "endMs": 1180
+            },
+            {
+              "char": "进",
+              "startMs": 1880,
+              "endMs": 2150
+            },
+            {
+              "char": "度",
+              "startMs": 2150,
+              "endMs": 2320
+            },
+            {
+              "char": "嘛",
+              "startMs": 2320,
+              "endMs": 2690
+            },
+            {
+              "char": "极",
+              "startMs": 3080,
+              "endMs": 3280
+            },
+            {
+              "char": "其",
+              "startMs": 3280,
+              "endMs": 3520
+            },
+            {
+              "char": "稳",
+              "startMs": 3520,
+              "endMs": 3700
+            },
+            {
+              "char": "定",
+              "startMs": 3700,
+              "endMs": 4000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "key": "ear",
+      "title": "摸耳朵",
+      "text": "耳朵，轻一点嘛！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "互动/活泼/12-摸耳朵.wav",
+          "durationMs": 1614.917,
+          "samples": 38758,
+          "syllables": [
+            {
+              "char": "耳",
+              "startMs": 70,
+              "endMs": 220
+            },
+            {
+              "char": "朵",
+              "startMs": 220,
+              "endMs": 390
+            },
+            {
+              "char": "轻",
+              "startMs": 850,
+              "endMs": 1060
+            },
+            {
+              "char": "一",
+              "startMs": 1060,
+              "endMs": 1200
+            },
+            {
+              "char": "点",
+              "startMs": 1200,
+              "endMs": 1320
+            },
+            {
+              "char": "嘛",
+              "startMs": 1320,
+              "endMs": 1540
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "互动/软糯/12-摸耳朵.wav",
+          "durationMs": 1408.375,
+          "samples": 33801,
+          "syllables": [
+            {
+              "char": "耳",
+              "startMs": 80,
+              "endMs": 220
+            },
+            {
+              "char": "朵",
+              "startMs": 220,
+              "endMs": 520
+            },
+            {
+              "char": "轻",
+              "startMs": 520,
+              "endMs": 700
+            },
+            {
+              "char": "一",
+              "startMs": 700,
+              "endMs": 900
+            },
+            {
+              "char": "点",
+              "startMs": 900,
+              "endMs": 1060
+            },
+            {
+              "char": "嘛",
+              "startMs": 1060,
+              "endMs": 1270
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "key": "pet",
+      "title": "再摸一下",
+      "text": "嗯，再摸一下嘛！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "互动/活泼/13-再摸一下.wav",
+          "durationMs": 1614.583,
+          "samples": 38750,
+          "syllables": [
+            {
+              "char": "嗯",
+              "startMs": 80,
+              "endMs": 350
+            },
+            {
+              "char": "再",
+              "startMs": 730,
+              "endMs": 880
+            },
+            {
+              "char": "摸",
+              "startMs": 880,
+              "endMs": 1050
+            },
+            {
+              "char": "一",
+              "startMs": 1050,
+              "endMs": 1140
+            },
+            {
+              "char": "下",
+              "startMs": 1140,
+              "endMs": 1300
+            },
+            {
+              "char": "嘛",
+              "startMs": 1300,
+              "endMs": 1490
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "互动/软糯/13-再摸一下.wav",
+          "durationMs": 1698.583,
+          "samples": 40766,
+          "syllables": [
+            {
+              "char": "嗯",
+              "startMs": 90,
+              "endMs": 320
+            },
+            {
+              "char": "再",
+              "startMs": 600,
+              "endMs": 820
+            },
+            {
+              "char": "摸",
+              "startMs": 820,
+              "endMs": 1000
+            },
+            {
+              "char": "一",
+              "startMs": 1000,
+              "endMs": 1180
+            },
+            {
+              "char": "下",
+              "startMs": 1180,
+              "endMs": 1350
+            },
+            {
+              "char": "嘛",
+              "startMs": 1350,
+              "endMs": 1560
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "14",
+      "key": "tuft",
+      "title": "呆毛",
+      "text": "我的呆毛又翘起来啦！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "互动/活泼/14-呆毛.wav",
+          "durationMs": 1677.083,
+          "samples": 40250,
+          "syllables": [
+            {
+              "char": "我",
+              "startMs": 80,
+              "endMs": 190
+            },
+            {
+              "char": "的",
+              "startMs": 190,
+              "endMs": 280
+            },
+            {
+              "char": "呆",
+              "startMs": 280,
+              "endMs": 440
+            },
+            {
+              "char": "毛",
+              "startMs": 440,
+              "endMs": 700
+            },
+            {
+              "char": "又",
+              "startMs": 700,
+              "endMs": 890
+            },
+            {
+              "char": "翘",
+              "startMs": 890,
+              "endMs": 1090
+            },
+            {
+              "char": "起",
+              "startMs": 1090,
+              "endMs": 1190
+            },
+            {
+              "char": "来",
+              "startMs": 1190,
+              "endMs": 1370
+            },
+            {
+              "char": "啦",
+              "startMs": 1370,
+              "endMs": 1550
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "互动/软糯/14-呆毛.wav",
+          "durationMs": 2099.292,
+          "samples": 50383,
+          "syllables": [
+            {
+              "char": "我",
+              "startMs": 90,
+              "endMs": 170
+            },
+            {
+              "char": "的",
+              "startMs": 170,
+              "endMs": 340
+            },
+            {
+              "char": "呆",
+              "startMs": 340,
+              "endMs": 520
+            },
+            {
+              "char": "毛",
+              "startMs": 520,
+              "endMs": 840
+            },
+            {
+              "char": "又",
+              "startMs": 980,
+              "endMs": 1180
+            },
+            {
+              "char": "翘",
+              "startMs": 1180,
+              "endMs": 1440
+            },
+            {
+              "char": "起",
+              "startMs": 1440,
+              "endMs": 1600
+            },
+            {
+              "char": "来",
+              "startMs": 1600,
+              "endMs": 1740
+            },
+            {
+              "char": "啦",
+              "startMs": 1740,
+              "endMs": 1970
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "15",
+      "key": "cheek",
+      "title": "戳脸颊",
+      "text": "我的脸都变圆啦！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "互动/活泼/15-戳脸颊.wav",
+          "durationMs": 1315.458,
+          "samples": 31571,
+          "syllables": [
+            {
+              "char": "我",
+              "startMs": 70,
+              "endMs": 140
+            },
+            {
+              "char": "的",
+              "startMs": 140,
+              "endMs": 280
+            },
+            {
+              "char": "脸",
+              "startMs": 280,
+              "endMs": 490
+            },
+            {
+              "char": "都",
+              "startMs": 490,
+              "endMs": 590
+            },
+            {
+              "char": "变",
+              "startMs": 590,
+              "endMs": 760
+            },
+            {
+              "char": "圆",
+              "startMs": 760,
+              "endMs": 950
+            },
+            {
+              "char": "啦",
+              "startMs": 950,
+              "endMs": 1190
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "互动/软糯/15-戳脸颊.wav",
+          "durationMs": 1956.5,
+          "samples": 46956,
+          "syllables": [
+            {
+              "char": "我",
+              "startMs": 80,
+              "endMs": 220
+            },
+            {
+              "char": "的",
+              "startMs": 220,
+              "endMs": 400
+            },
+            {
+              "char": "脸",
+              "startMs": 400,
+              "endMs": 760
+            },
+            {
+              "char": "都",
+              "startMs": 760,
+              "endMs": 1090
+            },
+            {
+              "char": "变",
+              "startMs": 1090,
+              "endMs": 1240
+            },
+            {
+              "char": "圆",
+              "startMs": 1240,
+              "endMs": 1480
+            },
+            {
+              "char": "啦",
+              "startMs": 1480,
+              "endMs": 1810
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "16",
+      "key": "fish",
+      "title": "小鱼干罐子",
+      "text": "谁动了我的小鱼干罐子？",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "互动/活泼/16-小鱼干罐子.wav",
+          "durationMs": 1815.333,
+          "samples": 43568,
+          "syllables": [
+            {
+              "char": "谁",
+              "startMs": 80,
+              "endMs": 370
+            },
+            {
+              "char": "动",
+              "startMs": 370,
+              "endMs": 520
+            },
+            {
+              "char": "了",
+              "startMs": 520,
+              "endMs": 640
+            },
+            {
+              "char": "我",
+              "startMs": 640,
+              "endMs": 760
+            },
+            {
+              "char": "的",
+              "startMs": 760,
+              "endMs": 880
+            },
+            {
+              "char": "小",
+              "startMs": 880,
+              "endMs": 1000
+            },
+            {
+              "char": "鱼",
+              "startMs": 1000,
+              "endMs": 1170
+            },
+            {
+              "char": "干",
+              "startMs": 1170,
+              "endMs": 1340
+            },
+            {
+              "char": "罐",
+              "startMs": 1340,
+              "endMs": 1530
+            },
+            {
+              "char": "子",
+              "startMs": 1530,
+              "endMs": 1700
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "互动/软糯/16-小鱼干罐子.wav",
+          "durationMs": 2611.417,
+          "samples": 62674,
+          "syllables": [
+            {
+              "char": "谁",
+              "startMs": 80,
+              "endMs": 350
+            },
+            {
+              "char": "动",
+              "startMs": 350,
+              "endMs": 520
+            },
+            {
+              "char": "了",
+              "startMs": 520,
+              "endMs": 770
+            },
+            {
+              "char": "我",
+              "startMs": 1250,
+              "endMs": 1320
+            },
+            {
+              "char": "的",
+              "startMs": 1320,
+              "endMs": 1450
+            },
+            {
+              "char": "小",
+              "startMs": 1450,
+              "endMs": 1660
+            },
+            {
+              "char": "鱼",
+              "startMs": 1660,
+              "endMs": 1820
+            },
+            {
+              "char": "干",
+              "startMs": 1820,
+              "endMs": 2060
+            },
+            {
+              "char": "罐",
+              "startMs": 2060,
+              "endMs": 2200
+            },
+            {
+              "char": "子",
+              "startMs": 2200,
+              "endMs": 2470
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "17",
+      "key": "jealous",
+      "title": "吃醋嘴软",
+      "text": "哼，才没等你呢……你回来就好。",
+      "clips": [
+        {
+          "style": "吃醋嘴软",
+          "file": "互动/情境/17-吃醋嘴软.wav",
+          "durationMs": 3120.292,
+          "samples": 74887,
+          "syllables": [
+            {
+              "char": "哼",
+              "startMs": 70,
+              "endMs": 260
+            },
+            {
+              "char": "才",
+              "startMs": 970,
+              "endMs": 1180
+            },
+            {
+              "char": "没",
+              "startMs": 1180,
+              "endMs": 1350
+            },
+            {
+              "char": "等",
+              "startMs": 1350,
+              "endMs": 1480
+            },
+            {
+              "char": "你",
+              "startMs": 1480,
+              "endMs": 1660
+            },
+            {
+              "char": "呢",
+              "startMs": 1660,
+              "endMs": 1880
+            },
+            {
+              "char": "你",
+              "startMs": 2190,
+              "endMs": 2290
+            },
+            {
+              "char": "回",
+              "startMs": 2290,
+              "endMs": 2440
+            },
+            {
+              "char": "来",
+              "startMs": 2440,
+              "endMs": 2630
+            },
+            {
+              "char": "就",
+              "startMs": 2630,
+              "endMs": 2740
+            },
+            {
+              "char": "好",
+              "startMs": 2740,
+              "endMs": 2990
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "18",
+      "key": "stall",
+      "title": "心虚装忙",
+      "text": "进度？呃……极其顺利！",
+      "clips": [
+        {
+          "style": "心虚装忙",
+          "file": "互动/情境/18-心虚装忙.wav",
+          "durationMs": 2053.458,
+          "samples": 49283,
+          "syllables": [
+            {
+              "char": "进",
+              "startMs": 80,
+              "endMs": 330
+            },
+            {
+              "char": "度",
+              "startMs": 330,
+              "endMs": 510
+            },
+            {
+              "char": "呃",
+              "startMs": 840,
+              "endMs": 1120
+            },
+            {
+              "char": "极",
+              "startMs": 1120,
+              "endMs": 1300
+            },
+            {
+              "char": "其",
+              "startMs": 1300,
+              "endMs": 1490
+            },
+            {
+              "char": "顺",
+              "startMs": 1490,
+              "endMs": 1660
+            },
+            {
+              "char": "利",
+              "startMs": 1660,
+              "endMs": 1920
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "19",
+      "key": "protest",
+      "title": "护尾炸毛",
+      "text": "喂！放开！那是我的尾巴！",
+      "clips": [
+        {
+          "style": "护尾炸毛",
+          "file": "互动/情境/19-护尾炸毛.wav",
+          "durationMs": 2066.333,
+          "samples": 49592,
+          "syllables": [
+            {
+              "char": "喂",
+              "startMs": 80,
+              "endMs": 260
+            },
+            {
+              "char": "放",
+              "startMs": 510,
+              "endMs": 680
+            },
+            {
+              "char": "开",
+              "startMs": 680,
+              "endMs": 860
+            },
+            {
+              "char": "那",
+              "startMs": 1180,
+              "endMs": 1280
+            },
+            {
+              "char": "是",
+              "startMs": 1280,
+              "endMs": 1430
+            },
+            {
+              "char": "我",
+              "startMs": 1430,
+              "endMs": 1550
+            },
+            {
+              "char": "的",
+              "startMs": 1550,
+              "endMs": 1660
+            },
+            {
+              "char": "尾",
+              "startMs": 1660,
+              "endMs": 1790
+            },
+            {
+              "char": "巴",
+              "startMs": 1790,
+              "endMs": 1960
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "20",
+      "key": "cling",
+      "title": "撒娇",
+      "text": "别走嘛……再陪我一会儿，好不好？",
+      "clips": [
+        {
+          "style": "撒娇",
+          "file": "互动/情境/20-撒娇.wav",
+          "durationMs": 3282.542,
+          "samples": 78781,
+          "syllables": [
+            {
+              "char": "别",
+              "startMs": 80,
+              "endMs": 220
+            },
+            {
+              "char": "走",
+              "startMs": 220,
+              "endMs": 520
+            },
+            {
+              "char": "嘛",
+              "startMs": 520,
+              "endMs": 790
+            },
+            {
+              "char": "再",
+              "startMs": 1270,
+              "endMs": 1460
+            },
+            {
+              "char": "陪",
+              "startMs": 1460,
+              "endMs": 1660
+            },
+            {
+              "char": "我",
+              "startMs": 1660,
+              "endMs": 1830
+            },
+            {
+              "char": "一",
+              "startMs": 1830,
+              "endMs": 1970
+            },
+            {
+              "char": "会",
+              "startMs": 1970,
+              "endMs": 2150
+            },
+            {
+              "char": "儿",
+              "startMs": 2150,
+              "endMs": 2220
+            },
+            {
+              "char": "好",
+              "startMs": 2560,
+              "endMs": 2680
+            },
+            {
+              "char": "不",
+              "startMs": 2680,
+              "endMs": 2860
+            },
+            {
+              "char": "好",
+              "startMs": 2860,
+              "endMs": 3140
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "21",
+      "key": "sleep",
+      "title": "困倦",
+      "text": "嗯……我没睡着。就眯了一下……",
+      "clips": [
+        {
+          "style": "困倦",
+          "file": "互动/情境/21-困倦.wav",
+          "durationMs": 3519.833,
+          "samples": 84476,
+          "syllables": [
+            {
+              "char": "嗯",
+              "startMs": 80,
+              "endMs": 300
+            },
+            {
+              "char": "我",
+              "startMs": 700,
+              "endMs": 880
+            },
+            {
+              "char": "没",
+              "startMs": 880,
+              "endMs": 1080
+            },
+            {
+              "char": "睡",
+              "startMs": 1080,
+              "endMs": 1330
+            },
+            {
+              "char": "着",
+              "startMs": 1330,
+              "endMs": 1630
+            },
+            {
+              "char": "就",
+              "startMs": 2330,
+              "endMs": 2620
+            },
+            {
+              "char": "眯",
+              "startMs": 2620,
+              "endMs": 2810
+            },
+            {
+              "char": "了",
+              "startMs": 2810,
+              "endMs": 2980
+            },
+            {
+              "char": "一",
+              "startMs": 2980,
+              "endMs": 3110
+            },
+            {
+              "char": "下",
+              "startMs": 3110,
+              "endMs": 3370
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "22",
+      "key": "delight",
+      "title": "惊喜",
+      "text": "哇！小鱼干！一整罐都是我的？",
+      "clips": [
+        {
+          "style": "惊喜",
+          "file": "互动/情境/22-惊喜.wav",
+          "durationMs": 2818.708,
+          "samples": 67649,
+          "syllables": [
+            {
+              "char": "哇",
+              "startMs": 70,
+              "endMs": 400
+            },
+            {
+              "char": "小",
+              "startMs": 740,
+              "endMs": 940
+            },
+            {
+              "char": "鱼",
+              "startMs": 940,
+              "endMs": 1120
+            },
+            {
+              "char": "干",
+              "startMs": 1120,
+              "endMs": 1320
+            },
+            {
+              "char": "一",
+              "startMs": 1610,
+              "endMs": 1720
+            },
+            {
+              "char": "整",
+              "startMs": 1720,
+              "endMs": 1910
+            },
+            {
+              "char": "罐",
+              "startMs": 1910,
+              "endMs": 2110
+            },
+            {
+              "char": "都",
+              "startMs": 2110,
+              "endMs": 2230
+            },
+            {
+              "char": "是",
+              "startMs": 2230,
+              "endMs": 2380
+            },
+            {
+              "char": "我",
+              "startMs": 2380,
+              "endMs": 2510
+            },
+            {
+              "char": "的",
+              "startMs": 2510,
+              "endMs": 2700
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "23",
+      "key": "giggle",
+      "title": "轻笑",
+      "text": "嘿嘿！",
+      "clips": [
+        {
+          "style": "轻笑",
+          "file": "互动/短回应/23-轻笑.wav",
+          "durationMs": 530.0,
+          "samples": 12720,
+          "syllables": [
+            {
+              "char": "嘿",
+              "startMs": 85,
+              "endMs": 315
+            },
+            {
+              "char": "嘿",
+              "startMs": 315,
+              "endMs": 385
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "24",
+      "key": "thanks",
+      "title": "开心",
+      "text": "嘿嘿，谢谢你呀！",
+      "clips": [
+        {
+          "style": "开心",
+          "file": "互动/短回应/24-开心.wav",
+          "durationMs": 1495.0,
+          "samples": 35880,
+          "syllables": [
+            {
+              "char": "嘿",
+              "startMs": 85,
+              "endMs": 315
+            },
+            {
+              "char": "嘿",
+              "startMs": 315,
+              "endMs": 385
+            },
+            {
+              "char": "谢",
+              "startMs": 695,
+              "endMs": 885
+            },
+            {
+              "char": "谢",
+              "startMs": 885,
+              "endMs": 1055
+            },
+            {
+              "char": "你",
+              "startMs": 1055,
+              "endMs": 1175
+            },
+            {
+              "char": "呀",
+              "startMs": 1175,
+              "endMs": 1375
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "25",
+      "key": "petmore",
+      "title": "亲昵",
+      "text": "嗯……顺着毛，再摸一下也行。",
+      "clips": [
+        {
+          "style": "亲昵",
+          "file": "互动/短回应/25-亲昵.wav",
+          "durationMs": 2800.0,
+          "samples": 67200,
+          "syllables": [
+            {
+              "char": "嗯",
+              "startMs": 85,
+              "endMs": 355
+            },
+            {
+              "char": "顺",
+              "startMs": 795,
+              "endMs": 1005
+            },
+            {
+              "char": "着",
+              "startMs": 1005,
+              "endMs": 1175
+            },
+            {
+              "char": "毛",
+              "startMs": 1175,
+              "endMs": 1525
+            },
+            {
+              "char": "再",
+              "startMs": 1525,
+              "endMs": 1775
+            },
+            {
+              "char": "摸",
+              "startMs": 1775,
+              "endMs": 1895
+            },
+            {
+              "char": "一",
+              "startMs": 1895,
+              "endMs": 2015
+            },
+            {
+              "char": "下",
+              "startMs": 2015,
+              "endMs": 2195
+            },
+            {
+              "char": "也",
+              "startMs": 2195,
+              "endMs": 2365
+            },
+            {
+              "char": "行",
+              "startMs": 2365,
+              "endMs": 2655
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "26",
+      "key": "ouch",
+      "title": "轻嗔",
+      "text": "哎呀，轻点儿嘛！",
+      "clips": [
+        {
+          "style": "轻嗔",
+          "file": "互动/短回应/26-轻嗔.wav",
+          "durationMs": 1470.0,
+          "samples": 35280,
+          "syllables": [
+            {
+              "char": "哎",
+              "startMs": 85,
+              "endMs": 155
+            },
+            {
+              "char": "呀",
+              "startMs": 155,
+              "endMs": 365
+            },
+            {
+              "char": "轻",
+              "startMs": 615,
+              "endMs": 835
+            },
+            {
+              "char": "点",
+              "startMs": 835,
+              "endMs": 1095
+            },
+            {
+              "char": "儿",
+              "startMs": 1095,
+              "endMs": 1135
+            },
+            {
+              "char": "嘛",
+              "startMs": 1135,
+              "endMs": 1325
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "27",
+      "key": "crooked",
+      "title": "抗议",
+      "text": "耳朵都给你揉歪啦！",
+      "clips": [
+        {
+          "style": "抗议",
+          "file": "互动/短回应/27-抗议.wav",
+          "durationMs": 1465.0,
+          "samples": 35160,
+          "syllables": [
+            {
+              "char": "耳",
+              "startMs": 85,
+              "endMs": 235
+            },
+            {
+              "char": "朵",
+              "startMs": 235,
+              "endMs": 415
+            },
+            {
+              "char": "都",
+              "startMs": 415,
+              "endMs": 545
+            },
+            {
+              "char": "给",
+              "startMs": 545,
+              "endMs": 645
+            },
+            {
+              "char": "你",
+              "startMs": 645,
+              "endMs": 815
+            },
+            {
+              "char": "揉",
+              "startMs": 815,
+              "endMs": 1005
+            },
+            {
+              "char": "歪",
+              "startMs": 1005,
+              "endMs": 1125
+            },
+            {
+              "char": "啦",
+              "startMs": 1125,
+              "endMs": 1335
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "28",
+      "key": "hey",
+      "title": "意外",
+      "text": "哎呀！",
+      "clips": [
+        {
+          "style": "意外",
+          "file": "互动/短回应/28-意外.wav",
+          "durationMs": 510.0,
+          "samples": 12240,
+          "syllables": [
+            {
+              "char": "哎",
+              "startMs": 85,
+              "endMs": 155
+            },
+            {
+              "char": "呀",
+              "startMs": 155,
+              "endMs": 365
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "29",
+      "key": "huh",
+      "title": "疑惑",
+      "text": "咦？",
+      "clips": [
+        {
+          "style": "疑惑",
+          "file": "互动/短回应/29-疑惑.wav",
+          "durationMs": 570.0,
+          "samples": 13680,
+          "syllables": [
+            {
+              "char": "咦",
+              "startMs": 85,
+              "endMs": 425
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "30",
+      "key": "miss",
+      "title": "不舍",
+      "text": "那，你还会想我吗？",
+      "clips": [
+        {
+          "style": "不舍",
+          "file": "互动/短回应/30-不舍.wav",
+          "durationMs": 1451.708,
+          "samples": 34841,
+          "syllables": [
+            {
+              "char": "那",
+              "startMs": 85,
+              "endMs": 225
+            },
+            {
+              "char": "你",
+              "startMs": 225,
+              "endMs": 355
+            },
+            {
+              "char": "还",
+              "startMs": 355,
+              "endMs": 535
+            },
+            {
+              "char": "会",
+              "startMs": 535,
+              "endMs": 705
+            },
+            {
+              "char": "想",
+              "startMs": 705,
+              "endMs": 875
+            },
+            {
+              "char": "我",
+              "startMs": 875,
+              "endMs": 1115
+            },
+            {
+              "char": "吗",
+              "startMs": 1115,
+              "endMs": 1325
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "31",
+      "key": "noisy",
+      "title": "心虚",
+      "text": "刚才……我是不是太吵了？",
+      "clips": [
+        {
+          "style": "心虚",
+          "file": "互动/短回应/31-心虚.wav",
+          "durationMs": 2395.0,
+          "samples": 57480,
+          "syllables": [
+            {
+              "char": "刚",
+              "startMs": 80,
+              "endMs": 260
+            },
+            {
+              "char": "才",
+              "startMs": 260,
+              "endMs": 550
+            },
+            {
+              "char": "我",
+              "startMs": 890,
+              "endMs": 1020
+            },
+            {
+              "char": "是",
+              "startMs": 1020,
+              "endMs": 1150
+            },
+            {
+              "char": "不",
+              "startMs": 1150,
+              "endMs": 1280
+            },
+            {
+              "char": "是",
+              "startMs": 1280,
+              "endMs": 1440
+            },
+            {
+              "char": "太",
+              "startMs": 1440,
+              "endMs": 1680
+            },
+            {
+              "char": "吵",
+              "startMs": 1680,
+              "endMs": 1960
+            },
+            {
+              "char": "了",
+              "startMs": 1960,
+              "endMs": 2250
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "32",
+      "key": "hair",
+      "title": "得意",
+      "text": "再看看我的长卷发！",
+      "clips": [
+        {
+          "style": "得意",
+          "file": "互动/短回应/32-得意.wav",
+          "durationMs": 1635.0,
+          "samples": 39240,
+          "syllables": [
+            {
+              "char": "再",
+              "startMs": 80,
+              "endMs": 250
+            },
+            {
+              "char": "看",
+              "startMs": 250,
+              "endMs": 460
+            },
+            {
+              "char": "看",
+              "startMs": 460,
+              "endMs": 580
+            },
+            {
+              "char": "我",
+              "startMs": 580,
+              "endMs": 720
+            },
+            {
+              "char": "的",
+              "startMs": 720,
+              "endMs": 880
+            },
+            {
+              "char": "长",
+              "startMs": 880,
+              "endMs": 1070
+            },
+            {
+              "char": "卷",
+              "startMs": 1070,
+              "endMs": 1300
+            },
+            {
+              "char": "发",
+              "startMs": 1300,
+              "endMs": 1490
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "33",
+      "key": "stop",
+      "title": "制止",
+      "text": "停！",
+      "clips": [
+        {
+          "style": "制止",
+          "file": "互动/短回应/33-制止.wav",
+          "durationMs": 530.0,
+          "samples": 12720,
+          "syllables": [
+            {
+              "char": "停",
+              "startMs": 85,
+              "endMs": 385
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "34",
+      "key": "look",
+      "title": "招呼",
+      "text": "你看！",
+      "clips": [
+        {
+          "style": "招呼",
+          "file": "互动/短回应/34-招呼.wav",
+          "durationMs": 570.0,
+          "samples": 13680,
+          "syllables": [
+            {
+              "char": "你",
+              "startMs": 85,
+              "endMs": 185
+            },
+            {
+              "char": "看",
+              "startMs": 185,
+              "endMs": 425
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "35",
+      "key": "wiggle",
+      "title": "俏皮",
+      "text": "发梢还在晃呢。",
+      "clips": [
+        {
+          "style": "俏皮",
+          "file": "互动/短回应/35-俏皮.wav",
+          "durationMs": 1390.0,
+          "samples": 33360,
+          "syllables": [
+            {
+              "char": "发",
+              "startMs": 85,
+              "endMs": 225
+            },
+            {
+              "char": "梢",
+              "startMs": 225,
+              "endMs": 465
+            },
+            {
+              "char": "还",
+              "startMs": 465,
+              "endMs": 635
+            },
+            {
+              "char": "在",
+              "startMs": 635,
+              "endMs": 815
+            },
+            {
+              "char": "晃",
+              "startMs": 815,
+              "endMs": 1065
+            },
+            {
+              "char": "呢",
+              "startMs": 1065,
+              "endMs": 1245
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "36",
+      "key": "surprised",
+      "title": "吃惊",
+      "text": "哈？！",
+      "clips": [
+        {
+          "style": "吃惊",
+          "file": "互动/短回应/36-吃惊.wav",
+          "durationMs": 365.0,
+          "samples": 8760,
+          "syllables": [
+            {
+              "char": "哈",
+              "startMs": 80,
+              "endMs": 220
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "37",
+      "key": "face",
+      "title": "害羞",
+      "text": "别盯着我的嘴啦！",
+      "clips": [
+        {
+          "style": "害羞",
+          "file": "互动/短回应/37-害羞.wav",
+          "durationMs": 1375.0,
+          "samples": 33000,
+          "syllables": [
+            {
+              "char": "别",
+              "startMs": 70,
+              "endMs": 280
+            },
+            {
+              "char": "盯",
+              "startMs": 280,
+              "endMs": 480
+            },
+            {
+              "char": "着",
+              "startMs": 480,
+              "endMs": 580
+            },
+            {
+              "char": "我",
+              "startMs": 580,
+              "endMs": 700
+            },
+            {
+              "char": "的",
+              "startMs": 700,
+              "endMs": 820
+            },
+            {
+              "char": "嘴",
+              "startMs": 820,
+              "endMs": 1010
+            },
+            {
+              "char": "啦",
+              "startMs": 1010,
+              "endMs": 1230
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "38",
+      "key": "relax",
+      "title": "满足",
+      "text": "我会舒服到发出呼噜声哦。",
+      "clips": [
+        {
+          "style": "满足",
+          "file": "互动/短回应/38-满足.wav",
+          "durationMs": 1990.0,
+          "samples": 47760,
+          "syllables": [
+            {
+              "char": "我",
+              "startMs": 85,
+              "endMs": 175
+            },
+            {
+              "char": "会",
+              "startMs": 175,
+              "endMs": 305
+            },
+            {
+              "char": "舒",
+              "startMs": 305,
+              "endMs": 435
+            },
+            {
+              "char": "服",
+              "startMs": 435,
+              "endMs": 615
+            },
+            {
+              "char": "到",
+              "startMs": 615,
+              "endMs": 795
+            },
+            {
+              "char": "发",
+              "startMs": 795,
+              "endMs": 935
+            },
+            {
+              "char": "出",
+              "startMs": 935,
+              "endMs": 1145
+            },
+            {
+              "char": "呼",
+              "startMs": 1145,
+              "endMs": 1275
+            },
+            {
+              "char": "噜",
+              "startMs": 1275,
+              "endMs": 1395
+            },
+            {
+              "char": "声",
+              "startMs": 1395,
+              "endMs": 1625
+            },
+            {
+              "char": "哦",
+              "startMs": 1625,
+              "endMs": 1845
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "39",
+      "key": "warn",
+      "title": "警告",
+      "text": "千万别没轻没重地狂揉！",
+      "clips": [
+        {
+          "style": "警告",
+          "file": "互动/短回应/39-警告.wav",
+          "durationMs": 2170.0,
+          "samples": 52080,
+          "syllables": [
+            {
+              "char": "千",
+              "startMs": 85,
+              "endMs": 285
+            },
+            {
+              "char": "万",
+              "startMs": 285,
+              "endMs": 445
+            },
+            {
+              "char": "别",
+              "startMs": 445,
+              "endMs": 615
+            },
+            {
+              "char": "没",
+              "startMs": 615,
+              "endMs": 805
+            },
+            {
+              "char": "轻",
+              "startMs": 805,
+              "endMs": 1045
+            },
+            {
+              "char": "没",
+              "startMs": 1045,
+              "endMs": 1175
+            },
+            {
+              "char": "重",
+              "startMs": 1175,
+              "endMs": 1355
+            },
+            {
+              "char": "地",
+              "startMs": 1355,
+              "endMs": 1595
+            },
+            {
+              "char": "狂",
+              "startMs": 1595,
+              "endMs": 1775
+            },
+            {
+              "char": "揉",
+              "startMs": 1775,
+              "endMs": 2025
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "40",
+      "key": "letgo",
+      "title": "着急",
+      "text": "放开！",
+      "clips": [
+        {
+          "style": "着急",
+          "file": "互动/短回应/40-着急.wav",
+          "durationMs": 580.0,
+          "samples": 13920,
+          "syllables": [
+            {
+              "char": "放",
+              "startMs": 85,
+              "endMs": 255
+            },
+            {
+              "char": "开",
+              "startMs": 255,
+              "endMs": 435
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "41",
+      "key": "come",
+      "title": "嘴软",
+      "text": "你回来就好。",
+      "clips": [
+        {
+          "style": "嘴软",
+          "file": "互动/短回应/41-嘴软.wav",
+          "durationMs": 1015.292,
+          "samples": 24367,
+          "syllables": [
+            {
+              "char": "你",
+              "startMs": 85,
+              "endMs": 185
+            },
+            {
+              "char": "回",
+              "startMs": 185,
+              "endMs": 335
+            },
+            {
+              "char": "来",
+              "startMs": 335,
+              "endMs": 525
+            },
+            {
+              "char": "就",
+              "startMs": 525,
+              "endMs": 635
+            },
+            {
+              "char": "好",
+              "startMs": 635,
+              "endMs": 885
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "42",
+      "key": "nap",
+      "title": "迷糊",
+      "text": "我没睡着。",
+      "clips": [
+        {
+          "style": "迷糊",
+          "file": "互动/短回应/42-迷糊.wav",
+          "durationMs": 1160.0,
+          "samples": 27840,
+          "syllables": [
+            {
+              "char": "我",
+              "startMs": 85,
+              "endMs": 265
+            },
+            {
+              "char": "没",
+              "startMs": 265,
+              "endMs": 465
+            },
+            {
+              "char": "睡",
+              "startMs": 465,
+              "endMs": 715
+            },
+            {
+              "char": "着",
+              "startMs": 715,
+              "endMs": 1015
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "43",
+      "key": "fishy",
+      "title": "疑问",
+      "text": "咦？怎么少了一条？",
+      "clips": [
+        {
+          "style": "疑问",
+          "file": "互动/短回应/43-疑问.wav",
+          "durationMs": 2175.0,
+          "samples": 52200,
+          "syllables": [
+            {
+              "char": "咦",
+              "startMs": 85,
+              "endMs": 425
+            },
+            {
+              "char": "怎",
+              "startMs": 925,
+              "endMs": 1025
+            },
+            {
+              "char": "么",
+              "startMs": 1025,
+              "endMs": 1215
+            },
+            {
+              "char": "少",
+              "startMs": 1215,
+              "endMs": 1385
+            },
+            {
+              "char": "了",
+              "startMs": 1385,
+              "endMs": 1505
+            },
+            {
+              "char": "一",
+              "startMs": 1505,
+              "endMs": 1685
+            },
+            {
+              "char": "条",
+              "startMs": 1685,
+              "endMs": 2045
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "44",
+      "key": "sigh",
+      "title": "叹气",
+      "text": "啊……",
+      "clips": [
+        {
+          "style": "叹气",
+          "file": "互动/短回应/44-叹气.wav",
+          "durationMs": 800.0,
+          "samples": 19200,
+          "syllables": [
+            {
+              "char": "啊",
+              "startMs": 65,
+              "endMs": 710
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "id": "purr",
+      "style": "猫声",
+      "file": "互动/猫声/呼噜.wav",
+      "durationMs": 1840,
+      "samples": 44160,
+      "syllables": []
+    },
+    {
+      "id": "hiss",
+      "style": "猫声",
+      "file": "互动/猫声/哈气.wav",
+      "durationMs": 760,
+      "samples": 18240,
+      "syllables": []
+    }
+  ]
+}

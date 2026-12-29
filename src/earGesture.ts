@@ -1,5 +1,6 @@
-import type {Object3D} from 'three'
+import {Mesh,Quaternion,Vector3,MathUtils,type Object3D} from 'three'
 import type {Mood} from './face'
+import type {EmotionFrame} from './emotion'
 import {clamp,mix} from './geometry'
 
 const duration={auto:.32,left:.86,right:.86,perk:2.16,back:2.65}
@@ -29,13 +30,46 @@ function twitch(t:number){
   return 0
 }
 
+// Counter-rotate the embedded part of the ear in joint space. Blend only
+// through the ear base so lining, rim and fur stay together at the tip.
+function earRoot(joint:Object3D){
+  const shell=joint.children.find(o=>o instanceof Mesh&&o.name==='猫耳') as Mesh|undefined
+  if(!shell)return ()=>{}
+  const p=shell.geometry.attributes.position,home=joint.quaternion.clone()
+  const inverse=new Quaternion(),q=new Quaternion(),v=new Vector3()
+  const base=p.array.slice(),ids:number[]=[],weights:number[]=[]
+  for(let i=0;i<p.count;i++){
+    if(p.getY(i)>.22)continue
+    ids.push(i)
+    weights.push(1-MathUtils.smoothstep(p.getY(i),-.23,.22))
+  }
+  const last=home.clone()
+  return ()=>{
+    if(last.equals(joint.quaternion))return
+    last.copy(joint.quaternion)
+    inverse.copy(last).invert().multiply(home)
+    for(let k=0;k<ids.length;k++){
+      const i=ids[k]
+      v.fromArray(base,i*3).applyQuaternion(q.identity().slerp(inverse,weights[k]))
+      p.setXYZ(i,v.x,v.y,v.z)
+    }
+    p.needsUpdate=true
+  }
+}
+
 export function earGesture(right:Object3D,left:Object3D){
   const hinges=[right,left].map(joint=>({
-    joint,home:joint.rotation.clone(),roll:0,back:0,offset:0,pitch:0,start:0,tilt:0
+    joint,root:earRoot(joint),home:joint.rotation.clone(),roll:0,back:0,offset:0,pitch:0,start:0,tilt:0,
+    cue:'auto' as EarMode,time:Infinity
   }))
   let mode:EarMode='auto',elapsed=Infinity
   function play(next:EarMode){
-    for(const h of hinges){h.start=h.offset;h.tilt=h.pitch}
+    for(const [i,h] of hinges.entries()){
+      if((next==='left'||next==='right')&&next!==(i?'left':'right')&&h.cue===(i?'left':'right'))continue
+      h.start=h.offset;h.tilt=h.pitch
+      h.cue=(next==='left'||next==='right')&&next!==(i?'left':'right')?'auto':next
+      h.time=0
+    }
     mode=next
     elapsed=0
   }
@@ -43,40 +77,60 @@ export function earGesture(right:Object3D,left:Object3D){
     mode='auto';elapsed=Infinity
     for(const h of hinges){
       h.roll=h.back=h.offset=h.pitch=h.start=h.tilt=0
+      h.cue='auto';h.time=Infinity
       h.joint.rotation.copy(h.home)
+      h.root()
     }
   }
-  function update(t:number,dt:number,mood:Mood,pet:number,live:boolean){
-    const [roll,back,bias=0]=poses[mood]
-    const follow=live?1-Math.exp(-dt*13):1
+  function update(t:number,dt:number,mood:Mood,pet:number,live:boolean,emotion?:EmotionFrame){
+    let [roll,back,bias=0]=poses[mood]
+    if(emotion){
+      const {w,amount}=emotion
+      roll=roll*(1-amount)+.405*w.开心+.095*w.好奇-.21*w.害羞-.18*w.生气-.315*w.委屈
+        -.22*w.困倦+.4*w.惊吓+.19*w.得意-.09*w.无聊+.39*w.期待
+      back=back*(1-amount)+.49*w.害羞+.52*w.生气+.72*w.委屈+.49*w.困倦+.16*w.无聊
+      bias=bias*(1-amount)+.29*w.好奇-.14*w.得意+.1*w.无聊
+    }
+    const follow=live&&!emotion?.snap?1-Math.exp(-dt*13):1
     elapsed+=dt
     if(elapsed>=duration[mode]){mode='auto';elapsed=Infinity}
-    const hold=mode==='perk'||mode==='back'
-    const release=1-ease(elapsed/(mode==='auto'?.32:.17))
     for(const [i,h] of hinges.entries()){
+      h.time+=dt
+      if(h.time>=duration[h.cue]){h.time=Infinity;h.cue='auto'}
+      const hold=h.cue==='perk'||h.cue==='back'
+      const release=1-ease(h.time/(h.cue==='auto'?.32:.17))
       const s=i?1:-1
-      h.roll=mix(h.roll,roll-s*bias,follow)
-      h.back=mix(h.back,back,follow)
+      const touch=Math.max(0,s*(emotion?.ear??0))
+      h.roll=mix(h.roll,roll-s*bias-touch,follow)
+      h.back=mix(h.back,back+touch*.78,follow)
       const idle=live?.032*Math.sin(t*4+i)*(1-h.back):0
       const base=h.roll+.22*pet+idle
       const pitch=h.back*(1-.65*pet)
       h.offset=h.start*release;h.pitch=h.tilt*release
       if(hold){
-        const up=mode==='perk'
-        const phase=elapsed-i*.028
-        const blend=ease(phase/(up?.235:.39))*(1-ease((elapsed-duration[mode]+.63)/.63))
+        const up=h.cue==='perk'
+        const phase=h.time-i*.028
+        const blend=ease(phase/(up?.235:.39))*(1-ease((h.time-duration[h.cue]+.63)/.63))
         const settle=up?.042*Math.sin(phase*15)*Math.exp(-phase*3):0
         h.offset+=((up?.43+settle:-.38)-base)*blend
         h.pitch+=((up?0:.8)-pitch)*blend
-      }else if(mode===(i?'left':'right')){
-        const wave=twitch(elapsed)
+      }else if(h.cue===(i?'left':'right')){
+        const wave=twitch(h.time)
         h.offset+=wave
         h.pitch+=.64*Math.max(0,-wave)
       }
       const lean=clamp(pitch+h.pitch,0,.83)
       h.joint.rotation.set(h.home.x-lean,h.home.y+s*.18*lean,
         h.home.z+s*clamp(base+h.offset,-.51,.5))
+      h.root()
     }
   }
-  return {play,reset,update,get active(){return Number.isFinite(elapsed)},get mode(){return mode}}
+  function track(t:number,smile:number,wide:number,frown:number){
+    for(const [i,h] of hinges.entries()){
+      const roll=.095*smile+.19*wide-.14*frown+.022*Math.sin(t*4+i)
+      h.joint.rotation.set(h.home.x-.28*frown,h.home.y,h.home.z+(i?1:-1)*roll)
+      h.root()
+    }
+  }
+  return {play,reset,update,track,get active(){return Number.isFinite(elapsed)},get mode(){return mode}}
 }

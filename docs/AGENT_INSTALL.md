@@ -4,7 +4,7 @@
   <strong>中文</strong> · <a href="AGENT_INSTALL_EN.md">English</a> · <a href="../README.md">← 返回 README</a>
 </p>
 
-本指南专为 **AI Coding Agent**（如 Antigravity、Codex、Cursor、OpenCode 等）编写，用于在本机安全、无交互地完成 **Hajimi Project** 的环境检查、依赖安装、离线网页构建与本地预览。
+本指南专为 **AI Coding Agent**（如 Antigravity、Codex、Cursor、OpenCode 等）编写，用于在本机安全、无交互地完成 **Hajimi Project** 的环境检查、依赖安装、网页构建与本地预览。
 
 ---
 
@@ -16,7 +16,7 @@
 请阅读本仓库的 docs/AGENT_INSTALL.md，按其中的标准步骤帮我完成 Hajimi Project 的本地安装、构建与测试：
 1. 先检查 Node.js（>= 20）、npm 和磁盘空间，简短汇报环境情况；
 2. 执行 npm ci、npm run build 和 npm test 验证全部通过；
-3. 告诉我离线网页 dist/Hajimi.html 的路径，并按我需要决定是否启动 npm run dev 本地预览；
+3. 返回本地单文件 dist/Hajimi.html 的路径，如需热更新再启动 npm run dev。
 4. 不要修改 blender/ 工程文件，不要改动 Git 分支，也不要自动提交或推送。
 ```
 
@@ -31,7 +31,7 @@
 ```sh
 node -v    # 需要 Node.js >= 20
 npm -v     # 需要 npm >= 10
-df -h .    # 建议预留 >= 500 MB 空闲空间（含 node_modules 与 dist 离线导出）
+df -h .    # 建议预留 >= 500 MB 空闲空间（含 node_modules 与 dist 网页资源）
 ```
 
 若本机未克隆仓库，先获取代码（本仓库不依赖 Git LFS）：
@@ -47,21 +47,15 @@ cd HajimiProject
 npm ci
 ```
 
-### Step 2 · 构建单文件离线网页
+### Step 2 · 构建本地单文件和网页版
 
 ```sh
 npm run build
 ```
 
-构建完成后，会在 `dist/` 下生成无需服务器、双击即可直接打开的离线网页：
+本地用 Chrome 直接打开 `dist/Hajimi.html`。文件已内嵌面捕模型和运行库，无需启动服务器。点击顶部「面捕」后，允许浏览器使用摄像头。
 
-| 产物 | 用途 |
-| --- | --- |
-| `dist/Hajimi.html` | 主线完整交互预览（支持动作库、25 种表情、配音口型与 `T` 切换素体/旧着装） |
-| `dist/Hajimi-Body.html` | v0.12 人台拟合素体专项预览 |
-| `dist/Hajimi-Siroino.html` | Siroino PC 等比原模 vs v0.12 人台修形对比页 |
-| `dist/Hajimi-Temples.html` | 刘海与鬓发特写预览 |
-| `dist/Hajimi-Expressions.html` | 25 种实时组合表情特写 |
+网页版输出到 `dist/publish/site/`，通过 HTTPS 或 localhost 访问，开启面捕时才从同站点加载识别资源。GitHub 使用 `npm run build:publish` 只构建网页版。Release 不附带单文件。
 
 ### Step 3 · 运行自动化验收测试
 
@@ -69,11 +63,11 @@ npm run build
 npm test
 ```
 
-> 注意：`tests/viewer.test.mjs` 会校验构建产物 `dist/Hajimi.html`，请务必先执行 `npm run build` 再运行 `npm test`。
+> 注意：`tests/viewer.test.mjs` 会校验构建产物 `dist/publish/site/`，请务必先执行 `npm run build` 再运行 `npm test`。
 
 ### Step 4 · 启动开发预览（可选）
 
-若用户需要更快的本地热更新预览（按需读取资源，不必一次性解码离线单文件）：
+若用户需要更快的本地热更新预览：
 
 ```sh
 npm run dev

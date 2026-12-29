@@ -15,14 +15,16 @@ const smooth=T.MathUtils.smoothstep
 function pose(mode:HandMode,i:number,j:number,s:number){
   const fist=mode==='fist',spread=mode==='open'
   if(i===4){
-    const [roll,turn,bend]=(fist?[[.16,-.09,.22],[0,.42,.12],[0,.29,.08]]:
+    // Oppose the thumb across the folded index and middle phalanges.
+    // The tip travels inwards only after the other digits have curled.
+    const [roll,turn,bend]=(fist?[[.43,-.322,-.111],[0,1.125,.404],[0,.691,.057]]:
       spread?[[0,-.18,-.09],[0,-.045,.01],[0,.04,.04]]:
       [[.19,.03,.03],[0,.15,.09],[0,.24,.12]])[j]
     return new T.Quaternion().setFromEuler(new T.Euler(roll,s*turn,-s*bend,'XYZ'))
   }
   const fan=(spread?[-.145,-.04,.08,.235]:fist?[-.023,-.006,.046,.098]:[-.06,-.013,.047,.125])[i]
   const curl=(spread?[[.006,.026,.018],[.012,.02,.017],[.024,.047,.031],[.04,.06,.044]]:
-    fist?[[1.055,1.11,.94],[1.075,1.12,.97],[1.04,1.09,.92],[.925,1.085,.88]]:
+    fist?[[1.17,1.42,.99],[1.20,1.44,1.01],[1.18,1.45,1.05],[1.04,1.42,1.11]]:
     [[.24,.35,.19],[.29,.43,.25],[.36,.54,.31],[.44,.59,.37]])[i][j]
   const rest=[.071,.012,-.026,-.015][i]
   return new T.Quaternion().setFromEuler(new T.Euler(0,s*(j?0:fan),-s*curl,'YXZ'))
@@ -36,22 +38,41 @@ function hand(side:Side){
     const goals=handModes.map(mode=>pose(mode,digit,segment,sign))
     return {digit,segment,goals,q:new T.Quaternion(),from:new T.Quaternion(),weight:0,start:0}
   })
-  let mode:HandMode='natural',elapsed=1,version=0
+  // A side waypoint keeps the thumb clear until the fingers have curled.
+  const clearance=new T.Quaternion().setFromEuler(new T.Euler(.145,-sign*.68,-sign*.26))
+  const tucked=new T.Quaternion().setFromEuler(new T.Euler(0,sign*.50,-sign*.135))
+  let mode:HandMode='natural',elapsed=1,version=0,releasing=false
   function play(next:HandMode){
     if(next===mode)return
     for(const j of joints){j.from.copy(j.q);j.start=j.weight}
+    // A cancelled curl should not send a still-resting thumb on a detour.
+    releasing=mode==='fist'&&joints[12].weight>0
     mode=next;elapsed=0
   }
   function update(dt:number){
     if(elapsed>=.75||dt<=0)return
     elapsed+=dt;version++
+    const closing=mode==='fist'||mode==='soft'
+    const index=handModes.indexOf(mode)
     for(const j of joints){
-      const closing=mode==='fist'||mode==='soft'
-      const delay=j.digit===4?(closing?.32:0):.018*(closing?3-j.digit:j.digit)+j.segment*.026
+      const thumb=j.digit===4
+      const goal=j.goals[index]
+      if(thumb&&(mode==='fist'||releasing)){
+        const open=j.segment===0?clearance:j.segment===1?tucked:j.goals[2]
+        const into=j.start?smooth(elapsed,0,.25):smooth(elapsed,.2,.39)
+        const out=smooth(elapsed,j.start?.32:.39,.70)
+        j.q.copy(j.start?j.from:open).slerp(open,into).slerp(goal,out)
+        j.weight=j.start+(1-j.start)*into
+        if(mode==='natural')j.weight*=1-out
+        continue
+      }
+      const delay=thumb?(closing?.32:0):
+        (releasing?.20:0)+.018*(closing?3-j.digit:j.digit)+j.segment*.026
       const t=smooth(elapsed,delay,delay+(mode==='fist'?.39:.32))
-      const goal=j.goals[handModes.indexOf(mode)]
-      if(mode==='natural')j.weight=j.start*(1-t)
-      else{
+      if(mode==='natural'){
+        j.weight=j.start*(1-t)
+        j.q.copy(j.from)
+      }else{
         j.weight=j.start+(1-j.start)*t
         j.q.copy(j.start?j.from:goal).slerp(goal,t)
       }

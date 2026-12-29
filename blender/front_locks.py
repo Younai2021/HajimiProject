@@ -492,6 +492,139 @@ def refine_pink_temple(mesh, frame):
     mesh.update()
 
 
+# Sections in portrait coordinates measured against the head GLB, aligned
+# at both pupils. The last two columns are the outside and inside heights.
+# The two edges round the cheek at different times and meet at a lifted tip.
+ROUND_TEMPLE = [
+    (.855,.161,.574,.638,.042,.017, .264,.264),
+    (.879,.166,.632,.49,.046,.022, .054,.057),
+    (.876,.148,.648,.378,.048,.022, -.12,-.103),
+    (.849,.166,.632,.345,.051,.021, -.272,-.214),
+    (.795,.217,.606,.357,.046,.019, -.389,-.30),
+    (.727,.278,.57,.40,.041,.019, -.478,-.389),
+    (.624,.36,.51,.462,.037,.015, -.531,-.46),
+    (.532,.439,.45,.51,.023,.010, -.552,-.502),
+    (.448,.501,.405,.541,.011,.006, -.552,-.523),
+    (.371,.572,.371,.572,0,0, -.533,-.533),
+]
+ROUND_CHEEK = [
+    (.712,.346,.598,.478,.012,.009, .155,.155),
+    (.704,.345,.626,.45,.021,.013, .004,.004),
+    (.693,.335,.618,.446,.02,.014, -.145,-.141),
+    (.651,.368,.588,.463,.017,.012, -.271,-.227),
+    (.596,.417,.54,.498,.014,.01, -.349,-.309),
+    (.514,.478,.48,.516,.009,.007, -.403,-.374),
+    (.421,.534,.421,.534,0,0, -.42,-.42),
+]
+
+
+# The main lock rolls across the underlock all the way to its point.
+# Keep the original root sections so the existing crossing strands sit
+# on the same arch from the part down to the brow.
+SWEEP = MAIN[:6] + [
+    (.174,-.189,.945,.195,.935,.035,.014),
+    (.073,-.16,.901,.144,.894,.028,.012),
+    (-.013,-.114,.86,.074,.864,.022,.009),
+    (-.076,-.042,.82,.073,.829,.013,.007),
+    (-.122,.062,.78,.104,.791,.008,.004),
+    (-.154,.146,.741,.146,.741,0,0),
+]
+TUCK = UNDER[:6] + [
+    (.095,-.029,.854,.161,.859,.012,.008),
+    (.004,-.031,.821,.104,.829,.01,.006),
+    (-.066,-.047,.786,.043,.80,.008,.004),
+    (-.117,-.071,.759,-.014,.774,.005,.003),
+    (-.154,-.112,.714,-.112,.714,0,0),
+]
+INNER_EDGE = INSIDE[:5] + [
+    (.284,.296,.912,.183,.947,.019,.012),
+    (.155,.274,.87,.182,.912,.016,.01),
+    (.044,.238,.829,.18,.859,.011,.006),
+    (-.039,.194,.797,.165,.81,.006,.003),
+    (-.099,.14,.767,.14,.767,0,0),
+]
+
+
+def curl_front_locks(mesh, frame, skin):
+    """Shape the head reference's overlapping tips on the original welded panels."""
+    panels = lock_panels(mesh)
+    uv = charts(mesh)
+    local = attr_values(mesh.vertices,3,'co')
+    p = transform(local, frame)
+    for side, first in [(1,5),(-1,22)]:
+        for index,sections,start in [(first+1,ROUND_TEMPLE,6/14),(first+2,ROUND_CHEEK,.4)]:
+            ids = panels[index]
+            q,t,f = uv[ids].T
+            v = (t-start)/(1-start)
+            a,b,c,d,arch,depth,outer,inner = spline(sections,v).T
+            u = (q+1)*.5
+            arc = np.maximum(0,1-q*q)
+            rise = arc*arch+f*np.sqrt(arc)*depth
+            curl = np.column_stack((side*(a+(c-a)*u+.55*rise),
+                                    outer+(inner-outer)*u,
+                                    b+(d-b)*u+.84*rise))
+            # Keep the original part, star seat and roots on both sides.
+            p[ids] += (curl-p[ids])*smooth(v,0,.32)[:,None]
+        for index,drop in [(first,.097),(first+3,.028),(first+4,.023),
+                           (2 if side>0 else 18,.074),(4 if side>0 else 20,.057)]:
+            ids = panels[index]
+            y = p[ids,1].copy()
+            p[ids,1] -= drop*smooth(-y,.04,.51)
+            p[ids,2] += .012*smooth(-y,.08,.5)
+            if index in (2,18):
+                p[ids,0] += side*.018*smooth(-y,.10,.50)
+                p[ids,2] -= .023*smooth(-y,.05,.48)
+    for i,path,side in [(33,SWEEP,1),(31,TUCK,1),(13,INNER_EDGE,1),(30,INNER_EDGE,-1)]:
+        p[panels[i]] = loft(path,uv[panels[i]],side)
+    # A fine filament follows the sweep under the main blade.
+    ids = panels[32]
+    trace = [SPLIT[0],(.32,-.19,.825,-.054,.913,.011,.006),
+             (.157,-.161,.836,-.108,.904,.009,.005),
+             (.041,-.125,.822,-.092,.837,.006,.004),
+             (-.033,-.106,.825,-.089,.839,.004,.003),
+             (-.089,-.058,.812,-.047,.819,.003,.002),
+             (-.142,.013,.779,.013,.779,0,0)]
+    p[ids] = loft(trace,uv[ids])
+    for i in (11,12,28,29):
+        ids = panels[i]
+        x,y,z = p[ids].T.copy()
+        lower = 1-smooth(y,-.06,.49)
+        if i in (11,28):
+            p[ids,0] += np.sign(x)*(.01*np.exp(-((y-.235)/.22)**2)+.021*lower)
+            p[ids,2] -= .018*lower
+            p[ids,1] -= .041*lower
+            p[ids,0] -= np.sign(x)*.04*smooth(uv[ids,0],-.57,.82)*np.exp(-((y-.122)/.13)**2)
+        else:
+            p[ids,0] += np.sign(x)*(.053*np.exp(-((y-.226)/.19)**2))
+            p[ids,0] += uv[ids,0]*np.sign(x)*(-.024*np.sin(uv[ids,1]*np.pi))
+            p[ids,0] += (.074 if i==12 else .059)*lower - .033*np.exp(-((y-.11)/.13)**2)
+            p[ids,1] -= (.01 if i==12 else .031)*lower
+    # Bring the arch towards the depth of the original head mesh. Fade
+    # the shift at the skull and the nose as their profiles differ.
+    ids = np.concatenate([panels[i] for i in (13,30,31,32,33,34,35)])
+    x,y,z = p[ids].T
+    depth = .042*smooth(z,.72,.923)*smooth(y,-.19,.015)
+    depth *= 1-smooth(y,.36,.85)
+    p[ids,2] -= depth
+    from lock_surface import transfer
+    transfer(p,panels,skin)
+    set_points(mesh.vertices,transform(p,frame.inverted()))
+    # Cool the backing strands beneath the forward roll and shade the
+    # turned edge. Keep the colour anchored in each strand's UV chart.
+    colour = mesh.color_attributes['Hajimi'].data
+    rgba = attr_values(colour,4,'color')
+    vertex = np.empty(len(mesh.loops),np.int32)
+    mesh.loops.foreach_get('vertex_index',vertex)
+    u,t = attr_values(mesh.uv_layers['UVMap'].data,2,'uv').T
+    back = np.isin(vertex,np.concatenate([panels[i] for i in (2,4,5,18,20,22)]))
+    outer = np.isin(vertex,np.concatenate([panels[6],panels[23]]))
+    shade = .36*back*smooth(t,.36,.91)
+    shade += .23*outer*(1-smooth(u,-1,-.12))*smooth(t,.40,.76)
+    rgba[:,:3] += (np.array([.144,.076,.366])-rgba[:,:3])*shade[:,None]
+    set_points(colour,rgba,'color')
+    mesh.update()
+
+
 def fit(source, objects, rig):
     obj = objects['Fringe']
     if obj.get('Hajimi temple flow') or obj.data.shape_keys:
@@ -504,7 +637,8 @@ def fit(source, objects, rig):
     try:
         frame = matrix(source.parts['Fringe']['rest']).inverted() @ CI @ obj.matrix_world
         refine_pink_temple(obj.data,frame)
-        obj['Hajimi temple flow'] = 1
+        curl_front_locks(obj.data,frame,objects['Face'].data)
+        obj['Hajimi temple flow'] = 2
     finally:
         rig.data.pose_position = pose
         bpy.context.view_layer.update()

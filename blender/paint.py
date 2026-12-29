@@ -130,7 +130,7 @@ def packed_image(path):
     return image
 
 
-def short_range_shading(source, surfaces):
+def short_range_shading(source, surfaces, *, groups=None):
     """Bake local contact shading. Use the more exposed face of thin fabric.
 
     Each moving part has its own occluders so shadows from the hand are
@@ -139,10 +139,11 @@ def short_range_shading(source, surfaces):
     axes = [Vector(v).normalized() for v in
             ((.18,-1,.35),(-.93,-.30,.26),(.44,.19,1),(-.74,.7,.67),
              (.92,.62,-.41),(.65,-.76,-.88))]
-    groups = [('Fringe','Crown','Hair','Pins','Clip','Ear.L','Ear.R'),
-              ('Skirt',),('Bodice',),('Arm.L',),('Arm.R',),('Leg.L',),('Leg.R',),('Tail',)]
-    if 'Swept' in surfaces:
-        groups.append(('Swept',))
+    if groups is None:
+        groups = [('Fringe','Crown','Hair','Pins','Clip','Ear.L','Ear.R'),
+                  ('Skirt',),('Bodice',),('Arm.L',),('Arm.R',),('Leg.L',),('Leg.R',),('Tail',)]
+        if 'Swept' in surfaces:
+            groups.append(('Swept',))
     for group in groups:
         triangles, points, n = [],[],0
         for pid in group:

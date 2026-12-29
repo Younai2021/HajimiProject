@@ -71,6 +71,25 @@ def unlit(mat,texture=None,coverage=False,jewel=False):
     tree.links.new(shader,output.inputs['Surface'])
 
 
+def split_veil(mesh):
+    # Separate just the feathered triangles for glTF. The rest of the
+    # closed fringe stays opaque, including its self-overlapping tips.
+    alpha = attr_values(mesh.color_attributes['Hajimi'].data, 4, 'color')[:, 3]
+    if not np.any(alpha < .999):
+        return
+    ids = np.empty(len(mesh.loops), dtype=np.int32)
+    mesh.loops.foreach_get('vertex_index', ids)
+    starts = np.empty(len(mesh.polygons), dtype=np.int32)
+    mesh.polygons.foreach_get('loop_start', starts)
+    selected = np.minimum.reduceat(alpha[ids], starts) < .999
+    veil = mesh.materials[0].copy()
+    veil.name = 'Fringe · Lash veil'
+    unlit(veil, coverage=True)
+    mesh.materials.append(veil)
+    mesh.polygons.foreach_set('material_index', selected.astype(np.int32)*(len(mesh.materials)-1))
+    mesh.update()
+
+
 def cover_eye(obj,rig):
     # Depth testing of transparent highlights varies by glTF viewer. At full
     # closure tuck the optical layers into the socket for a clean lash line.
@@ -155,6 +174,9 @@ def validate_glb(dest,parts,attachments,rig):
             raise RuntimeError('The sewn eyelids must write depth on '+name)
         if kind=='Spark' and not blended:
             raise RuntimeError('Missing vertex alpha on '+name)
+        if kind=='Fringe' and obj.get('Hajimi temple flow',0)>=4:
+            if not blended or len(mesh['primitives'])<2:
+                raise RuntimeError('Missing local lash transparency on the fringe')
     if textures['Face']!=textures['Lids'] or textures['Face'] & textures['Iris']:
         raise RuntimeError('Incorrect face or iris image binding')
     print('GLB contains',len(data['meshes']),'meshes,',len(joints),
@@ -192,6 +214,8 @@ def export_glb(source):
             cover_eye(obj,rig)
         texture = face if kind in ('Face','Lids') else packed_texture(obj) if kind=='Iris' else None
         unlit(obj.data.materials[0],texture,kind=='Spark')
+        if name == 'Fringe' and obj.get('Hajimi temple flow',0)>=4:
+            split_veil(obj.data)
     attachments = [o for o in scene.objects if 'hajimi_attachment' in o and not o.hide_render]
     jewels = set()
     for obj in attachments:

@@ -2,6 +2,7 @@ import * as T from 'three'
 import { colors, decode } from './buffers'
 import { makeFace } from './face'
 import { hairSpring } from './hairSpring'
+import {renderStyle,type RenderStyle} from './renderStyle'
 import { paint } from './hairPaint'
 import { hdSkin,studioClay } from './hdSkin'
 import { portrait } from './portrait'
@@ -16,7 +17,7 @@ type Node={
 }
 type Surface={
   id:string,position:string,triangles:string,color:string,
-  uv?:string,pen?:string,shapes?:Partial<Record<string,string>>,
+  uv?:string,pen?:string,coverage?:string,shapes?:Partial<Record<string,string>>,
   skinIndex?:string,skinWeight?:string,bones?:string[],grip?:unknown
   released?:{vertices:string,weights:string,bones:number[]}
 }
@@ -52,7 +53,7 @@ function hairKeys(layer:Surface,geo:T.BufferGeometry){
 
 const clothing=new Set(['Bodice','Skirt','Lining','Arm.L','Arm.R','Leg.L','Leg.R'])
 
-function restMesh(layer:Surface,base:T.MeshBasicMaterial){
+function restMesh(layer:Surface,base:T.MeshBasicMaterial,style:RenderStyle){
   const geo=new T.BufferGeometry()
   const pos=new Float32Array(decode(layer.position))
   const index=new Uint32Array(decode(layer.triangles))
@@ -63,6 +64,7 @@ function restMesh(layer:Surface,base:T.MeshBasicMaterial){
   if(layer.uv)geo.setAttribute('uv',new T.BufferAttribute(new Float32Array(decode(layer.uv)),2))
   if(layer.id==='Fringe'){
     geo.setAttribute('pen',new T.BufferAttribute(new Float32Array(decode(layer.pen!)),4))
+    if(layer.coverage)geo.setAttribute('coverage',new T.BufferAttribute(new Uint8Array(decode(layer.coverage)),1,true))
   }else if(layer.shapes&&layer.id!=='Hair'){
     geo.morphTargetsRelative=true
     geo.morphAttributes.position=Object.keys(layer.shapes).map(name=>{
@@ -73,7 +75,7 @@ function restMesh(layer:Surface,base:T.MeshBasicMaterial){
     })
   }
   const hair=layer.id==='Hair',hd=layer.id==='Body'&&layer.bones?.includes('toes.L')
-  const material=hd?hdSkin(geo):hair||layer.id==='Fringe'?paint(hair):base
+  const material=hd?hdSkin(geo):hair||layer.id==='Fringe'?paint(hair,geo.hasAttribute('coverage'),style):base
   let mesh:T.Mesh
   if(layer.bones){
     geo.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(decode(layer.skinIndex!)),4))
@@ -93,6 +95,7 @@ function restMesh(layer:Surface,base:T.MeshBasicMaterial){
 export function blenderCharacter(iris?:T.Texture,asset:SceneData=catalog,native=false){
   if(asset.schema!==3)throw new Error('Unsupported Blender scene format')
   const material=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true})
+  const style=renderStyle()
   const layers=new Map(asset.meshes.map(p=>[p.id,p]))
   const patterns=new Map<string,T.Mesh>()
   if(native){
@@ -102,7 +105,7 @@ export function blenderCharacter(iris?:T.Texture,asset:SceneData=catalog,native=
     for(const id of clothing){
       const layer=layers.get(id)!
       const {position,triangles,color,uv}=layer
-      patterns.set(id,restMesh({id,position,triangles,color,uv},material.clone()))
+      patterns.set(id,restMesh({id,position,triangles,color,uv},material.clone(),style))
       layers.delete(id)
     }
   }
@@ -119,7 +122,8 @@ export function blenderCharacter(iris?:T.Texture,asset:SceneData=catalog,native=
     if(node.part){
       const layer=layers.get(node.part)
       if(!layer)throw new Error('Missing Blender surface '+node.part)
-      const mesh=restMesh(layer,clothing.has(layer.id)?material.clone():material)
+      const surface=native&&layer.id==='Tail'?{...layer,shapes:undefined}:layer
+      const mesh=restMesh(surface,clothing.has(layer.id)?material.clone():material,style)
       if(mesh instanceof T.SkinnedMesh)skins.set(mesh,layer.bones!)
       if(layer.id==='Hair')correct=hairKeys(layer,mesh.geometry)
       obj=mesh
@@ -146,7 +150,7 @@ export function blenderCharacter(iris?:T.Texture,asset:SceneData=catalog,native=
     skin.bind(new T.Skeleton(bones))
   }
   const face=makeFace(model.getObjectByName('面部与发冠')!)
-  portrait(model,asset.portrait,iris)
+  portrait(model,asset.portrait,style,iris)
   for(const drop of asset.accessories){
     const joint=joints.get(drop.joint)
     if(!joint)throw new Error('Missing accessory joint '+drop.joint)
@@ -162,9 +166,9 @@ export function blenderCharacter(iris?:T.Texture,asset:SceneData=catalog,native=
   model.userData.blenderVersion=asset.blender
   const animation=playback(model,face,correct)
   let spring=native?undefined:hairSpring(model)
-  return {...animation,patterns,updateHair(dt:number,live:boolean,pose=0){
+  return {...animation,style,patterns,updateHair(dt:number,live:boolean,pose=0,gain=1){
     spring??=hairSpring(model)
-    spring(dt,live,pose)
+    spring(dt,live,pose,gain)
   }}
 }
 

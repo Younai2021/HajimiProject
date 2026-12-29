@@ -1,6 +1,7 @@
 import { tau } from './geometry'
 import type {Weights} from './expressionRig'
-export type Pose={w:Weights,time:number,happy:number,joy:number,wink:number,shy:number,surprise:number,closed:number,oh:number,wave:number,down:number,up:number,brushed:boolean}
+import type {EmotionFrame} from './emotion'
+export type Pose={w:Weights,time:number,happy:number,joy:number,wink:number,shy:number,surprise:number,closed:number,oh:number,wave:number,down:number,up:number,brushed:boolean,emotion?:EmotionFrame}
 
 type Ctx = CanvasRenderingContext2D
 type Pigment = string|CanvasGradient

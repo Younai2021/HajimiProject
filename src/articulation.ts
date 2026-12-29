@@ -1,9 +1,11 @@
+import {measurePitch} from './voicePerformance'
 // The authored lip contours are shared by the face, enamel and tongue. Stay
 // inside their convex hull. 招呼 and 惊讶 are *correctives* in blender/mouth.py,
 // stored relative to .76 of the smile and .64 of the rounded shape.
 export type Syllable={char:string,startMs:number,endMs:number}
 export type Recording={style:string,file:string,durationMs:number,syllables:Syllable[],url?:string}
 export type SpeechPose={
+  tongue?:number,enamel?:number,
   smile:number,round:number,greeting:number,surprise:number,shy:number,weight:number
 }
 const clamp=(x:number)=>Math.max(0,Math.min(1,x))
@@ -87,11 +89,13 @@ export function speechLevels(wav:ArrayBuffer){
     for(let i=j*width;i<Math.min(samples.length,(j+1)*width);i++)sum+=samples[i]*samples[i]
     peak=Math.max(peak,energy[j]=Math.sqrt(sum/width))
   }
-  return energy.map((_,i)=>{
+  const levels=energy.map((_,i)=>{
     let total=0
     for(let j=-4;j<=4;j++)total+=(5-Math.abs(j))*(energy[i+j]??0)
     return clamp(Math.pow(total*1.7/(25*(peak||1)),.54))
   })
+  measurePitch(samples,width*100,levels)
+  return levels
 }
 
 type Cue={ms:number,shape:Shape}
@@ -154,6 +158,13 @@ export function speechAccent(id:string,clip:Recording,ms:number){
   const amount=ease(ms/170)*ease((durationMs-ms)/190)
   let tilt=0,turn=0,nod=0,wide=0,joy=0,blink=0
   switch(id){
+    default:
+      if(!s.length)break
+      tilt=(clip.style==='疑惑'?-.095:.037)*span(0,s.length-1)
+      nod=.036*span(0,0)
+      if(clip.style==='轻笑'||clip.style==='开心')joy=.85*span(0,1)
+      if(clip.style==='叹气')blink=.95*span(0,0,300,500)
+      break
     case '01':
       wide=.36*span(0,0)
       tilt=-.051*span(3,5,295,245)
@@ -192,6 +203,47 @@ export function speechAccent(id:string,clip:Recording,ms:number){
       blink=span(0,1,220,220)
       nod=.058*span(0,1,250,270)
       tilt=-.061*span(2,4,240,270)
+      break
+    case '09':case '17':{
+      // Look away on 哼, then soften only after the pause.
+      const last=id==='09'?7:5
+      turn=-.096*span(0,last,280,460)
+      blink=.87*span(0,0,190,280)
+      joy=.9*span(last+1,s.length-1,360,300)
+      tilt=.062*joy
+      break
+    }
+    case '10':case '19':
+      wide=.72*span(0,0)
+      turn=.061*Math.sin(ms*.014)*span(1,3)
+      nod=-.046*span(1,2)
+      break
+    case '11':case '18':{
+      const pause=id==='11'?8:2
+      tilt=.082*span(pause-1,pause,300,280)
+      blink=span(pause,pause,170,200)
+      nod=.063*span(pause+1,pause+2,140,240)
+      joy=.74*span(pause+1,s.length-1)
+      break
+    }
+    case '12':case '13':case '20':
+      tilt=-.087*span(1,s.length-1,470,370)
+      joy=.65*span(s.length-3,s.length-1)
+      break
+    case '14':case '15':case '16':
+      wide=.58*span(0,2,240,330)
+      tilt=.065*span(2,s.length-1,340,370)
+      break
+    case '21':
+      blink=Math.max(.85*span(0,1,250,480),span(5,9,430,420))
+      nod=.086*span(5,9,660,390)
+      tilt=-.069*span(1,9,530,380)
+      break
+    case '22':
+      wide=.91*span(0,0,150,410)
+      nod=-.055*span(0,0)
+      joy=.95*span(1,3,260,240)
+      tilt=.086*span(4,10,340,330)
       break
   }
   return {tilt:tilt*amount*strength,turn:turn*amount*strength,nod:nod*amount*strength,

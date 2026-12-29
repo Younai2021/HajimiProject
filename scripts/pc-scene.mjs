@@ -9,6 +9,7 @@ export const pcScene={
       const scene=JSON.parse(await readFile(path,'utf8'))
       const cloth=/^(Bodice|Skirt|Lining|Arm\.[LR]|Leg\.[LR])$/
       scene.meshes=scene.meshes.filter(m=>m.id!=='Body').map(m=>{
+        if(m.id==='Tail')return {...m,shapes:undefined}
         if(!cloth.test(m.id))return m
         const {id,position,triangles,color,uv}=m
         return {id,position,triangles,color,uv}

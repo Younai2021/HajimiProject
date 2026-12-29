@@ -4,7 +4,7 @@
   <a href="AGENT_INSTALL.md">中文</a> · <strong>English</strong> · <a href="../README_EN.md">← Back to README</a>
 </p>
 
-This guide is written specifically for **AI Coding Agents** (such as Antigravity, Codex, Cursor, OpenCode, etc.) to safely inspect the local environment, install dependencies, build offline WebGL previews, and verify tests with zero guesswork.
+This guide is written specifically for **AI Coding Agents** (such as Antigravity, Codex, Cursor, OpenCode, etc.) to safely inspect the local environment, install dependencies, build WebGL previews, and verify tests with zero guesswork.
 
 ---
 
@@ -16,7 +16,7 @@ Paste this prompt directly to any local AI agent with terminal access:
 Please read docs/AGENT_INSTALL_EN.md in this repository and follow its steps to install, build, and verify Hajimi Project locally:
 1. Check Node.js (>= 20), npm, and free disk space, then report briefly;
 2. Run npm ci, npm run build, and npm test to verify everything passes;
-3. Give me the local path to dist/Hajimi.html and ask if I want you to start npm run dev for live preview;
+3. Share the path to dist/Hajimi.html. Start npm run dev if live reload is needed.
 4. Do not modify blender/ project files, switch Git branches, or commit/push automatically.
 ```
 
@@ -31,7 +31,7 @@ Please read docs/AGENT_INSTALL_EN.md in this repository and follow its steps to 
 ```sh
 node -v    # Requires Node.js >= 20
 npm -v     # Requires npm >= 10
-df -h .    # Recommend >= 500 MB free space (node_modules + offline dist builds)
+df -h .    # Recommend >= 500 MB free space (node_modules + web builds)
 ```
 
 If the repository has not been cloned yet:
@@ -47,21 +47,15 @@ cd HajimiProject
 npm ci
 ```
 
-### Step 2 · Build Standalone Offline WebGL Pages
+### Step 2 · Build the local file and web viewer
 
 ```sh
 npm run build
 ```
 
-This generates self-contained offline HTML viewers under `dist/` (no local server needed):
+Open `dist/Hajimi.html` directly in Chrome. It embeds the face tracking runtime and model and works without a server. Select 面捕 and allow camera access.
 
-| Output | Purpose |
-| --- | --- |
-| `dist/Hajimi.html` | Main interactive viewer (30 VRMA motions, 25 expressions, voice lip-sync, press `T` to toggle body/costume) |
-| `dist/Hajimi-Body.html` | v0.12 mannequin-fitted base body viewer |
-| `dist/Hajimi-Siroino.html` | Side-by-side T-pose comparison (original Siroino PC vs. v0.12 mannequin fit) |
-| `dist/Hajimi-Temples.html` | Close-up view for bangs and temple hair locks |
-| `dist/Hajimi-Expressions.html` | Showcase for all 25 real-time blended facial expressions |
+Serve `dist/publish/site/` over HTTPS or localhost. This version loads tracking resources from the same site on demand. GitHub runs `npm run build:publish` to build only the web viewer. Releases omit the standalone file.
 
 ### Step 3 · Run Verification Tests
 
@@ -69,7 +63,7 @@ This generates self-contained offline HTML viewers under `dist/` (no local serve
 npm test
 ```
 
-> Note: `tests/viewer.test.mjs` validates the generated `dist/Hajimi.html`, so always run `npm run build` before `npm test`.
+> Note: `tests/viewer.test.mjs` validates the generated `dist/publish/site/`, so always run `npm run build` before `npm test`.
 
 ### Step 4 · Start Local Dev Server (Optional)
 

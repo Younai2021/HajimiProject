@@ -1,4 +1,5 @@
 import {expressions,type Mood} from './expressionRig'
+import {reactions,type Reaction,type emotionRig} from './emotion'
 import {icon} from './icons'
 
 const originals=['smile','happy','wink','surprise','shy','closed','oh']
@@ -27,11 +28,32 @@ export function moodIcon(name:Mood){
   const d=shapes[name]
   return d?'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><path d="'+d+'"/></svg>':icon(originals[expressions.indexOf(name)])
 }
-export function expressionMenu(panel:HTMLElement,choose:(name:Mood)=>void){
+const icons:Record<Reaction,Mood>={
+  开心:'开心',好奇:'疑惑',害羞:'害羞',生气:'生气',委屈:'委屈',困倦:'困倦',惊吓:'惊讶',得意:'得意',无聊:'无语',期待:'星星眼'
+}
+type Driver=ReturnType<typeof emotionRig>
+export function expressionMenu(panel:HTMLElement,choose:(name:Mood)=>void,rig:Driver,activate:()=>void){
+  const linked=document.createElement('div')
+  linked.id='reactions'
+  linked.innerHTML=`
+    <div id="reaction-grid"></div>
+    <div class="emotion-line"><label for="emotion-level">强度</label>
+      <input type="range" id="emotion-level" min="0" max="100" value="100">
+      <output for="emotion-level">100%</output></div>
+    <div id="emotion-blend" class="emotion-line" hidden>
+      <span></span><input aria-label="第二种情绪占比" id="emotion-ratio" type="range" min="0" max="100" value="50"><output for="emotion-ratio"></output></div>
+    <div id="reaction-actions">
+      <button id="emotion-mix" title="依次选择两种情绪，再拖动混合滑杆">混合</button>
+      <button id="emotion-hold" title="保持当前情绪，关闭后自然消退">保持</button>
+      <button id="emotion-micro" title="自然眨眼、眼球微动与眉毛微表情">微动</button>
+      <button id="emotion-stop" title="平滑回到原来的微笑">恢复</button>
+    </div>
+    <div id="emotion-status" aria-live="polite"></div>`
+
   const groups=[['常用',0,7],['情绪',7,18],['特殊',18,25]] as const
   const row=document.createElement('div'),grid=document.createElement('div')
   row.className='mood-groups';grid.className='mood-grid'
-  panel.append(row,grid)
+  panel.append(row,grid,linked)
   const buttons=expressions.map(name=>{
     const b=document.createElement('button')
     b.dataset.mood=name
@@ -41,7 +63,10 @@ export function expressionMenu(panel:HTMLElement,choose:(name:Mood)=>void){
     return b
   })
   function select(group:number){
-    const [,start,end]=groups[group]
+    linked.hidden=group!==groups.length
+    grid.hidden=!linked.hidden
+    panel.classList.toggle('linked',!linked.hidden)
+    const [,start,end]=groups[group]??['',0,0]
     buttons.forEach((b,i)=>b.hidden=i<start||i>=end)
     Array.from(row.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===group)))
   }
@@ -51,8 +76,66 @@ export function expressionMenu(panel:HTMLElement,choose:(name:Mood)=>void){
     row.append(b)
   })
   select(0)
-  return (name:Mood)=>select(groups.findIndex(([,start,end])=>{
-    const i=expressions.indexOf(name)
-    return i>=start&&i<end
-  }))
+  const tab=document.createElement('button')
+  tab.textContent='联动';tab.id='reaction-tab'
+  tab.onclick=()=>select(groups.length)
+  row.append(tab)
+  const find=<E extends HTMLElement=HTMLElement>(selector:string)=>linked.querySelector<E>(selector)!
+  const mix=find('#emotion-mix'),hold=find('#emotion-hold'),micro=find<HTMLButtonElement>('#emotion-micro')
+  const level=find<HTMLInputElement>('#emotion-level'),ratio=find<HTMLInputElement>('#emotion-ratio')
+  const status=find('#emotion-status'),blend=find('#emotion-blend')
+  let combining=false,subtle=true
+  function pressed(b:HTMLElement,on:boolean){b.setAttribute('aria-pressed',String(on))}
+  const options=reactions.map(name=>{
+    const b=document.createElement('button')
+    b.dataset.reaction=name;b.innerHTML=moodIcon(icons[name])+name
+    b.onclick=()=>{
+      activate()
+      if(combining&&rig.first&&name!==rig.first)rig.play(rig.first,name)
+      else rig.play(name)
+      refresh()
+    }
+    find('#reaction-grid').append(b)
+    return b
+  })
+  function refresh(){
+    const {first,second}=rig
+    for(const b of options)pressed(b,b.dataset.reaction===first||b.dataset.reaction===second)
+    pressed(hold,rig.hold);pressed(mix,combining);pressed(micro,subtle&&!micro.disabled)
+    blend.hidden=!second
+    level.value=String(Math.round(100*rig.level))
+    ratio.value=String(Math.round(100*rig.mix))
+    level.nextElementSibling!.textContent=level.value+'%'
+    ratio.previousElementSibling!.textContent=first?first+' '+(100-ratio.valueAsNumber)+'%':''
+    ratio.nextElementSibling!.textContent=second?second+' '+ratio.value+'%':''
+    const label=second?first+' + '+second:first
+    status.textContent=combining&&!second?(first?'已选'+first+'，再选一种情绪':'依次选择两种情绪'):
+      (label??'选择情绪')+(rig.hold?' · 持续保持':' · 自然消退')
+    const button=document.getElementById('mood')!
+    button.classList.toggle('reacting',!!first)
+    button.querySelector('span')!.textContent=first??'表情'
+    button.setAttribute('aria-label',first?'表情 · '+label:'表情')
+    if(first)button.querySelector('.ic')!.outerHTML=moodIcon(icons[first])
+  }
+  mix.onclick=()=>{
+    combining=!combining
+    if(!combining&&rig.first&&rig.second){activate();rig.play(rig.first)}
+    refresh()
+  }
+  hold.onclick=()=>{rig.hold=!rig.hold;rig.extend();refresh()}
+  micro.onclick=()=>{subtle=!subtle;refresh()}
+  level.oninput=()=>{rig.level=level.valueAsNumber/100;rig.extend();refresh()}
+  ratio.oninput=()=>{rig.mix=ratio.valueAsNumber/100;rig.extend();refresh()}
+  find('#emotion-stop').onclick=()=>{activate();rig.stop();combining=false;refresh()}
+  return {
+    refresh,
+    get micro(){return subtle},
+    reduced(value:boolean){micro.disabled=value;refresh()},
+    select(name:Mood){
+      const i=expressions.indexOf(name)
+      select(groups.findIndex(([,start,end])=>i>=start&&i<end))
+      combining=false;refresh()
+    },
+    reset(){subtle=true;combining=false;refresh()}
+  }
 }

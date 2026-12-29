@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-v0.12.1-7c6cf0?style=flat-square" alt="Version v0.12.1" />
+  <img src="https://img.shields.io/badge/Version-v0.20.0-7c6cf0?style=flat-square" alt="Version v0.20.0" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT_No_Claude_(MITNC--1.0)-d946ef?style=flat-square" alt="License: MIT No Claude (MITNC-1.0)" /></a>
   <img src="https://img.shields.io/badge/Three.js-0.174-4e54c8?style=flat-square&logo=threedotjs&logoColor=white" alt="Three.js 0.174" />
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5.9" />
@@ -24,6 +24,7 @@
 
 <p align="center">
   <a href="https://younai2021.github.io/HajimiProject/"><img src="https://img.shields.io/badge/Website-%E5%9C%A8%E7%BA%BF%E4%BD%93%E9%AA%8C-6c5ce7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Website · 在线体验" /></a>
+  <a href="https://github.com/Younai2021/HajimiProject/releases/latest/download/Hajimi-macOS-arm64.dmg"><img src="docs/download.svg" alt="Download · macOS (Apple Silicon) DMG" /></a>
   <a href="docs/AGENT_INSTALL.md"><img src="https://img.shields.io/badge/Agent_%E4%B8%80%E9%94%AE%E5%AE%89%E8%A3%85-%E6%9F%A5%E7%9C%8B%E6%95%99%E7%A8%8B-7c6cf0?style=for-the-badge&logo=robotframework&logoColor=white" alt="Agent 一键安装" /></a>
 </p>
 
@@ -32,6 +33,7 @@
   <a href="https://xhslink.com/o/5hjbB25gjoH"><img src="https://img.shields.io/badge/%E5%B0%8F%E7%BA%A2%E4%B9%A6-%E5%85%B3%E6%B3%A8%E4%B8%BB%E9%A1%B5-FF2442?style=for-the-badge&logo=xiaohongshu&logoColor=white" alt="小红书" /></a>
   <a href="https://b23.tv/FSiuHPf"><img src="https://img.shields.io/badge/Bilibili-%E5%85%B3%E6%B3%A8%E4%B8%BB%E9%A1%B5-FB7299?style=for-the-badge&logo=bilibili&logoColor=white" alt="Bilibili" /></a>
   <a href="https://discord.gg/H64fMbystc"><img src="https://img.shields.io/badge/Discord-%E5%8A%A0%E5%85%A5%E9%A2%91%E9%81%93-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord" /></a>
+  <a href="https://studio.tripo3d.ai/zh/profile/louhgfdmhwiob5zks3wa"><img src="https://img.shields.io/badge/Tripo_3D-%E5%85%B3%E6%B3%A8%E4%B8%BB%E9%A1%B5-F59E0B?style=for-the-badge" alt="Tripo 3D" /></a>
 </p>
 
 <p align="center">
@@ -51,9 +53,21 @@
   <img src="docs/demo/wave.gif" width="32%" alt="哈基米微笑挥手打招呼" />
 </p>
 
+<p align="center">
+  <strong>✨ 其他 AI 角色 3D 预览</strong> · GPT 娘 · Claude 娘 · DeepSeek 娘（<a href="https://studio.tripo3d.ai/zh/profile/louhgfdmhwiob5zks3wa">Tripo 3D 主页</a>）
+</p>
+
+<p align="center">
+  <img src="docs/demo/gpt-orbit.gif" width="32%" alt="GPT 娘 3D 模型 360° 旋转预览" />
+  <img src="docs/demo/claude-orbit.gif" width="32%" alt="Claude 娘 3D 模型 360° 旋转预览" />
+  <img src="docs/demo/deepseek-orbit.gif" width="32%" alt="DeepSeek 娘 3D 模型 360° 旋转预览" />
+</p>
+
 ---
 
 ## 📰 News
+
+- **2026-12-29** · [**v0.20.0**](docs/releases/v0.20.0.md) · 首发 [macOS 预览版](desktop/README.md)，可在离线主窗口与桌宠间切换。新增五种陪伴模式、情绪混合、动作语音联动、VRMA 导入和本机面部及身体捕捉（Beta）。
 
 - **`2026-12-28` · `v0.12.1`** 上线网页版与单文件离线下载，自动校验构建产物。建模评审、参考视频和历史快照移至本地制作区。
 
@@ -81,23 +95,28 @@
 请阅读本仓库的 docs/AGENT_INSTALL.md，帮我完成 Hajimi Project 的本地部署与验证：
 1. 检查 Node.js（>= 20）与 npm 环境；
 2. 执行 npm ci、npm run build 和 npm test；
-3. 返回可直接双击打开的 dist/Hajimi.html 路径，并按需启动 npm run dev 预览。
+3. 返回本地单文件 dist/Hajimi.html 的路径，如需热更新再启动 npm run dev。
 ```
 
 > 完整执行步骤、Blender 同步命令与交互快捷键速查，请见 **[Agent 一键安装指南](docs/AGENT_INSTALL.md)**。
+
+**Apple Silicon · macOS 13 及以上**　[下载 DMG](https://github.com/Younai2021/HajimiProject/releases/latest/download/Hajimi-macOS-arm64.dmg)，打开后将 Hajimi 拖入「应用程序」。预览版使用临时签名，尚未经过 Apple 公证。
+
+macOS 用户可以在项目根目录运行 `npm run pet` 构建并启动 [Hajimi 应用](desktop/README.md)。打开时显示完整的离线角色界面。点击标题栏「桌宠模式」或关闭窗口即可切换到桌宠，点击 Dock 图标返回主窗口。菜单栏猫咪图标或右键菜单可设置鼠标互动、番茄钟和休息提醒。
 
 ---
 
 ## 🌟 核心特性
 
 - **100% Vibe Coding 打造**：本项目全流程由 AI 协同驱动完成，使用的核心 AI 工具为 **GPT 6.3 Astra**、**Nanobanana 3** 与 **Gemini Neon**。
-- **本地构建单文件预览**：基于 Three.js + MToon + esbuild 打包，双击 `dist/Hajimi.html` 即可在浏览器中完整运行，无需服务器或联网。
+- **实时面部及身体捕捉（Beta）** 用 Chrome 打开本机构建的 `dist/Hajimi.html`，或访问 HTTPS / localhost 网页。点击顶部「面捕」进入专属特写，允许摄像头访问，放松表情并正视镜头。可单独开启手指、双手、上半身或全身跟踪，重新校准、调节灵敏度和平滑度、切换镜像和预览。仅在本机识别，不采集麦克风。切到后台会关闭摄像头，按 Esc 退出并恢复原视角。
 - **人台拟合轻量化素体（v0.12）**：保留 `SiroinoSotai PC 1.0` 原拓扑（8,421 顶点 / 16,704 面 / 60 根骨骼 / 99 形态键），对照三视图人台完成肩宽、腰臀与关节比例校准。
 - **25 种实时表情与猫耳联动**：在 Blender 7 种基础表情之上实时组合眉眼、嘴型、腮红与高清动态虹膜；猫耳支持单耳轻抖、竖起、向后压耳与表情自动联动。
 - **36 条卷发导向链实时物理**：在 11 条主弹簧链基础上细化出 36 条卷发导向链（共 267 段），角色空间惯性积分（不受镜头旋转干扰），结合表面避让减少穿插。
-- **30 段 Shapeweld VRMA 动作库**：覆盖待机、问候、反应、舞蹈、移动五大类及专属「指星」「展臂」，支持 0.5×–1.5× 倍速、暂停单帧拖动与连播。
-- **预录中文配音与三维口型同步**：内置 HachiMic 合成的 8 句 × 2 种语气（活泼 / 软糯）共 16 条 WAV 与逐字时间轴，实时驱动唇形、牙齿与舌头。
+- **30 段 Shapeweld VRMA 动作库**　覆盖待机、问候、反应、舞蹈、移动五大类，另有「指星」「展臂」。支持 0.5×–1.5× 倍速、暂停拖动和连播。「问候」和「反应」中的 14 段动作默认开启「表情联动」，眉眼、嘴型、猫耳、尾巴和呆毛随动作变化。手动表情优先，选回「微笑」可恢复联动。可单独开启「动作声音」，让 14 段动作各自配合一句哈基麦录音。循环只在首遍发声，再点动作可重听。
+- **预录中文配音与三维口型同步**　「配音」提供 44 句，共 60 条人声及短音，另有呼噜和哈气两种猫声。逐字时间带动嘴唇、牙齿和舌头。在「动作」中开启「互动声音」可听到触碰回应、问候、呼噜和哈气。
 - **[宣发视频制作](video/promo/README.md)**　运行 `npm run promo` 生成 60 fps 小窗样片。支持本地录音、可选 HachiMic 配音、同步口型和可独立导出的动态字幕。
+- **[翻唱制作管线](singing/README.md)**　用 `npm run sing -- init music_demo/demo` 创建项目，支持本地或 GPU 换声、分段修音、混音和歌词时间轴导出。
 
 ---
 
@@ -105,7 +124,7 @@
 
 | 类别 | 项目名称 | 仓库链接 | 简介与关联 |
 | --- | --- | --- | --- |
-| **语音工作室** | **HachiMic（哈基麦）** | [Hajimi0721owo/HachiMic](https://github.com/Hajimi0721owo/HachiMic) | 面向 AI Agent 的本地声音工作室；本项目 16 条「预设音色1-哈基米」中文配音的合成来源 |
+| **语音工作室** | **HachiMic（哈基麦）** | [Hajimi0721owo/HachiMic](https://github.com/Hajimi0721owo/HachiMic) | 本项目使用「预设音色1-哈基米」在本地合成中文配音 |
 | **桌面宠物** | **HachiPet（哈基米桌宠）** | [Hajimi0721owo/HachiPet](https://github.com/Hajimi0721owo/HachiPet) | 哈基米主题跨平台桌面宠物开源项目（macOS / Windows，多套皮肤与小动作） |
 | **语音加速** | **qwen3-tts-turbo** | [Hajimi0721owo/qwen3-tts-turbo](https://github.com/Hajimi0721owo/qwen3-tts-turbo) | Qwen3-TTS 语音克隆加速方案（面向未来实时语音对话的候选参考） |
 | **伴侣插件** | **Hajimi Starlight** | [yuelenghan/hajimi-starlight](https://github.com/yuelenghan/hajimi-starlight) | Google Antigravity 实时伴侣桌宠与星光主题插件：6 种模型性格、14 种 Hook 动画、上下文/额度遥测与 macOS 悬浮窗 + MCP 侧边栏舞台 |
@@ -124,6 +143,7 @@
 | **小红书** | [点击访问小红书主页](https://xhslink.com/o/5hjbB25gjoH) | 角色开发日常、渲染图与进度分享 |
 | **Bilibili** | [点击访问 B 站主页](https://b23.tv/FSiuHPf) | 角色演示视频、动态更新与实机展示 |
 | **Discord** | [加入 Discord 服务器](https://discord.gg/H64fMbystc) | 社区交流、动作与技术讨论 |
+| **Tripo 3D** | [点击访问 Tripo 3D 主页](https://studio.tripo3d.ai/zh/profile/louhgfdmhwiob5zks3wa) | 3D 模型作品展示与创作者主页 |
 
 ---
 

@@ -117,7 +117,7 @@ test('Saved rear curls have independent guides along their lengths and fixed roo
   assert.ok(seen.size>40000)
 })
 
-test('Saved profile keeps both rear layers round and a broad arch above two centre tips',()=>{
+test('Saved profile keeps both rear layers round and a solid arch above the crossed centre tips',()=>{
   for(const id of ['Hair','Crown']){
     const p=unpack(id,'position')
     let extent=0
@@ -127,27 +127,42 @@ test('Saved profile keeps both rear layers round and a broad arch above two cent
     }
     assert.ok(extent>1.06&&extent<1.14,id+' upper rear radius '+extent)
   }
-  // Test the visible opening in profile. A positive skin-normal distance
-  // alone still lets a lateral fold cover the whole gap in side projection.
+  // Cut the actual triangles along the viewing ray. The recovered shell
+  // has no duplicated front/back UV strips. Check the real returns.
   const fringe=unpack('Fringe','position'),face=unpack('Face','position')
-  const low=[Infinity,Infinity],arch=[0,0]
-  for(let i=0;i<fringe.length;i+=3){
-    const x=fringe[i],y=fringe[i+1],z=fringe[i+2]
-    const side=x<0?0:1
-    if(Math.abs(x)<.16&&z>.5)low[side]=Math.min(low[side],y)
-    if(Math.abs(x)<.33&&Math.abs(y-.20)<.015&&z>.93)
-      arch[side]=Math.max(arch[side],Math.abs(x))
+  const triangles=unpack('Fringe','triangles',Uint32Array)
+  for(let i=1;i<triangles.length;i++)triangles[i]+=triangles[i-1]
+  function section(x,y){
+    const hits=[]
+    for(let i=0;i<triangles.length;i+=3){
+      const a=3*triangles[i],b=3*triangles[i+1],c=3*triangles[i+2]
+      const dx=fringe[b]-fringe[a],dy=fringe[b+1]-fringe[a+1]
+      const ex=fringe[c]-fringe[a],ey=fringe[c+1]-fringe[a+1]
+      const det=dx*ey-dy*ex
+      if(Math.abs(det)<1e-12)continue
+      const u=((x-fringe[a])*ey-(y-fringe[a+1])*ex)/det
+      const v=((y-fringe[a+1])*dx-(x-fringe[a])*dy)/det
+      if(u>=0&&v>=0&&u+v<=1)hits.push((1-u-v)*fringe[a+2]+u*fringe[b+2]+v*fringe[c+2])
+    }
+    return hits.sort((a,b)=>b-a)
   }
-  assert.ok(low.every(y=>y>-.10&&y<-.02),'both crossing tips extend below the brows and above the pupils')
-  assert.ok(arch.every(x=>x>.14),'a broad forward arch on both sides, not a single projecting tip')
-  for(const [height,minGap] of [[.05,.08],[.10,.055],[.15,.05],[.20,.045]]){
-    let skin=-Infinity,inside=Infinity
-    for(let i=0;i<face.length;i+=3)
-      if(Math.abs(face[i+1]-height)<.013)skin=Math.max(skin,face[i+2])
-    for(let i=0;i<fringe.length;i+=3)
-      if(Math.abs(fringe[i])<.33&&Math.abs(fringe[i+1]-height)<.012&&fringe[i+2]>0)
-        inside=Math.min(inside,fringe[i+2])
-    const gap=inside-skin
-    assert.ok(gap>minGap&&gap<.14,'side gap '+gap+' at '+height)
+  for(const sign of [-1,1]){
+    let low=0,tip=0
+    for(let i=0;i<fringe.length;i+=3){
+      const x=sign*fringe[i],y=fringe[i+1]
+      if(x>0&&x<.16&&fringe[i+2]>.5&&y<low){low=y;tip=x}
+    }
+    assert.ok(low>-.163&&low<-.143,'central tips at the bridge of the nose')
+    assert.ok(Math.abs(tip-(sign<0?.09:.129))<.012,'asymmetric centre sweep')
+    for(const [x,y,min,max] of [[.055,.05,.055,.105],[.055,.12,.08,.13],[.62,-.24,.045,.085],[.74,-.32,.18,.26]]){
+      const [front,back]=section(sign*x,y)
+      assert.ok(front-back>min&&front-back<max,'solid section at '+[sign*x,y,front,back])
+      if(x<.1){
+        let skin=-Infinity
+        for(let i=0;i<face.length;i+=3)
+          if(Math.abs(face[i]-sign*x)<.013&&Math.abs(face[i+1]-y)<.012)skin=Math.max(skin,face[i+2])
+        assert.ok(back-skin>.012&&back-skin<.085,'forehead clearance at '+y)
+      }
+    }
   }
 })

@@ -2,8 +2,7 @@ import { Matrix4, Vector2, type OrthographicCamera, type WebGLRenderer } from 't
 import type { inkPass } from './ink'
 import { paintSky } from './sky'
 
-// Preserve the exact live pose, glints and view, including the long-lens
-// to overhead transition. The projection only changes in its first two rows.
+// Each tile crops the live orthographic view without changing depth.
 // Bound the MSAA colour, depth and stencil buffers independently of print size.
 export function photograph(renderer:WebGLRenderer,camera:OrthographicCamera,render:ReturnType<typeof inkPass>,night:boolean,cutout:boolean){
   const {x:w,y:h}=renderer.getSize(new Vector2()),ratio=renderer.getPixelRatio()

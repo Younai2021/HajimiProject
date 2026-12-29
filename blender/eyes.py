@@ -101,6 +101,7 @@ THICKNESS = [(696,0),(701,5.3),(711,8.7),(730,12.1),(748,15.6),
 CLOSE = [(696,638),(715,634),(744,636.7),(775,640),(800,637),(811,635)]
 JOY = [(696,628),(721,618.7),(744,614.6),(769,615.1),(795,622.2),(811,631)]
 EXPRESSIONS = ['Blink','Joy','Wide','Shy','Down','Up']
+APERTURE = EXPRESSIONS + ['FollowUp','FollowDown']
 LOOK = ['Out','In','Rise','Fall','Wide','Down','Up']
 
 
@@ -128,6 +129,11 @@ def rim(x,lower,pose):
             line += -13+(at-751)*.20
         elif pose=='Up':
             line += -5-(at-751)*.187
+        elif pose in ('FollowUp','FollowDown'):
+            # The upper lid follows about half of the eight-pixel vertical
+            # gaze excursion. Leave the canthi and outer socket seam fixed.
+            lift = -3.45 if pose=='FollowUp' else 4.35
+            line += lift*(.28 if lower else 1.)*sin(pi*u)**1.4
     if pose in ('Blink','Joy'):
         line += (.038 if lower else -.038)*smooth(min(at-696.,811.-at)/.118)
     return line
@@ -183,7 +189,9 @@ def globe_surface(patch,pose):
             lo,hi = max(lo,top+4*radius),min(hi,bottom-4*radius)
             middle = max(lo+5*radius,min(hi-5*radius,crease))
             t = u*48
-            shadow = float(t>11)
+            # The existing loops follow the lid even at half blink. Feather
+            # its cast shadow over the two neighbouring rows on each side.
+            shadow = smooth((t-9.)/5.)
             if t<=4:
                 y = lerp(top,lo,t/4)
             elif t<=11:
@@ -200,7 +208,7 @@ def globe_surface(patch,pose):
             z = optics(x,y)-.198*(radius*sin(2*pi*u))**2
             shadow = .5
         edge = smooth((abs(x-754)-34)/29)
-        tint = shade('d0c6ce','fbfaf5',shadow)*(1-np.array([.026,.065,.057])*edge)
+        tint = shade('cec1d0','fffcf9',shadow)*(1-np.array([.015,.078,.063])*edge)
         return x,y,z,tint
     patch.sphere(48,64,point)
 
@@ -216,9 +224,13 @@ def iris_surface(patch,pose):
         x = cx+36.5*vx*scale
         y = cy+39.25*vy*scale
         uv = ((centre+patch.sign*vx*566)/2720,.5-vy*565/1530)
-        tint = (1.-.65*smooth((r-.913)/.087))*np.ones(3)
-        tint *= 1.-np.array([.25,.34,.20])*smooth((609-y)/27)
-        tint *= 1.+np.array([.14,.21,.18])*smooth((r-.35)/.47)*smooth((y-618)/26)
+        # Soften the limbal ring into the painted atlas. Keep a jewel-like
+        # lower crescent and a softly shaded pupil under the top lashes.
+        tint = (1.-.57*smooth((r-.862)/.138))*np.ones(3)
+        tint *= 1.-np.array([.24,.35,.18])*smooth((613-y)/28)
+        tint *= 1.+np.array([.11,.19,.16])*smooth((r-.35)/.47)*smooth((y-618)/26)
+        band = smooth((r-.54)/.23)*(1.-smooth((r-.83)/.15))*smooth((vy-.22)/.55)
+        tint += band*np.array([.11,.20,.14])
         return x,y,optics(x,y)+.0048+.0016*(1-r*r)+.00145*(pose=='Wide'),tint,uv
     patch.disc(96,20,iris)
 
@@ -232,9 +244,9 @@ def gaze(pose):
 def light_surface(patch,pose):
     cx,cy,scale = gaze(pose)
     for i,(dx,dy,w,h,tilt,tone) in enumerate([
-        (-1.,-22.75,26.8,10.76,-.13,'ad92d2'),(-10.4,-19.1,16.1,6.8,-.36,'ffb8d2'),
-        (-.45,-19.5,5.36,5.66,.1,'fffffe'),(-8.5,-16.9,.95,.89,0,'ffede9'),
-        (30.55,20.4,6.1,3.06,.29,'fffefa'),(-25.,18.5,1.36,2.26,.68,'fff8e0'),
+        (-1.,-22.75,26.8,9.9,-.13,'ad92d2'),(-10.4,-19.1,16.1,6.8,-.36,'ffb8d2'),
+        (-.45,-19.5,5.1,5.46,.1,'fffffe'),(-8.5,-16.9,1.18,1.13,0,'ffede9'),
+        (29.25,19.6,4.55,2.04,.29,'fffefa'),(-25.,18.5,1.28,2.1,.68,'fff8e0'),
         (21.2,-10.,1.08,3.83,.17,'fffff1'),(21.2,-10.,1.18,3.76,1.74,'fffde6'),
         (-15.,24.2,.64,2.08,-.46,'ffffff'),(-15.,24.2,.55,1.95,1.11,'fffde6')]):
         # The reflection moves a little less than the pupil when following the pointer.
@@ -244,10 +256,10 @@ def light_surface(patch,pose):
             x = 750.2+.89*(cx-750.2)+patch.sign*(dx*scale+a*cos(tilt)-b*sin(tilt))
             y = 620.1+.89*(cy-620.1)+dy*scale+a*sin(tilt)+b*cos(tilt)
             if i<2:
-                alpha = [.26,.085][i]*smooth((1.-v)/.16)
+                alpha = [.176,.095][i]*smooth((1.-v)/.35)
                 y += 2.6*(1.-(a/w)**2) if i==1 else 6.3*(a/w)**2
             else:
-                alpha = 1. if i<6 else .81*smooth((1.-v)/.95)
+                alpha = (1. if i<4 else .84) if i<6 else .81*smooth((1.-v)/.95)
             return x,y,optics(x,y)+(.007+.0008*min(2,i))+.00145*(pose=='Wide'),rgb(tone),alpha
         patch.disc(48 if i<2 else 20,5 if i<2 else 3,glint)
 
@@ -292,7 +304,9 @@ def lashes_surface(patch,pose):
         sheen = max(0.,1.-abs(v-.66+.102*sin(u*11))*6.6)*max(0.,1.-abs(u-.48)*4.6)
         sheen += max(0.,1.-abs(v-.42+.072*sin(u*14))*11)*max(0.,1.-abs(u-.51)*7.6)*.38
         tint = lerp(tint,rgb('3d1323'),.32*(1-v))
-        return x,y,z,lerp(tint,rgb('f7b69b'),.30*sheen)
+        # Narrow warm glint and a violet lower edge continue into the wing.
+        tint = lerp(tint,rgb('642845'),.19*(1-v)*sin(pi*u))
+        return x,y,z,lerp(tint,rgb('ffb69b'),.42*sheen)
     patch.grid(82,14,ribbon,reverse=True,tips=(0,))
 
     def sweep(u,v):
@@ -523,9 +537,9 @@ def build_eyes(source,head,rig,owner,atlas):
     layers,materials = {},[]
     for side,sign in [('L',1),('R',-1)]:
         for name,label,fn,poses in [
-                ('Eyeball','眼球',globe_surface,EXPRESSIONS),('Iris','虹膜',iris_surface,LOOK),
-                ('Spark','角膜高光',light_surface,LOOK),('Lids','眼睑',lid_surface,EXPRESSIONS),
-                ('Lashes','睫毛',lashes_surface,EXPRESSIONS),('Brows','眉毛',brow_surface,EXPRESSIONS)]:
+                ('Eyeball','眼球',globe_surface,APERTURE),('Iris','虹膜',iris_surface,LOOK),
+                ('Spark','角膜高光',light_surface,LOOK),('Lids','眼睑',lid_surface,APERTURE),
+                ('Lashes','睫毛',lashes_surface,APERTURE),('Brows','眉毛',brow_surface,EXPRESSIONS)]:
             pid = name+'.'+side
             patch = Patch(sign)
             fn(patch,'Basis')

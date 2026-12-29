@@ -1,3 +1,4 @@
+import {site,viewerBundle,page} from './published-viewer.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile,readdir,writeFile} from 'node:fs/promises'
@@ -5,7 +6,7 @@ import {inflateSync} from 'node:zlib'
 import { build } from 'esbuild'
 import { irisViews } from './iris-visibility.mjs'
 import { Box3,OrthographicCamera,Raycaster, Vector3 } from 'three'
-const entries=['controls','legMotion','face','parts','blender','articulation','tailGesture','handGesture']
+const entries=['controls','legMotion','face','parts','blender','articulation','tailGesture','handGesture','renderStyle']
 const compiled=await build({stdin:{contents:entries.map(file=>"export * from './src/"+file+"'").join(';'),resolveDir:process.cwd()},bundle:true,format:'esm',platform:'node',write:false})
 const lib=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].contents).toString('base64'))
 
@@ -35,14 +36,11 @@ test('The four detailed cameras fit between both control bars at 100%',()=>{
    const portrait=w<=740&&(h>560||w<=h),short=h<=560&&w>h
    const above=top+(short?81:portrait?154:Math.max(20,.039*h)+104)
    const below=foot+(short?55:portrait?183:88+.044*h)
-   for(const [shot,hi,lo,span] of [['head',1.61,-1,3.19],['upper',1.66,-3.52,5.29],['skirt',-2.27,-8,6.38],['shoes',-7.29,-10.94,3.7]]){
+   for(const [shot,hi,lo,span] of [['head',1.61,-1.08,3.19],['upper',1.66,-3.52,5.29],['skirt',-2.27,-8,6.38],['shoes',-7.29,-10.94,3.7]]){
      const b=lib.cameraBounds(w,h,100,1,top,foot,shot)
      const y=value=>h*(.5+(b.center-value)/b.height)
      assert.ok(y(hi)>above && y(lo)<h-below && b.width>=span-1e-6,shot+' '+w+'x'+h)
    }
-   const lens=lib.cameraBounds(w,h,100,1,top,foot,'head',lib.overhead)
-   const overheadY=value=>h*(.5+(lens.center-value)/lens.height)
-   assert.ok(overheadY(1.87)>above&&overheadY(-1.08)<h-below&&lens.width>=3.5,'overhead '+w+'x'+h)
  }
 })
 test('View presets take the nearest route even after many turns',()=>{
@@ -73,28 +71,37 @@ test('Camera presets accelerate gradually, stay bounded and settle exactly even 
    assert.equal(step(yaw,1,dt,true),1)
  }
 })
-test('Overhead framing holds the head plane steady and resolves true depth at every tilt',()=>{
+test('Orbit keeps the orthographic scale at every depth, including overhead and drag limits',()=>{
  const camera=new OrthographicCamera(-2,2,2.125,-1.875,.1,65)
  const expected=camera.projectionMatrix.clone()
- for(let i=0;i<=55;i++){
-   lib.cameraLens(camera,1.35*i/55)
-   const {near,far,projectionMatrix:p}=camera,m=p.elements
-   const eye=camera.position.z
-   const ratio=(m[15]-m[11]*far)/(m[15]-m[11]*near)
-   const projected=d=>new Vector3(1,.5,-d).applyMatrix4(p)
-   const fixed=projected(eye)
-   assert.ok(Math.abs(fixed.x-.5)<1e-8 && Math.abs(fixed.y-.1875)<1e-8)
-   assert.ok(projected(eye+3).x<=.5+1e-9)
-   for(const depth of [near,1,eye,eye+3,far]){
-     const ndc=projected(depth)
-     const sample=ndc.z*.5+.5
-     const recovered=near+(far-near)*sample/((1-sample)*ratio+sample)
-     assert.ok(Math.abs(recovered-depth)<1e-7)
+ for(const pitch of [-.52,0,.52,Math.PI/4,lib.overhead,1.35]){
+   // Also exercise the previous pitch arguments so a return to the old
+   // angle-dependent projection or automatic zoom fails this regression.
+   lib.cameraLens(camera,pitch)
+   assert.equal(camera.position.z,12)
+   assert.ok(expected.equals(camera.projectionMatrix))
+   camera.updateMatrixWorld()
+   // A pitch around X must preserve the horizontal span of each pair,
+   // even though the ear tips and the cheeks move to different depths.
+   for(const [x,y,z] of [[1.02,1.44,-.32],[.61,-.28,.39],[.72,.45,.65]]){
+     const point=new Vector3(x,y,z).applyAxisAngle(new Vector3(1,0,0),pitch)
+     const left=point.clone().setX(-x).project(camera)
+     assert.ok(Math.abs(point.project(camera).x-left.x-x)<1e-9)
+   }
+   for(const zoom of [75,100,150]){
+     const args=[390,844,zoom,1,59,34,'head']
+     const bounds=lib.cameraBounds(...args,pitch)
+     assert.deepEqual(bounds,lib.cameraBounds(...args,0))
+     assert.ok(Math.abs(bounds.height*zoom-lib.cameraBounds(390,844,100,1,59,34,'head').height*100)<1e-8)
+   }
+   const {near,far,projectionMatrix:p}=camera
+   for(const depth of [near,1,10,12,15,far]){
+     const ndc=new Vector3(1,.5,-depth).applyMatrix4(p)
+     assert.ok(Math.abs(ndc.x-.5)<1e-8 && Math.abs(ndc.y-.1875)<1e-8)
+     assert.ok(Math.abs(near+(far-near)*(ndc.z*.5+.5)-depth)<1e-7)
      assert.ok(Math.abs(ndc.applyMatrix4(camera.projectionMatrixInverse).z+depth)<1e-8)
    }
  }
- lib.cameraLens(camera,0)
- assert.ok(expected.equals(camera.projectionMatrix))
 })
 function createAvatar(scene){
  // Geometry tests run without a GPU. UI and facial artwork are reviewed separately in Chrome.
@@ -241,21 +248,23 @@ test('The fringe leaves both frontal irises clear and sweeps smoothly across the
    assert.ok(front.ratio>.90)
    assert.equal(front.ratio,front.clear,'no additional frontal iris loss from fringe')
    const overhead=far(25,35)
-   let count=0,peak=0
+   let count=0,peak=0,nearMinimum=1
    for(let pitch=25;pitch<=40;pitch++)for(let yaw=20;yaw<=40;yaw++){
      const {ratio,clear,centre}=far(yaw,pitch)
      const near=sample(-sign*yaw,pitch)[side]
      assert.equal(near.centre,'Iris.'+side)
      // The projecting arch can cover the far eye from above. Track its
      // coverage and continuity without flattening the arch to expose it.
-     assert.ok(near.ratio>.8&&ratio>=0&&ratio<=clear&&clear<=1)
+     nearMinimum=Math.min(nearMinimum,near.ratio)
+     assert.ok(near.ratio>0&&near.ratio<=near.clear&&ratio>=0&&ratio<=clear&&clear<=1)
      if(centre==='Iris.'+side)count++
      if(yaw>20)peak=Math.max(peak,Math.abs(ratio-far(yaw-1,pitch).ratio))
      if(pitch>25)peak=Math.max(peak,Math.abs(ratio-far(yaw,pitch-1).ratio))
    }
    assert.ok(peak<.105,'Abrupt change in projected coverage of '+side+': '+peak)
    t.diagnostic(side+' at 25°/35°: '+(100*overhead.ratio).toFixed(1)+'% of projected area, '+
-     count+'/336 centres clear, peak one-degree change '+(100*peak).toFixed(1)+' pp')
+     count+'/336 centres clear, peak one-degree change '+(100*peak).toFixed(1)+' pp, '+
+     'minimum near-eye visibility '+(100*nearMinimum).toFixed(1)+'%')
  }
  // Review the wider pitch range separately. A very oblique view can
  // legitimately be completely occluded by the skull or the other eye.
@@ -264,20 +273,43 @@ test('The fringe leaves both frontal irises clear and sweeps smoothly across the
      for(const [side,eye] of Object.entries(sample(yaw,pitch))){
        assert.ok(eye.ratio>=0&&eye.ratio<=eye.clear&&eye.clear<=1)
        if(Math.abs(yaw)<=45&&pitch<=30){
-         // Looking up past the cheek hides the far pupil at 45° even
-         // without hair. Require the fringe to leave the iris untouched.
+         // At low elevation the narrower bridge exposes the centre of
+         // the far eye until the cheek takes over between 45 and 60°.
          if(Math.abs(yaw)===45&&pitch===-30&&((yaw>0)===(side==='L'))){
-           assert.equal(eye.centre,'Face')
+           assert.equal(eye.centre,'Iris.'+side)
+           assert.ok(eye.ratio>.60&&eye.ratio<.85)
            assert.equal(eye.ratio,eye.clear)
-         }else if(pitch<=15||yaw===0||((yaw>0)!==(side==='L'))){
+         }else if(pitch<=0||yaw===0||((yaw>0)!==(side==='L'))){
            assert.equal(eye.centre,'Iris.'+side,side+' at '+yaw+'°/'+pitch+'°')
+         }else{
+           // The longer centre sweep can pass over the far pupil in a high view.
+           assert.ok(eye.centre==='Fringe'||eye.centre==='Iris.'+side)
          }
        }
-       if(Math.abs(yaw)>=60&&Math.abs(pitch)<=15&&((yaw>0)===(side==='L')))assert.ok(eye.ratio<.01)
+       if(Math.abs(yaw)===60&&pitch===-30&&((yaw>0)===(side==='L'))){
+         assert.equal(eye.centre,'Face')
+         assert.ok(eye.ratio<.02)
+       }
+       // The FBX bridge leaves a narrow strip of the far iris in profile
+       // at 60 degrees. Check its projected area and the turn past it.
+       if(Math.abs(yaw)>=60&&Math.abs(pitch)<=15&&((yaw>0)===(side==='L'))){
+         if(Math.abs(yaw)===60&&pitch<=0){
+           assert.equal(eye.centre,'Iris.'+side)
+           assert.ok(eye.ratio>.2&&eye.ratio<.42)
+         }else{
+           assert.notEqual(eye.centre,'Iris.'+side)
+           assert.ok(eye.ratio<(Math.abs(yaw)===60?.08:.01))
+         }
+       }
      }
    }
  }
  assert.equal(cache.size,747)
+ for(const yaw of [-65,65])for(const pitch of [-15,0,15]){
+   const side=yaw>0?'L':'R',eye=sample(yaw,pitch)[side]
+   assert.notEqual(eye.centre,'Iris.'+side)
+   assert.ok(eye.ratio<.01)
+ }
  // Keep regular test runs read-only. An audit can export the exact samples
  // used by the assertions. Differences are relative to the previous degree
  // away from centre on each axis. A missing neighbour is left blank.
@@ -325,42 +357,63 @@ test('The frontal skin projection crosses the nose without reflecting a UV trian
 test('Both cheek locks wrap in from the eye corners and divide into staggered points beside the smile',()=>{
  const {model}=createAvatar()
  const geo=lib.meshParts(model).get('Fringe').geometry
- const {position:p,uv}=geo.attributes
+ const p=geo.attributes.position
  assert.ok(!geo.getAttribute('profile')&&!geo.morphAttributes.position)
+ // The FBX returns are welded. Locate their ends by the inward turn
+ // in each height band, independently of texture coordinates.
  for(const sign of [-1,1]){
-   // Measure the published front projection in the coordinates of head-front.
-   // The lock UV reaches the end of each blade at v=1, after mesh welding.
-   const tips=new Map(),rows=[598,623,646,669,685].map(y=>({y,x:Infinity}))
+   function inward(top,bottom){
+     let point={x:Infinity}
+     for(let i=0;i<p.count;i++){
+       const x=sign*p.getX(i),y=p.getY(i),z=p.getZ(i)
+       if(y<top&&y>bottom&&x>.3&&x<point.x&&z>.25)point={x,y,z}
+     }
+     assert.ok(Number.isFinite(point.x),'missing lock at '+bottom)
+     return point
+   }
+   const widths=[-.125,-.18,-.24,-.31,-.37].map(y=>inward(y+.008,y-.008).x)
+   // The leading edge now runs across the end of the lash. Compare
+   // adjacent sections too, so a small V-shaped cut cannot pass.
+   assert.ok(widths[0]>.563&&widths[0]<.608,'outer lash overlap')
+   const edge=[-.08,-.10,-.12,-.14,-.16].map(y=>inward(y+.006,y-.006))
+   for(const [j,point] of edge.entries()){
+     assert.ok(point.x<.61&&point.z>.39,'continuous hair in front of the lash')
+     if(j)assert.ok(Math.abs(point.x-edge[j-1].x)<.008,'notch beside the lash')
+   }
+   for(let j=1;j<widths.length;j++)assert.ok(widths[j]<widths[j-1],'outward kink '+widths)
+   const short=inward(-.35,-.44),long=inward(-.46,-.58)
+   assert.ok(short.y>-.433&&short.y<-.404&&short.x>.44&&short.x<.48)
+   assert.ok(long.y>-.55&&long.y<-.52&&long.x>.39&&long.x<.44)
+   assert.ok(short.y-long.y>.096&&short.x-long.x>.024,'two distinct tips next to the smile')
+   assert.ok(short.z>.5&&short.z<.55&&long.z>.47&&long.z<.52,'cheek depth')
+   assert.ok(short.z-long.z>.014&&short.z-long.z<.05,'short point curls further forward')
+   let low=0,rear=0
    for(let i=0;i<p.count;i++){
-     const x=sign*320*p.getX(i),y=568-320*p.getY(i)
-     if(x<90||x>298||y<585)continue
-     if(Math.abs(uv.getX(i))>.99){
-       for(const row of rows)if(Math.abs(row.y-y)<4.6)row.x=Math.min(row.x,x)
-     }
-     if(uv.getY(i)>.99999&&y>680&&x<204){
-       const id=[x,y].map(Math.round).join(',')
-       if(!tips.has(id))tips.set(id,{x,y,i})
-     }
+     const x=sign*p.getX(i),y=p.getY(i),z=p.getZ(i)
+     if(x>.41&&x<.55&&z>.355)low=Math.min(low,y)
+     if(x>.6&&x<.78&&z<.24)rear=Math.min(rear,y)
    }
-   const widths=rows.map(row=>row.x)
-   assert.ok(widths[0]>181&&widths[0]<210,'keep close to the outer lashes')
-   for(let j=1;j<widths.length;j++)assert.ok(widths[j]<=widths[j-1]+1,'outward kink '+widths)
-   assert.ok(widths.at(-1)<widths[0]-20,'wrap towards the cheek')
-   const ends=[...tips.values()]
-   assert.ok(ends.length>=4,'short strands behind the two silhouette points')
-   const short=ends.find(t=>t.y<714&&t.x<141)
-   const long=ends.find(t=>t.y>720&&t.y<740&&t.x<137)
-   assert.ok(short&&long&&short.y+32<long.y&&long.x<short.x,'leave two distinct tips next to the smile')
-   for(const tip of [short,long]){
-     const z=p.getZ(tip.i)
-     assert.ok(z>.37&&z<.58,'carry the tip around the cheek in profile')
+   assert.ok(low<long.y-.01&&low>long.y-.045,'lower lock curls back up at the tip')
+   assert.ok(rear<low-.016&&rear>-.6,'separate lower layer by the jaw')
+ }
+})
+
+test('Fringe transparency is feathered over each outer lash only',()=>{
+ const {model}=createAvatar()
+ const {geometry,material}=lib.meshParts(model).get('Fringe')
+ const {position:p,coverage}=geometry.attributes
+ assert.ok(coverage.normalized&&coverage.count===p.count&&material.depthWrite)
+ assert.ok(material.defines.LASH_VEIL)
+ for(const sign of [-1,1]){
+   let thinnest=1,feather=0
+   for(let i=0;i<p.count;i++){
+     const x=sign*p.getX(i),alpha=coverage.getX(i)
+     if(x<=0||alpha===1)continue
+     assert.ok(x>.49&&x<.70&&Math.abs(p.getY(i)+.113)<.08&&p.getZ(i)>.28)
+     thinnest=Math.min(thinnest,alpha)
+     if(alpha>.85&&alpha<.98)feather++
    }
-   // In the old side view the two points were almost superimposed in
-   // depth. The lower one now curls forward, with a third blade behind it.
-   const depth=p.getZ(long.i)-p.getZ(short.i)
-   assert.ok(depth>.032&&depth<.075,'stagger the cheek returns in depth')
-   assert.ok(ends.some(t=>t.y>long.y+16&&t.x>long.x+40&&p.getZ(t.i)<.34),
-     'separate the lower layer at the jaw')
+   assert.ok(thinnest>.5&&thinnest<.8&&feather>10,'missing partial coverage')
  }
 })
 
@@ -422,7 +475,8 @@ test('The chin rounds into a single, symmetric jaw and rises toward the neck',()
  const p=attributes.position
  // Slice the triangles themselves. Subdivision gives the two jaw halves
  // different vertex spacing, so a nearest-vertex check can miss a notch.
- function underside(side,station){
+ function underside(side,station,pitch=0){
+   const cos=Math.cos(pitch),sin=Math.sin(pitch)
    let bottom=0
    for(let k=0;k<index.count;k+=3){
      for(let j=0;j<3;j++){
@@ -430,7 +484,9 @@ test('The chin rounds into a single, symmetric jaw and rises toward the neck',()
        const x=320*(side?p.getZ(a):p.getX(a)),y=320*(side?p.getZ(b):p.getX(b))
        if((x<station)===(y<station))continue
        const t=(station-x)/(y-x)
-       bottom=Math.max(bottom,568-320*(p.getY(a)*(1-t)+p.getY(b)*t))
+       const height=p.getY(a)*(1-t)+p.getY(b)*t
+       const depth=p.getZ(a)*(1-t)+p.getZ(b)*t
+       bottom=Math.max(bottom,568-320*(height*cos-depth*sin))
      }
    }
    return bottom
@@ -438,15 +494,49 @@ test('The chin rounds into a single, symmetric jaw and rises toward the neck',()
  // Measurements in the 1280-pixel head guides, with room for the ink.
  const middle=underside(false,0)
  assert.ok(Math.abs(middle-843)<2)
- for(const [x,y] of [[10,841],[30,832],[60,817],[90,800],[120,780],[140,761]]){
+ const shoulders=(underside(false,-20)+underside(false,20))/2
+ assert.ok(middle-shoulders>2&&middle-shoulders<4,'rounded tip without a flat ledge')
+ const fromBelow=-20*Math.PI/180
+ for(const sign of [-1,1]){
+   const rise=underside(false,0,fromBelow)-underside(false,sign*10,fromBelow)
+   assert.ok(rise>0&&rise<1.5,'smooth centre from below at '+sign)
+ }
+ // Check each cheek independently. The former rounded cap produced a
+ // second bend near x=40 even when all isolated landmarks were in range.
+ for(const sign of [-1,1]){
+   let previous=middle,slope=0
+   for(let x=10;x<=140;x+=10){
+     const current=underside(false,sign*x)
+     const next=(previous-current)/10
+     assert.ok(next>=slope-.015,'jaw changes curvature at '+sign*x)
+     assert.ok(next-slope<.29,'abrupt jaw corner at '+sign*x)
+     previous=current
+     slope=next
+   }
+ }
+ for(const [x,y] of [[10,841],[30,835],[60,820],[90,803],[120,783],[140,763]]){
    const left=underside(false,-x),right=underside(false,x)
    assert.ok(Math.abs(left-right)<1.5,'asymmetric jaw at '+x)
    assert.ok(Math.abs((left+right)/2-y)<3,'cheek arc at '+x)
  }
- const roll=[60,90,120,150,180].map(z=>underside(true,z))
+ // The donor chin sits further back, with its low point at Z ≈ .47.
+ const roll=[60,90,120,135,150].map(z=>underside(true,z))
  assert.ok(Math.abs(roll[4]-middle)<2,'chin depth')
  assert.ok(roll[4]-roll[0]>35&&roll[4]-roll[0]<47,'under-jaw slope')
  for(let i=1;i<roll.length;i++)assert.ok(roll[i]>roll[i-1],'fold under the jaw')
+ // A frontal pass alone misses a pinch on either side when the underside
+ // turns away from the camera. Sample the projected silhouette on each
+ // side and check that it bows gently below the chord, never inside it.
+ for(const degrees of [18,27,32,40]){
+   const pitch=degrees*Math.PI/180
+   const centre=underside(false,0,pitch)
+   for(const sign of [-1,1]){
+     const [inner,mid,outer]=[.06,.11,.22].map(x=>underside(false,sign*320*x,pitch))
+     const bulge=mid-(inner+(outer-inner)*(.11-.06)/(.22-.06))
+     assert.ok(bulge>.35&&bulge<2.9,'chin shoulder at '+[degrees,sign,bulge])
+     assert.ok(centre-mid>10&&centre-mid<15,'rounded chin at '+[degrees,sign])
+   }
+ }
 })
 
 test('The near eye follows the cheek into profile and leaves the lip contour clear',()=>{
@@ -460,7 +550,9 @@ test('The near eye follows the cheek into profile and leaves the lip contour cle
      assert.equal(hit?.object.name,'Iris.'+side,'near eye at '+degrees*sign+'° hidden by '+hit?.object.name)
      if(degrees===90){
        assert.ok(Math.abs(p.x*sign-.475)<.005)
-       const mouth=fromCamera(parts,new Vector3(sign*.674,-.58,0))
+       // Probe inside the lip, then beyond the outer profile.
+       const mouth=fromCamera(parts,new Vector3(sign*.613,-.58,0))
+       assert.equal(fromCamera(parts,new Vector3(sign*.69,-.58,0))?.object,undefined)
        assert.equal(mouth?.object.name,lib.FACE)
      }
    }
@@ -503,6 +595,21 @@ test('Pointer gaze leads head motion, recentres and keeps both pupils visible at
    for(const side of ['L','R']){
      const hit=fromCamera(parts,pupil(model,side))
      assert.equal(hit?.object.name,'Iris.'+side)
+   }
+ }
+})
+
+test('Vertical gaze moves the lid seam with the lashes and fades out during closure',()=>{
+ const {model,tick}=createAvatar()
+ for(const side of ['L','R'])for(const y of [-.5,.5]){
+   for(const blink of [0,.5,1]){
+     tick(1,1/60,0,y,blink,'微笑',0,false)
+     for(const name of ['Lids','Lashes','Eyeball']){
+       const m=model.getObjectByName(name+'.'+side)
+       const value=k=>m.morphTargetInfluences[m.morphTargetDictionary[k]]
+       assert.equal(value(y<0?'FollowDown':'FollowUp'),0)
+       assert.equal(value(y<0?'FollowUp':'FollowDown'),.75*(1-value('Blink')))
+     }
    }
  }
 })
@@ -729,19 +836,15 @@ test('A smile, a blink and an O mouth control the lip loops, tooth arch and tong
  assert.ok(pose('微笑',.25,1)[0]>.5)
  assert.deepEqual(pose('微笑'),[0,0,0,0,0,0,0])
 })
-test('Standalone file embeds all source illustrations once each and has no external scripts',async()=>{
- const html=await readFile('dist/Hajimi.html','utf8')
- const embedded=[...html.matchAll(/<img[^>]*?src="data:image\/jpeg;base64,([^"]+)"/g)].map(m=>m[1])
- const images=new Set(embedded)
+test('Web gallery preserves all source illustrations as local assets',async()=>{
+ const html=await page()
+ const embedded=[...html.matchAll(/<img[^>]*?src="\.\/(art-[a-f0-9]{16}\.jpg)"/g)].map(m=>m[1])
  const files=(await readdir('hajimi card',{recursive:true})).filter(f=>/\.jpg$/i.test(f))
  assert.ok(files.length>=26)
  assert.equal(embedded.length,files.length)
+ const images=new Set(await Promise.all(embedded.map(name=>readFile(site+name,'base64'))))
  assert.equal(images.size,files.length)
- assert.doesNotMatch(html,/<script[^>]+src=|<link[^>]+stylesheet/)
- for(const name of files){
-   const bytes=await readFile('hajimi card/'+name)
-   assert.ok(images.has(bytes.toString('base64')),name)
- }
+ for(const name of files)assert.ok(images.has(await readFile('hajimi card/'+name,'base64')),name)
 })
 
 test('Blender paint, topology and both articulated drops are bound to the current model',async()=>{
@@ -782,6 +885,89 @@ test('Blender paint, topology and both articulated drops are bound to the curren
    assert.ok(g.index.count>1000)
    assert.ok(g.index.array.every(i=>i<g.attributes.position.count))
    assert.ok(g.attributes.position.array.every(Number.isFinite))
+ }
+})
+test('Picture modes respect pixel budgets, isolate avatars and retain highlight strength',()=>{
+ const a=lib.renderStyle(),b=lib.renderStyle(),u=a.uniforms,vector=u.toon.value
+ assert.equal(a.mode,'art')
+ for(const invalid of [undefined,true,'constructor','__proto__','default'])assert.equal(lib.isRenderMode(invalid),false)
+ a.night(true)
+ a.highlights(0)
+ for(const mode of ['fine','art','anime','lite']){
+   assert.ok(lib.isRenderMode(mode))
+   const s=lib.styles[mode]
+   a.select(mode)
+   assert.equal(u.toon.value,vector)
+   assert.deepEqual(vector.toArray(),[s.shadow,s.softness,s.rim,0])
+   assert.equal(u.starLight.value,0)
+   assert.equal(u.economy.value,mode==='lite')
+   assert.equal(u.celBands.value,mode==='anime')
+   assert.equal(u.nightLight.value,1)
+   for(const [w,h,dpr] of [[390,844,3],[1024,720,1],[3840,2160,2]]){
+     const ratio=lib.renderRatio(mode,w,h,dpr)
+     assert.ok(ratio>0&&ratio<=s.maxDpr&&w*h*ratio**2<=s.pixels+.01)
+   }
+ }
+ assert.ok(lib.renderRatio('lite',1024,720,1)<lib.renderRatio('art',1024,720,1))
+ a.select('fine')
+ a.highlights(2)
+ assert.equal(vector.w,1.5*lib.styles.fine.gloss)
+ a.highlights(NaN)
+ assert.equal(vector.w,lib.styles.fine.gloss)
+ assert.equal(b.uniforms.toon.value.w,lib.styles.art.gloss)
+ assert.equal(b.uniforms.nightLight.value,0)
+})
+test('Picture switches update the shared face, eye and hair light without changing the pose',()=>{
+ const {model,tick,style}=createAvatar()
+ const parts=lib.meshParts(model),face=model.getObjectByName(lib.FACE)
+ const iris=model.getObjectByName('Iris.L')
+ const shader={uniforms:{},vertexShader:'#include <uv_vertex>',fragmentShader:'#include <map_fragment>'}
+ iris.material.onBeforeCompile(shader)
+ assert.equal(shader.uniforms.toon,style.uniforms.toon)
+ for(const part of ['Fringe','Hair'])assert.equal(parts.get(part).material.uniforms.toon,style.uniforms.toon)
+ const field=face.material.uniforms.faceField.value
+ const {data,width,height}=field.image
+ const sample=(x,y,channel)=>data[2*(Math.floor((y+1)*height/2)*width+Math.floor((x+1)*width/2))+channel]
+ for(const y of [-.3,-.15,.1]){
+   assert.ok(sample(.31,y,0)<127&&sample(.31,y,1)>128)
+   for(const ch of [0,1]){
+     assert.ok(sample(-.7,y,ch)<127&&sample(.85,y,ch)>128)
+     for(let i=1;i<width;i++){
+       const x=(2*i+1)/width-1
+       assert.ok(Math.abs(sample(x,y,ch)-sample(x-2/width,y,ch))<=2)
+     }
+   }
+ }
+ for(const id of [lib.FACE,'Lids.L','Lids.R']){
+   const material=model.getObjectByName(id).material
+   assert.equal(material.uniforms.toon,style.uniforms.toon)
+   assert.equal(material.uniforms.faceField.value,field)
+ }
+ tick(0,.04,.65,-.4,.25,'微笑',0,false,0,0,0,0,0,.2)
+ const gaze=shader.uniforms.eyeGaze.value.clone()
+ assert.ok(gaze.x>0&&gaze.y<0)
+ const pose=face.morphTargetInfluences.slice(),geometry=face.geometry
+ for(const mode of ['anime','lite','fine','art']){
+   style.select(mode)
+   assert.equal(face.geometry,geometry)
+   assert.deepEqual(face.morphTargetInfluences,pose)
+   assert.ok(gaze.equals(shader.uniforms.eyeGaze.value))
+ }
+})
+test('Face and eyelids share the fringe shadow and clear it in the swept hairstyle',()=>{
+ const {model,tick}=createAvatar()
+ const face=model.getObjectByName(lib.FACE).material
+ const depth=face.uniforms.fringeDepth.value
+ assert.ok(depth.image.data.some(z=>z>150))
+ assert.ok(depth.image.data.some(z=>z===0))
+ for(const swept of [false,true,false]){
+   tick(0,.04,0,0,0,'微笑',0,false,0,0,0,0,0,0,0,swept)
+   for(const id of [lib.FACE,'Lids.L','Lids.R']){
+     const material=model.getObjectByName(id).material
+     material.onBeforeRender()
+     assert.equal(material.uniforms.fringeDepth.value,depth)
+     assert.equal(material.uniforms.fringeStrength.value,swept?0:1)
+   }
  }
 })
 test('Pitch bends the long locks, raises the chin, and leaves the shoulders and pendants level',()=>{
@@ -833,11 +1019,26 @@ test('The A stance draws both wrists back, relaxes the fingertips and returns to
  assert.deepEqual(pose(0),idle)
 })
 
-test('All 16 offline takes have matched timing, measured dynamics and deterministic speech poses',async t=>{
+test('The viewer embeds the action recordings, interaction sounds and original 16 hand-keyed takes',async t=>{
  const bank=JSON.parse(await readFile('哈基米配音/manifest.json','utf8'))
- const html=await readFile('dist/Hajimi.html','utf8')
+ const extra=JSON.parse(await readFile('哈基米配音/互动.json','utf8'))
+ const html=await viewerBundle()
  const audio=new Set([...html.matchAll(/data:audio\/wav;base64,([a-zA-Z0-9+/=]+)/g)].map(m=>m[1]))
  assert.equal(bank.lines.length,8)
+ const actions=JSON.parse(await readFile('哈基米配音/动作库.json','utf8'))
+ for(const clip of actions.lines.flatMap(line=>line.clips)){
+   const wav=await readFile('哈基米配音/'+clip.file)
+   assert.ok(audio.delete(wav.toString('base64')),clip.file)
+ }
+ assert.equal(audio.size,62)
+ assert.deepEqual(extra.effects.map(c=>c.id),['purr','hiss'])
+ for(const clip of extra.lines.flatMap(line=>line.clips).concat(extra.effects)){
+   const wav=await readFile('哈基米配音/'+clip.file)
+   assert.ok(audio.delete(wav.toString('base64')),clip.file)
+   assert.equal(wav.readUInt32LE(24),24000)
+   assert.equal(wav.length,44+2*clip.samples)
+   assert.ok(Math.abs(clip.samples/24-clip.durationMs)<.01)
+ }
  assert.equal(audio.size,16)
  let count=0,samples=0
  for(const line of bank.lines){

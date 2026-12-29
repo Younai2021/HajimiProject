@@ -1,4 +1,5 @@
-import bank from '../哈基米配音/manifest.json'
+import {dialogue,makeTake,replyPicker,type Take,type Tone} from './interactionAudio'
+import type {Cue,CompanionMode} from './companion'
 import { speechAccent,speechLevels,speechTrack,type Recording } from './articulation'
 import { icon } from './icons'
 
@@ -9,21 +10,17 @@ const source=(clip:Recording)=>clip.url??'./哈基米配音/'+clip.file
 
 // Keep manual selection, transport and playback rate independent. Unlock
 // Web Audio on the switch click, not on the later random playback frame.
-export function idleVoice(available:()=>boolean,onFailure:()=>void,random=Math.random){
-  const takes=bank.lines.filter(line=>['02','04','06','07'].includes(line.id)).map(line=>{
-    const clip=line.clips.find(c=>c.style==='软糯')!
-    return {id:line.id,clip,track:speechTrack(clip)}
-  })
+function channel(available:()=>boolean,onFailure:()=>void,level:number){
   let context:AudioContext|undefined,gain:GainNode
-  let last='',serial=0,pending=false
-  let current:{take:typeof takes[number],node:AudioBufferSourceNode,started:number,levels:Float32Array}|undefined
+  let serial=0,pending=false
+  let current:{take:Take,node:AudioBufferSourceNode,started:number,levels:Float32Array}|undefined
   const cache=new Map<string,{buffer:AudioBuffer,levels:Float32Array}>()
   function enable(){
     try{
       if(!context){
         context=new AudioContext()
         gain=context.createGain()
-        gain.gain.value=.35
+        gain.gain.value=level
         gain.connect(context.destination)
       }
       const ctx=context
@@ -46,21 +43,19 @@ export function idleVoice(available:()=>boolean,onFailure:()=>void,random=Math.r
     void context?.close()
     context=undefined
   }
-  async function start(){
+  async function play(take:Take){
     const ctx=context
     if(!ctx||current||pending||!available())return
     pending=true
     const id=++serial
-    const choices=takes.filter(t=>t.id!==last)
-    const take=choices[Math.floor(random()*choices.length)]
     try{
-      let data=cache.get(take.id)
+      let data=cache.get(take.clip.file)
       if(!data){
         const response=await fetch(source(take.clip))
         const wav=await response.arrayBuffer()
         const levels=speechLevels(wav),buffer=await ctx.decodeAudioData(wav)
         data={buffer,levels}
-        cache.set(take.id,data)
+        cache.set(take.clip.file,data)
       }
       // A manual action may have taken over during fetch or decoding.
       if(id!==serial)return
@@ -77,7 +72,7 @@ export function idleVoice(available:()=>boolean,onFailure:()=>void,random=Math.r
       const started=ctx.currentTime
       node.start(started)
       current={take,node,started,levels:data.levels}
-      last=take.id
+      return true
     }catch{
       if(id===serial){stop();onFailure()}
     }
@@ -86,9 +81,48 @@ export function idleVoice(available:()=>boolean,onFailure:()=>void,random=Math.r
     if(!current||!context)return
     const {started,take,levels}=current
     const ms=Math.min(take.clip.durationMs,1000*(context.currentTime-started))
-    return {pose:take.track(ms,levels),accent:speechAccent(take.id,take.clip,ms),key:'idle-'+serial+'-'+ms}
+    return {id:take.id,levels,clip:take.clip,ms,pose:take.track(ms,levels),accent:speechAccent(take.id,take.clip,ms),key:take.id+'-'+serial+'-'+ms}
   }
-  return {enable,disable,start,stop,sample,get busy(){return pending||!!current}}
+  return {enable,disable,play,stop,sample,
+    volume(value:number){
+      level=Math.max(0,Math.min(value,1))
+      if(context)gain.gain.value=level
+    },
+    get busy(){return pending||!!current}}
+}
+
+export function idleVoice(available:()=>boolean,onFailure:()=>void,random=Math.random){
+  const player=channel(available,onFailure,.35)
+  const takes=dialogue.filter(line=>['02','04','06','07'].includes(line.id)).map(line=>makeTake(line,1))
+  let last=''
+  async function start(){
+    if(player.busy)return
+    const choices=takes.filter(t=>t.id!==last)
+    const take=choices[Math.floor(random()*choices.length)]
+    if(await player.play(take))last=take.id
+  }
+  return {enable:player.enable,disable:player.disable,start,stop:player.stop,sample:player.sample,
+    get busy(){return player.busy}}
+}
+
+export function interactionVoice(available:()=>boolean,onFailure:()=>void){
+  const player=channel(available,onFailure,.65)
+  const choose=replyPicker()
+  let enabled=false,next=0
+  return {
+    enable(){enabled=player.enable();return enabled},
+    disable(){enabled=false;next=0;player.disable()},
+    stop:player.stop,volume:player.volume,sample:player.sample,
+    get enabled(){return enabled},get busy(){return player.busy},
+    async react(cue:Cue,mode:CompanionMode,tone:Tone,automatic:boolean,time:number){
+      // User touches and explicit previews bypass idle chatter throttling.
+      if(!enabled||!available()||automatic&&(time<next||player.busy))return
+      const take=choose(cue,mode,tone)
+      if(!take)return
+      player.stop()
+      if(await player.play(take))next=time+24
+    }
+  }
 }
 
 export function speechPlayer(notify:(text:string)=>void,idleFailure:()=>void){
@@ -99,14 +133,18 @@ export function speechPlayer(notify:(text:string)=>void,idleFailure:()=>void){
   const line=element<HTMLSelectElement>('voice-line'),words=element('voice-words')
   const seek=element<HTMLInputElement>('voice-seek'),clock=element('voice-time')
   const styles=[...panel.querySelectorAll<HTMLButtonElement>('[data-style]')]
-  const lines=bank.lines
+  const emotion=element('voice-emotion')
+  const lines=dialogue
   let index=0,style=0,serial=0,drawn=-1,lit=-1,fromDrag=false,active=false
   let clip:Recording,track:ReturnType<typeof speechTrack>,letters:HTMLSpanElement[]=[]
   const levels=new Map<string,Float32Array>()
   // Some media backends expose ended before paused at a track boundary.
   const isPlaying=()=>!audio.paused&&!audio.ended
   const idle=idleVoice(()=>panel.hidden&&!isPlaying()&&!document.hidden,idleFailure)
-  lines.forEach(item=>line.add(new Option(item.id+'　'+item.text,item.id)))
+  lines.forEach(item=>{
+    const label=item.clips.length===1?'〔'+item.clips[0].style+'〕':''
+    line.add(new Option(item.id+'　'+label+item.text,item.id))
+  })
 
   function update(ms:number){
     const now=Math.round(ms)
@@ -168,10 +206,19 @@ export function speechPlayer(notify:(text:string)=>void,idleFailure:()=>void){
     style=v
     const item=lines[index]
     line.selectedIndex=index
-    clip=item.clips[style]
-    track=speechTrack(clip)
+    // A character-specific reading has a single performance. Remember the
+    // user's previous choice for the next line with two readings.
+    const single=item.clips.length===1
+    const take=makeTake(item,single?0:style)
+    clip=take.clip
+    track=take.track
     element('voice-index').textContent=item.id+' / '+String(lines.length).padStart(2,'0')
-    styles.forEach((el,k)=>el.setAttribute('aria-pressed',String(k===style)))
+    emotion.hidden=!single
+    emotion.textContent=single?clip.style:''
+    styles.forEach((el,k)=>{
+      el.hidden=single
+      el.setAttribute('aria-pressed',String(k===style))
+    })
     words.replaceChildren()
     letters=[]
     for(const ch of item.text){
@@ -252,7 +299,7 @@ export function speechPlayer(notify:(text:string)=>void,idleFailure:()=>void){
       if(!active)return
       const ms=Math.min(clip.durationMs,audio.currentTime*1000)
       update(ms)
-      return {pose:track(ms,levels.get(clip.file)),accent:speechAccent(line.value,clip,ms),key:serial+'-'+ms}
+      return {id:line.value,levels:levels.get(clip.file),clip,ms,pose:track(ms,levels.get(clip.file)),accent:speechAccent(line.value,clip,ms),key:serial+'-'+ms}
     }
   }
 }

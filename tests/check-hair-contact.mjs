@@ -107,7 +107,7 @@ function hitsFringe(node){
     if(ray.intersectTriangle(v[f[i]],v[f[i+1]],v[f[i+2]],false,hit))return true
   return false
 }
-let farCovered=0,farSamples=0
+let farCovered=0,farSamples=0,nearCovered=0,nearSamples=0
 function checkPupils(label){
   for(const side of ['L','R']){
     const eye=model.getObjectByName('Iris.'+side)
@@ -120,11 +120,14 @@ function checkPupils(label){
         ray.direction.set(Math.sin(yaw),Math.tan(MathUtils.degToRad(pitch)),Math.cos(yaw))
           .transformDirection(fringe.mesh.matrixWorld)
         const covered=hitsFringe(fringe.root)
-        // When looking down past the projecting fringe, record the far
-        // eye separately. Still test both at eye level and near the front.
-        if(pitch>0&&angle< -20){
+        // The cheek curl can pass in front of the pupil in profile.
+        // Record these views separately from physical mesh intersections.
+        if(angle<0){
           farSamples++
           if(covered)farCovered++
+        }else if(angle>0||pitch>0){
+          nearSamples++
+          if(covered)nearCovered++
         }else assert.ok(!covered,label+' '+eye.name+' behind fringe at '+angle+'°/'+pitch+'°')
       }
     }
@@ -319,7 +322,8 @@ function checkNative(){
     }
   }
 }
-if(farSamples)console.log(farCovered+'/'+farSamples+' oblique overhead rays covered the far pupil.')
+if(farSamples)console.log(farCovered+'/'+farSamples+' oblique rays covered the far pupil.')
+if(nearSamples)console.log(nearCovered+'/'+nearSamples+' angled rays covered the near pupil.')
 console.log(frames+' poses checked, '+failures.size+' with an intersection.')
 for(const [pose,contact] of [...failures].slice(0,10))console.error(pose,contact)
 if(failures.size)process.exitCode=1

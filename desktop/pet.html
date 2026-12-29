@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'self'; style-src 'unsafe-inline'">
+<title>哈基米桌宠</title>
+<style>
+html,body,canvas{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:transparent;user-select:none}
+canvas{display:block}
+#dream{display:none;position:absolute;left:67%;bottom:42%;font:bold italic 8vw ui-rounded,system-ui;color:#7952c3;-webkit-text-stroke:.32vw white;transform:rotate(-14deg)}
+#dream small{vertical-align:super;font-size:75%}
+.sleep #dream{display:block;animation:drift 3.6s infinite ease-in-out}
+@keyframes drift{0%{opacity:0;translate:0 3vw}35%,65%{opacity:1}100%{opacity:0;translate:4vw -5vw}}
+</style>
+<img hidden src="IRIS"><canvas></canvas><div id="dream">z<small>z<small>z</small></small></div>
+<script src="pet.js"></script></html>

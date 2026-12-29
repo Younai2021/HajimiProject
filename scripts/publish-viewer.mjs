@@ -1,23 +1,25 @@
 import { createHash } from 'node:crypto'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile, readdir, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 
 // Only fresh build inputs enter the public directories. Never copy a working dist/.
-export async function publishViewer({source, style, script, illustrations}) {
-  await mkdir('dist', {recursive:true})
-  const root = 'dist/publish'
-  await mkdir(root) // Fail closed if a previous staging area still exists.
-  const site = join(root,'site')
-  await mkdir(site)
+export async function publishViewer({source, tracking, style, script, illustrations}) {
+  const site='dist/publish/site'
+  await mkdir(site,{recursive:true})
+  const previous=await readdir(site)
+  const current=new Set(tracking.keys())
+  for(const [name,bytes] of tracking)await writeFile(join(site,name),bytes)
   // Keep the initial document small and load reference pictures on demand.
   const bundle = 'viewer-'+sha(script).slice(0,16)+'.js'
+  current.add(bundle)
   await writeFile(join(site,bundle),script)
   let page = source.replace('<link rel="stylesheet" href="./src/style.css">',()=>'<style>'+style+'</style>')
   for (const path of illustrations) {
     const bytes = await readFile(path)
     const name = 'art-'+sha(bytes).slice(0,16)+'.jpg'
+    current.add(name)
     await writeFile(join(site,name),bytes)
     page = page.replaceAll(path,'./'+name)
   }
@@ -44,9 +46,12 @@ export async function publishViewer({source, style, script, illustrations}) {
   </script>`
   page = page.replace('<script type="module" src="./src/main.ts"></script>',()=>start)
   if (!page.includes(bundle) || /\.\/src\/|\.\/hajimi card\//.test(page) ||
-      !illustrations.size) {
+      !illustrations.size || page.includes('./node_modules/')) {
     throw Error('Unexpected viewer template or external dependency')
   }
   await writeFile(join(site,'index.html'),page)
-  console.log('Staged',bundle,illustrations.size,'illustrations')
+  // Only retire generated, content-addressed assets from the previous build.
+  for(const name of previous)if(/^(viewer|tracking|art)-[a-f0-9]{16}\.(js|wasm|task|jpg)$/.test(name)&&!current.has(name))
+    await unlink(join(site,name))
+  console.log('Staged',bundle,illustrations.size,'illustrations and',tracking.size,'tracking assets')
 }

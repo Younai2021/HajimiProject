@@ -29,6 +29,11 @@ jobs:
         run: |
           tag="v$(node -p "require('./package.json').version")"
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          grep -qF "<string>${tag#v}</string>" desktop/mac/Info.plist
+          grep -qF "Hajimi · 哈基米 $tag" index.html
+          for doc in README.md README_EN.md; do
+            grep -qF "Version-$tag-" "$doc"
+          done
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             test "$GITHUB_REF_NAME" = "$tag"
           fi
@@ -75,12 +80,44 @@ jobs:
           curl -fsSL --retry 5 --retry-all-errors "$SITE" -o entry.html
           grep -q 'id="boot-viewer"' entry.html
 
-  release:
+  macos:
     needs: verify
     if: >-
       startsWith(github.ref, 'refs/tags/v') ||
       (github.ref == 'refs/heads/main' &&
        (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, '[release] ')))
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Build and validate Apple Silicon disk image
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          npm ci --no-audit --no-fund
+          python -m pip install -r desktop/requirements-dmg.txt
+          npm run pet:dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hajimi-macos
+          path: |
+            dist/Hajimi-macOS-arm64.dmg
+            dist/SHA256SUMS
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
+
+  release:
+    needs: [verify, macos]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:
@@ -89,13 +126,21 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Publish release notes without replacing an existing release
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: hajimi-macos
+          path: dist
+      - name: Publish verified installer without replacing an existing release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.verify.outputs.tag }}
         run: |
           set -euo pipefail
+          (cd dist && sha256sum -c SHA256SUMS)
           if gh release view "$TAG" --json url; then
             echo "Existing release preserved"
             exit 0
@@ -109,6 +154,6 @@ jobs:
               exit 1
             fi
           fi
-          gh release create "$TAG" "${args[@]}" --title "Hajimi $TAG" --generate-notes \
-            --notes "[在线体验 · Online viewer](https://younai2021.github.io/HajimiProject/)"
-          gh release view "$TAG" --json url
+          gh release create "$TAG" dist/Hajimi-macOS-arm64.dmg dist/SHA256SUMS \
+            "${args[@]}" --title "Hajimi $TAG" --notes-file "docs/releases/$TAG.md"
+          gh release view "$TAG" --json url,assets

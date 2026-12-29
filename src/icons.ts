@@ -1,4 +1,6 @@
 const icons:Record<string,string>={
+  palette:'<path d="M12 3a9 9 0 1 0 0 18c2.2 0 2.5-1.8 1.5-3.1-1.1-1.5-.1-3 1.4-3H17a4 4 0 0 0 4-4C21 6.5 17.1 3 12 3Z"/><g stroke="none" fill="currentColor"><circle cx="7" cy="12" r="1.35"/><circle cx="10" cy="7.7" r="1.35"/><circle cx="15" cy="8.3" r="1.35"/></g>',
+  tracking:'<path d="M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3m0 8v3q0 2-2 2h-3m-8 0H5q-2 0-2-2v-3M8 9v2m8-2v2m-8 4q4 4 8 0"/>',
   shirt:'<path d="m8 3-6 3 2 5 3-1v10h10V10l3 1 2-5-6-3a4 4 0 0 1-8 0Z"/>',
   library:'<rect x="3" y="6" width="15" height="15" rx="3"/><path d="M7 3h11a3 3 0 0 1 3 3v11"/><path d="M9 10.5v6l5-3z" fill="currentColor"/>',
   voice:'<path d="M2.5 10v4M7.25 6v12M12 2.5v19M16.75 7v10M21.5 10v4" stroke-width="2.25"/>',

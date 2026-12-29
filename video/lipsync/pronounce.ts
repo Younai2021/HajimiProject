@@ -14,7 +14,7 @@ const phrases:Record<string,string> = {
   一会儿:'yi2 hui4 r', 一下:'yi2 xia4', 一个:'yi2 ge', 一套:'yi2 tao4',
   一遍:'yi2 bian4', 一颗:'yi4 ke1', 一张:'yi4 zhang1', 一拖:'yi4 tuo1',
   一直:'yi4 zhi2', 一秒:'yi4 miao3', 一条:'yi4 tiao2', 一点:'yi4 dian3',
-  得请:'dei3 qing3', 在晃:'zai4 huang4', 挨骂:'ai2 ma4',
+  得请:'dei3 qing3', 在晃:'zai4 huang4', 挨骂:'ai2 ma4', 睡着:'shui4 zhao2',
   小鱼干:'xiao3 yu2 gan1', 鱼干:'yu2 gan1', 耳朵:'er3 duo', 罐子:'guan4 zi',
   鞋子:'xie2 zi', 袜子:'wa4 zi', 尾巴:'wei3 ba', 告诉:'gao4 su',
   是不是:'shi4 bu shi4', 看看:'kan4 kan', 哪里:'na3 li', 谢谢:'xie4 xie',

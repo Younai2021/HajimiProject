@@ -6,7 +6,7 @@ import numpy as np
 
 from model_data import C, set_points, transform
 from mouth import patch
-from facial_mesh import retarget
+from facial_mesh import chin_lift, retarget
 from vroid import Base
 
 
@@ -96,6 +96,8 @@ def make_head(group,source=None):
     base,faces,borders,native_ids = retarget(source)
     skin_count = len(base)
     base,faces,rgba,poses = patch(base,faces,complexion(base),_poses(base),borders[2])
+    # Apply the same rest offset to every pose, outside the lip rig.
+    base[:skin_count,1] += chin_lift(base[:skin_count])
     for values in poses.values():
         values[np.r_[borders[0],borders[1]]] = 0.
     geo = bpy.data.meshes.new('Face')

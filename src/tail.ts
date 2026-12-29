@@ -69,7 +69,15 @@ const tufts:Tuft[]=[
   [15.341,.019,.347,.455,.49,.157],[15.37,.478,.222,.349,.51,.105],
   [16.282,-.471,.21,.346,.532,.041],[17.25,1.056,.198,.364,.508,.032],
   [15.662,.125,.121,.308,.463,.037],[18.367,-.079,.211,.311,.508,.022],
-  [18.094,-.477,.163,.279,.562,.019]
+  [18.094,-.477,.163,.279,.562,.019],
+  // Short, offset fibres break up the gaps between the larger points.
+  [4.18,.87,.119,.27,.36,.02],[5.84,.121,.15,.31,.37,.03],
+  [7.562,-.946,.152,.237,.391,.04],[8.57,.11,.117,.256,.35,.023],
+  [9.899,-.91,.138,.32,.415,.011],[10.768,.12,.157,.26,.356,.024],
+  [11.51,.905,.15,.31,.37,.031],[12.898,-.093,.19,.357,.372,.021],
+  [13.319,-.908,.157,.282,.383,.053],[14.268,.08,.21,.324,.36,.045],
+  [14.867,.872,.166,.258,.41,.02],[16.284,-.036,.164,.325,.377,.015],
+  [16.697,.898,.131,.313,.357,.024],[17.93,.076,.165,.278,.4,.032]
 ]
 const rows=12,columns=64
 
@@ -134,6 +142,16 @@ function coat(c:T.Color,k:number,a:number,edge:number){
   c.lerp(rootShade,contact*(.395+.148*clamp(near)))
 }
 
+// Wind the light and dark streaks around the bent shaft in its own frame.
+// The periodic angular terms meet at the seam even when the tip curls up.
+function tailFibres(k:number,a:number){
+  const grain=sin(9*a+.37*k+.64*sin(2.17*k+3*a))
+  const taper=.5+.5*cos(2.28*k+5*a)
+  const guard=cos(16*a-.43*k+.71*sin(1.75*k-3*a))
+  const edge=smooth(k,2.5,5)*(1-smooth(k,18.1,19.65))
+  return edge*(.17*smooth(grain,.16,.97)*taper-.18*smooth(guard,.31,.97)*(1-.67*taper))
+}
+
 function fur(parent:T.Object3D){
   const belt=illustrationBelt(),local=belt.clone().invert()
   const neutral=path(rest)
@@ -149,6 +167,7 @@ function fur(parent:T.Object3D){
     pos.push(p.x,p.y,p.z)
     delta.push(q.x-p.x,q.y-p.y,q.z-p.z)
     coat(c,k,a,edge)
+    c.multiplyScalar(1+tailFibres(k,a))
     rgb.push(c.r,c.g,c.b)
   }
 

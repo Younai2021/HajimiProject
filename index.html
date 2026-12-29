@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#d7dcff">
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2052%2048%22%20aria-hidden=%22true%22%20fill=%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22logo-bg%22%20x1=%22.1%22%20x2=%22.9%22%20y1=%22.1%22%20y2=%22.9%22%3E%3Cstop%20stop-color=%22%236582f9%22/%3E%3Cstop%20offset=%22.55%22%20stop-color=%22%238a63ef%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23da86e8%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill=%22url%28%23logo-bg%29%22%20d=%22M4%2022Q3%2014%205%206Q6%201%2011%204L21%2010Q26%209%2031%2010L41%204Q46%201%2047%206Q49%2015%2048%2022C55%2044%2031%2045%2026%2045S-3%2044%204%2022Z%22/%3E%3Cpath%20d=%22M26%2012C27.6%2022%2030%2024%2040.5%2026C30%2028%2027.6%2030%2026%2040C24%2030%2022%2028%2011.5%2026C22%2024%2024%2022%2026%2012Z%22%20fill=%22white%22/%3E%3C/svg%3E">
-  <title>Hajimi · 哈基米 v0.12 · PC 着装</title>
+  <title>Hajimi · 哈基米 v0.20.0 · PC 着装</title>
   <link rel="stylesheet" href="./src/style.css">
 </head>
 <body>
@@ -50,11 +50,19 @@
     <section class="glass model-ui" id="library-panel" aria-label="Shapeweld 动作库" hidden>
       <div class="library-title">
         <strong>动作库</strong><small>Shapeweld · 30</small>
+        <input id="clip-file" type="file" accept=".vrma" hidden>
         <button id="body-preview" aria-pressed="false" aria-keyshortcuts="T" title="切换 Siroino PC 着装和素体 (T)">素体</button>
         <button id="library-close" data-icon="close" aria-label="收起动作库" title="收起动作库 (Esc)"></button>
       </div>
       <div id="clip-groups" role="group" aria-label="动作分类"></div>
-      <div id="clip-list" role="group" aria-label="选择 Shapeweld 动作"></div>
+      <div id="clip-list" role="group" aria-label="选择动作">
+        <div id="clip-tools">
+          <button id="clip-import" title="从本机导入 .vrma 文件，也可拖到动作库">＋ 导入 VRMA</button>
+          <button id="clip-expression" aria-pressed="true" title="问候和反应自动联动表情、猫耳、呆毛和尾巴。手动表情优先，选回微笑可恢复。">表情联动</button>
+          <button id="clip-sound" aria-pressed="false" title="问候和反应随动作播放声音，循环只播首遍。再次点动作可重听。">动作声音</button>
+        </div>
+        <audio id="clip-audio" preload="none" hidden></audio>
+      </div>
       <div class="clip-player">
         <div class="clip-readout"><strong id="clip-current" aria-live="polite">选择动作</strong>
           <output id="clip-time" for="clip-seek"></output>
@@ -75,6 +83,31 @@
         </div>
       </div>
     </section>
+    <section class="model-ui" id="tracking-panel" aria-label="实时面捕" hidden>
+      <video id="tracking-video" aria-label="本机摄像头预览" muted playsinline hidden></video>
+      <div class="glass" id="tracking-options" hidden>
+        <div id="tracking-scope" role="group" aria-label="捕捉范围">
+          <button data-track="fingers" aria-pressed="false">手指</button>
+          <button data-track="hands" aria-pressed="false">双手</button>
+          <button data-track="upper" aria-pressed="false">上半身</button>
+          <button data-track="full" aria-pressed="false">全身</button>
+        </div>
+        <small id="body-status" role="status" hidden></small>
+        <small>上半身与全身二选一，手指和双手可叠加</small>
+        <label>灵敏度<input id="tracking-gain" type="range" min="50" max="180" value="100"><output id="tracking-gain-value" for="tracking-gain">100%</output></label>
+        <label>平滑度<input id="tracking-smooth" type="range" min="0" max="100" value="35"><output id="tracking-smooth-value" for="tracking-smooth">35%</output></label>
+        <details><summary>分区灵敏度</summary><section id="tracking-zones"></section></details>
+        <div><button id="tracking-mirror" aria-pressed="true">镜像</button><button id="tracking-preview" aria-pressed="false">摄像头预览</button><button id="tracking-default">重置</button></div>
+        <small>仅在本机识别，不录音、不上传画面</small>
+      </div>
+      <div id="tracking-bar" class="glass">
+        <span id="tracking-status" role="status"></span>
+        <button id="tracking-camera" aria-pressed="false">开启摄像头</button>
+        <button id="tracking-calibrate" title="正视镜头，放松表情后重新校准">校准</button>
+        <button id="tracking-settings" aria-controls="tracking-options" aria-expanded="false">设置</button>
+        <button id="tracking-exit" title="退出面捕并恢复原视角 (Esc)">退出</button>
+      </div>
+    </section>
     <div class="model-ui bottom">
       <section id="speech" class="glass" aria-label="哈基米配音" hidden>
         <audio id="voice-audio" preload="auto"></audio>
@@ -88,6 +121,8 @@
           <div id="voice-styles" role="group" aria-label="配音语气">
             <button data-style="活泼" aria-pressed="true">活泼</button>
             <button data-style="软糯" aria-pressed="false">软糯</button>
+            <button id="voice-performance" aria-pressed="true" title="切换语音表演联动或仅口型">联动</button>
+            <span id="voice-emotion" hidden></span>
           </div>
         </div>
         <div class="speech-transport">
@@ -109,15 +144,21 @@
       <div id="motions" class="glass" hidden aria-label="选择动作">
         <button data-action="idle" title="着装原画站姿" aria-pressed="true">待机</button>
         <button data-action="star" aria-pressed="false" title="初始立绘 · 指星 (I)">指星</button>
-        <button data-action="wave" title="挥手 (W)" aria-pressed="false">挥手</button>
+        <button data-action="wave" title="挥手 (W)，行走时可同时挥手" aria-pressed="false">挥手</button>
         <button data-action="bow" aria-pressed="false" title="鞠躬 (B)">鞠躬</button>
         <button data-action="walk" aria-pressed="false" title="原地行走 (G)">行走</button>
         <button data-action="up" title="抬头 25° (U)" aria-pressed="false">抬头</button>
         <button data-action="down" title="低头 30° (D)" aria-pressed="false">低头</button>
         <button data-action="apose" title="人台站姿 (A)" aria-pressed="false">展臂</button>
         <button id="pause" data-icon="pause" aria-label="暂停动作" aria-pressed="false" title="暂停动作 (P)"></button>
+        <div id="motion-settings" role="group" aria-label="动态设置">
+          <button id="breathing" aria-pressed="true" title="待机时头部、肩膀与身体随呼吸起伏">呼吸</button>
+          <label for="spring-gain">发丝惯性</label>
+          <input id="spring-gain" type="range" min="0" max="140" step="5" value="100">
+          <output id="spring-level" for="spring-gain">100%</output>
+        </div>
         <div id="idle-actions" role="group" aria-label="待机设置">
-          <button id="natural-idle" aria-pressed="false" title="随机转移重心、歪头或轻抬手，手动动作优先">自然待机</button>
+          <button id="natural-idle" aria-pressed="false" title="按陪伴模式自动做小动作，手动动作优先">自然待机</button>
           <button id="idle-voice" aria-pressed="false" title="开启自然待机并随机轻声说话，手动配音优先">轻声说话</button>
           <label>间隔
             <select id="idle-interval" aria-label="待机说话间隔">
@@ -126,6 +167,22 @@
               <option value="120">2～4 分钟</option>
             </select>
           </label>
+        </div>
+        <div id="companion" role="group" aria-label="陪伴与互动">
+          <label>陪伴<select id="companion-mode" aria-label="陪伴模式"></select></label>
+          <select id="companion-cue" aria-label="待机动作预览"></select>
+          <button id="companion-play" title="单独预览一次，不改变待机设置">预览</button>
+          <output id="companion-state" aria-live="polite"></output>
+        </div>
+        <div id="interaction-audio" role="group" aria-label="互动声音设置">
+          <button id="interaction-sound" aria-pressed="false" title="轻触角色或预览问候等动作时，播放配音和猫声">互动声音</button>
+          <select id="interaction-tone" aria-label="互动声音语气">
+            <option value="自动">随情境</option>
+            <option>活泼</option><option>软糯</option><option>仅猫声</option>
+          </select>
+          <label for="interaction-volume">音量</label>
+          <input id="interaction-volume" type="range" min="0" max="100" step="5" value="65">
+          <output id="interaction-level" for="interaction-volume">65%</output>
         </div>
         <div class="hand-actions" data-side="L" role="group" aria-label="角色左手">
           <span>左手</span>
@@ -149,12 +206,20 @@
           <button data-ear="perk" aria-pressed="false">双耳竖起</button>
           <button data-ear="back" aria-pressed="false">向后压耳</button>
         </div>
+        <div id="forelock-actions" role="group" aria-label="呆毛动作">
+          <span>呆毛</span>
+          <button data-forelock="natural" aria-pressed="true">自然摆动</button>
+          <button data-forelock="flutter" aria-pressed="false">轻微晃动</button>
+          <button data-forelock="spike" aria-pressed="false" title="竖起并保持，切换其他模式解除">炸毛（硬直）</button>
+          <button data-forelock="still" aria-pressed="false">静止</button>
+        </div>
         <div id="tail-actions" role="group" aria-label="尾巴动作">
           <span>尾巴</span>
           <button data-tail="natural" aria-pressed="true">自然</button>
           <button data-tail="slow" aria-pressed="false">慢摆</button>
           <button data-tail="flick" aria-pressed="false">快速甩尾</button>
           <button data-tail="lift" aria-pressed="false">抬尾放松</button>
+          <button data-tail="puff" aria-pressed="false">炸毛</button>
         </div>
       </div>
       <div id="outfit-panel" class="glass" role="group" aria-label="服饰设置" hidden>
@@ -227,13 +292,26 @@
         <button id="preview" data-icon="body" title="SiroinoSotai PC 着装" aria-pressed="true">着装</button>
         <button id="body-mode" data-icon="cube" aria-pressed="false" title="SiroinoSotai PC 素体检查 (T)" aria-keyshortcuts="T">素体</button>
         <button id="closeup" data-icon="head" aria-pressed="false">特写</button>
+        <button id="tracking" data-icon="tracking" aria-pressed="false" aria-controls="tracking-panel" title="进入面捕并开启摄像头，画面仅在本机处理">面捕</button>
         <button id="refs" data-icon="images" aria-pressed="false" title="浏览原画与角色设定">原画</button>
       </nav>
       <div id="actions">
+        <button class="glass model-ui" id="rendering" data-icon="palette" aria-controls="render-panel" aria-expanded="false" aria-label="画质设置" title="画质设置"><span>画质</span></button>
         <button class="glass" id="night" data-icon="moon" title="切换夜景" aria-label="切换夜景"></button>
         <button class="glass model-ui" id="shot" data-icon="camera" title="保存高清截图 (S) · 按住 Shift 导出透明底" aria-label="保存截图" aria-keyshortcuts="S Shift+S"></button>
         <button class="glass" id="screen" data-icon="expand" title="全屏" aria-label="全屏"></button>
       </div>
+      <section id="render-panel" class="model-ui glass" aria-label="画质设置" hidden>
+        <div class="render-title"><strong>画面风格</strong><button id="render-default">恢复默认</button></div>
+        <div class="render-choices" role="group" aria-label="选择画面风格">
+          <button data-render="art" aria-pressed="true"><strong>原画</strong><small>柔和配色</small></button>
+          <button data-render="anime" aria-pressed="false"><strong>动画</strong><small>清晰明暗</small></button>
+          <button data-render="fine" aria-pressed="false"><strong>精致</strong><small>发丝星光</small></button>
+          <button data-render="lite" aria-pressed="false"><strong>轻量</strong><small>降低负载</small></button>
+        </div>
+        <label for="shine">发丝与眼睛高光 <output id="shine-level" for="shine">100%</output></label>
+        <input id="shine" type="range" min="0" max="150" step="5" value="100">
+      </section>
     </header>
     <div id="notice" role="status" hidden></div>
     <span class="hint model-ui"><i data-icon="drag"></i>拖动旋转<span>·</span>滚轮缩放</span>
@@ -245,6 +323,15 @@
     <button id="close" aria-label="关闭" data-icon="close"></button>
     <div><button data-icon="minus" id="smaller" aria-label="缩小原画"></button><button id="actual" title="复位原画"></button><button data-icon="plus" id="larger" aria-label="放大原画"></button></div>
   </dialog>
+  <script type="application/json" id="tracking-assets">{
+    "worker":"./face-worker.js",
+    "sdk":"./node_modules/@mediapipe/tasks-vision/vision_bundle.mjs",
+    "loader":"./node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.js",
+    "wasm":"./node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.wasm",
+    "model":"./assets/mediapipe/face_landmarker.task",
+    "hand":"./assets/mediapipe/hand_landmarker.task",
+    "pose":"./assets/mediapipe/pose_landmarker_lite.task"
+  }</script>
   <script type="module" src="./src/main.ts"></script>
 </body>
 </html>

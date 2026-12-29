@@ -2,6 +2,8 @@ import {BufferAttribute,DynamicDrawUsage,Group,Matrix4,Mesh,SkinnedMesh,Vector3 
 import {meshParts} from './parts'
 import {curlGuides} from './hairLocks'
 import {hairContacts} from './hairContact'
+import {cheekWeight} from './expressionRig'
+import {FACE} from './face'
 
 const {clamp,smoothstep}=MathUtils
 
@@ -88,22 +90,26 @@ function weights(mesh:Mesh,fringe:boolean,chains:ReturnType<typeof chain>[]){
   const first=chains.map(c=>values.indexOf(c.nodes[0].offset))
   const indices=new Uint8Array(n*2),blend=new Float32Array(n*4)
   const front=new Uint8Array(n),moving:number[]=[]
+  const cheek=fringe?new Float32Array(n):undefined
   for(let i=0;i<n;i++){
     const x=p.getX(i),y=p.getY(i),z=p.getZ(i),side=x<0?0:5
     const a=Math.abs(x)
     if(!fringe&&y>=-.48)continue
     if(fringe&&y>=.76)continue
     moving.push(i)
+    if(cheek&&y<0)cheek[i]=cheekWeight(x,y,z)
     // Shoulder curls are the only forward locks below the earlobes.
     const curl=z>-.185
     front[i]=Number(curl)
     const depth=smoothstep(-z+.28*a,.93,3.46)*2
     const near=Math.min(1,Math.floor(depth))
-    const layer=fringe?smoothstep(a,.35,.7):depth-near
-    const left=fringe?10:side+(curl?3:near)
-    const right=fringe?side+4:curl?left:left+1
+    const centre=fringe&&a<.32
+    const panel=x<0?11:12
+    const layer=fringe?(centre?smoothstep(a,.045,.32):smoothstep(a,.32,.7)):depth-near
+    const left=fringe?(centre?10:panel):side+(curl?3:near)
+    const right=fringe?(centre?panel:side+4):curl?left:left+1
     const t=fringe?clamp((.76-y)/.86,0,1)*2:curl?clamp((-.52-y)/2.18,0,1)*3:clamp((-.52-y)/4.68,0,1)*5
-    const s=fringe?clamp((.48-y)/1.09,0,1)*2:t
+    const s=fringe&&!centre?clamp((.48-y)/1.09,0,1)*2:t
     const bind=(slot:number,id:number,u:number,w:number)=>{
       const j=Math.min(Math.floor(u),chains[id].nodes.length-2)
       indices[2*i+slot]=first[id]+j
@@ -114,7 +120,7 @@ function weights(mesh:Mesh,fringe:boolean,chains:ReturnType<typeof chain>[]){
     bind(1,right,s,layer)
   }
   const ids=Uint32Array.from(moving)
-  return {spring,ids,front,write(gain:number){
+  return {spring,ids,front,write(gain:number,puff=0){
     const out=spring.array
     for(let k=0;k<ids.length;k++){
       const i=ids[k],l=indices[i*2],r=indices[i*2+1]
@@ -135,6 +141,11 @@ function weights(mesh:Mesh,fringe:boolean,chains:ReturnType<typeof chain>[]){
         out[i*3]+=correction*x
         out[i*3+1]+=correction*y
         out[i*3+2]+=correction*z
+        if(cheek&&puff){
+          const contact=cheek[i]*puff
+          out[i*3]+=Math.sign(x)*.029*contact
+          out[i*3+2]+=.039*contact
+        }
       }
     }
     spring.needsUpdate=true
@@ -148,10 +159,11 @@ function looseCurls(hair:Mesh,spring:BufferAttribute){
   const curls=locks.map(({points,length,ids})=>{
     const depth=smoothstep(-points[points.length-1].z,1,2.8)
     const long=smoothstep(length,1,7)
-    const speed=19-7.8*long-3.4*depth
-    const reach=.58+.47*long+.28*depth
-    const spread=.38+.42*long
-    return {ids:Uint32Array.from(ids),guide:chain(points,speed,reach,.93,.87),spread}
+    const width=smoothstep(Math.abs(points[points.length-1].x),.8,3.6)
+    const speed=20-6.9*long-2.1*depth-1.6*width
+    const reach=.55+.39*long+.24*depth
+    const spread=.31+.36*long
+    return {ids:Uint32Array.from(ids),guide:chain(points,speed,reach,.84+.07*width,1.10-.15*width),spread}
   })
   const out=spring.array
   return (frame:Matrix4,driver:Matrix4,dt:number,reset:boolean,gain:number)=>{
@@ -179,8 +191,12 @@ export function hairSpring(model:Group){
   const parts=meshParts(model),hair=parts.get('Hair') as SkinnedMesh,fringe=parts.get('Fringe')!
   // One shared centre guide keeps the seam on the forehead closed.
   const centre=chain([new V(0,.76,.69),new V(0,.38,.82),new V(0,-.1,.84)],30,.032,.38)
-  const chains=[...guides(-1),...guides(1),centre]
+  const panels=[-1,1].map(s=>chain([new V(.23*s,.76,.67),new V(.33*s,.36,.72),
+    new V(.39*s,-.1,.71)],24,.047,.51,1.26))
+  const chains=[...guides(-1),...guides(1),centre,...panels]
   const long=weights(hair,false,chains),bangs=weights(fringe,true,chains)
+  const face=model.getObjectByName(FACE) as Mesh|undefined
+  const cheek=face?.morphTargetDictionary?.['鼓颊']
   const curls=looseCurls(hair,long.spring)
   const pelvis=model.getObjectByName('骨盆')!
   const swing=(hair.material as import('three').ShaderMaterial).uniforms.swing
@@ -194,7 +210,8 @@ export function hairSpring(model:Group){
   const contact=hairContacts(parts,long)
   const root=new Matrix4(),frame=new Matrix4(),head=new Matrix4(),driver=new Matrix4()
   let ready=false
-  return (dt:number,live:boolean,pose=0)=>{
+  return (dt:number,live:boolean,pose=0,inertia=1)=>{
+    const gain=clamp(inertia,0,1.4)
     model.updateWorldMatrix(true,false)
     model.updateMatrixWorld(true)
     root.copy(model.matrixWorld).invert()
@@ -206,12 +223,12 @@ export function hairSpring(model:Group){
     for(let i=0;i<16;i++)driver.elements[i]+=.48*(head.elements[i]-frame.elements[i])
     const reset=!ready||!live||dt<=0||dt>.1
     for(let i=0;i<chains.length;i++){
-      const short=i%5===4||chains[i]===centre
+      const short=i%5===4||i>=10
       chains[i].step(short?head:frame,short?head:driver,dt,reset)
     }
     ready=live
-    bangs.write(1)
-    long.write(1-pose)
+    bangs.write(gain,cheek===undefined?0:face?.morphTargetInfluences?.[cheek])
+    long.write(gain*(1-pose))
     // The curls respond more strongly to the head than the dense underlayer.
     // During the in-place walk, add the actual lateral transfer of weight
     // and heel drop. Feeding the spring lets the stride die out after a stop.
@@ -219,7 +236,7 @@ export function hairSpring(model:Group){
     const walk=swing.value.z
     driver.elements[12]+=1.65*walk*pelvis.position.x
     driver.elements[13]+=1.28*walk*pelvis.position.y
-    curls(frame,driver,dt,reset,1-pose)
+    curls(frame,driver,dt,reset,gain*(1-pose))
     contact(dt,reset,pose)
   }
 }

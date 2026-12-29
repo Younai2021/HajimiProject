@@ -26,7 +26,7 @@ function cell(x:number,y:number){
 // Spread a contact over nearby guide cells instead of making a dent at
 // each vertex. The release is damped, but blocking an incoming cuff is instant.
 const columns=18,rows=13,area=columns*rows
-function surface(limit:number){
+function surface(limit:number,decay=12){
   const depth=new Float32Array(size*size),push=new Float32Array(area),memory=push.slice()
   function spread(step:number){
     for(let i=step;i<area;i++)if(step===columns||i%columns)
@@ -37,7 +37,7 @@ function surface(limit:number){
   return {depth,push,clear(){depth.fill(-8);push.fill(0)},
     resolve(dt:number,reset:boolean){
       spread(1);spread(columns)
-      const release=reset?0:Math.exp(-dt*12)
+      const release=reset?0:Math.exp(-dt*decay)
       for(let i=0;i<area;i++){
         const v=Math.min(limit,Math.max(push[i],memory[i]*release))
         memory[i]=push[i]=v
@@ -50,7 +50,7 @@ export function hairContacts(parts:Map<string,Mesh>,{spring,ids,front}:Binding){
   const hair=parts.get('Hair') as SkinnedMesh
   const chest=parts.get('Bodice')!.parent!
   const pcFrame=chest.userData.chest as Matrix4|undefined
-  const back=surface(1.68),curl=surface(pcFrame?1.12:.47),inside=[surface(.68),surface(.68)]
+  const back=surface(1.68,pcFrame?8.5:12),curl=surface(pcFrame?1.12:.47),inside=[surface(.68),surface(.68)]
   const body=['Arm.L','Arm.R','Bodice','Skirt','Body'].map(id=>{
     const mesh=parts.get(id)!
     return {mesh,indices:probes(mesh,id.startsWith('Arm')?.083:.13,-.7,-5.9),id,arm:id.startsWith('Arm')}
@@ -129,7 +129,7 @@ export function hairContacts(parts:Map<string,Mesh>,{spring,ids,front}:Binding){
         if(-q.z>back.depth[c])back.depth[c]=-q.z
         // On the front, a passing sleeve guides the curls inwards. The
         // hand can cross the chest in front of them without pulling them.
-        if(arm&&Math.abs(q.x)>.4&&Math.abs(q.x)<1.55&&q.z<.98){
+        if(arm&&Math.abs(q.x)>.4&&Math.abs(q.x)<1.55&&q.z<(pcFrame?1.12:.98)){
           const d=inside[Number(q.x>0)].depth,j=cell(q.z,q.y)
           d[j]=Math.max(d[j],-Math.abs(q.x))
         }
@@ -166,7 +166,7 @@ export function hairContacts(parts:Map<string,Mesh>,{spring,ids,front}:Binding){
       if(pcFrame&&front[i])d=Math.min(d,.37*MathUtils.smoothstep(-p.getY(i),.8,1.75))
       const right=p.getX(i)>0
       const slide=front[i]?lookup(inside[Number(right)].push,i):0
-      const dx=(right?-1:1)*(pcFrame?Math.min(slide,.16*MathUtils.smoothstep(-p.getY(i),.91,1.82)):slide*(1-pose))
+      const dx=(right?-1:1)*(pcFrame?Math.min(slide,.21*MathUtils.smoothstep(-p.getY(i),.91,1.82)):slide*(1-pose))
       out[3*i]+=d*axis.x+dx*lateral.x
       out[3*i+1]+=d*axis.y+dx*lateral.y
       out[3*i+2]+=d*axis.z+dx*lateral.z

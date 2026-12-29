@@ -91,3 +91,17 @@ npm run studio:test
 `plugins/hachimic.mjs` 通过本地 CLI 的 start、say 调用预设。文本走 UTF-8 标准输入，临时 WAV 在读取后删除，不开麦、不外放。`kimi` 必须是随附预设。用 `prepare(path,out,plugins)` 注入其他本地提供者，其中 `plugins` 是插件名到异步加载函数的映射。模块导出 `synthesize({text,voice,speed,seed})`，返回 `{wav,syllables?}`。独立对齐提供者导出 `align(takes)`，按临时 ID 返回包含 syllables、transcript 和 review 的记录。内置录音和带标注的 WAV 均跳过插件加载。
 
 角色、配音及第三方素材的授权沿用仓库 [来源说明](../../docs/REFERENCES.md)。本地制作不会发布、推送或修改工作室仓库。
+
+## 每期的封面交付
+
+无论成片方向，`studio` 和 `promo` 的 `render` 默认在本期输出目录生成 `covers/` 和 `covers.zip`。每个比例单独排版，检查人物、标题和画面边缘后再投稿。
+
+| 方向 | 宽高比 | JPEG 尺寸 |
+| --- | --- | --- |
+| 横版 | 16:9 | 3840 × 2160 |
+| 横版 | 4:3 | 2880 × 2160 |
+| 竖版 | 3:4 | 2160 × 2880 |
+
+默认使用本期标题和透明角色轨。没有可用角色轨时取成片时长 35% 处的画面。若画面已有字幕或标题，建议在项目 JSON 顶层指定 `"cover":{"title":"封面短标题","image":"art/host.png"}`，图片路径相对项目 JSON。也可以改用 `"cover":{"atMs":1200}` 指定成片取帧时间。图片优先。
+
+只重做封面时执行 `npm run studio -- covers video/projects/lips.json`，自定义输出目录需与渲染时一致。`prepare` 和 `subtitles` 不触发封面生成。独立 MV 或其他自定义工作流调用 `video/promo/covers.mjs` 的 `exportCovers(out, (ctx, width, height, ratio) => {...})`，按逻辑画布排版，由模块统一以两倍尺寸导出并打包。

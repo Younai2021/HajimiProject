@@ -2,12 +2,15 @@ import * as T from 'three'
 import {clamp,mix} from './geometry'
 import type {makeFace,Mood} from './face'
 import type {SpeechAccent} from './articulation'
+import type {FacePose} from './tracking/pose'
 import type {IdlePose} from './naturalIdle'
+import type {EmotionFrame} from './emotion'
 import {bodyCorrectives,meshParts} from './parts'
 import {earGesture} from './earGesture'
 import {armMotion} from './armMotion'
 import {legMotion,cadence} from './legMotion'
 import {illustration} from './illustration'
+import {pcTail} from './pcTail'
 import {pointing} from './pointing'
 
 const {cos,sin}=Math
@@ -59,7 +62,10 @@ export function playback(model:T.Group,face:ReturnType<typeof makeFace>,correct?
   const procedural=parts.has('Leg.L')
   const moveLegs=procedural?legMotion(limb('Leg'),parts.get('Body') as T.SkinnedMesh):undefined
   const moveArms=procedural?armMotion(limb('Arm')):undefined
-  const moveSkirt=procedural?skirtMotion(parts.get('Skirt')!):undefined,moveTail=tailMotion(parts.get('Tail')!)
+  const moveSkirt=procedural?skirtMotion(parts.get('Skirt')!):undefined
+  const tail=parts.get('Tail')!
+  const spring=procedural?undefined:pcTail(model,tail)
+  const moveTail=procedural?tailMotion(tail):undefined
   const stars=parts.get('Stars')
   const pelvis=model.getObjectByName('骨盆')!
   const waist=model.getObjectByName('腰部')!,head=model.getObjectByName('头部')!
@@ -70,7 +76,7 @@ export function playback(model:T.Group,face:ReturnType<typeof makeFace>,correct?
   const illustrate=procedural?illustration(model):undefined,point=procedural?pointing(model):undefined
   let lx=0,ly=0,eyeX=0,eyeY=0,lag=0,v=0,lastAngle=0,bounce=0
   face(0,0,0,'微笑')
-  return { model,stars,ears,articulate:face.articulate, tick(t:number,dt:number,gx:number,gy:number,blink:number,mood:Mood,pet:number,live:boolean,wave=0,bow=0,phase=0,walk=0,walkTime=phase,lookDown=0,lookUp=0,openBrow=false,aPose=0,pose=0,accent?:SpeechAccent,idle?:IdlePose){
+  return { model,stars,ears,fitTail:spring?.fit,articulate:face.articulate, tick(t:number,dt:number,gx:number,gy:number,blink:number,mood:Mood,pet:number,live:boolean,wave=0,bow=0,phase=0,walk=0,walkTime=phase,lookDown=0,lookUp=0,openBrow=false,aPose=0,pose=0,accent?:SpeechAccent,idle?:IdlePose,tracked?:FacePose,breathing=1,emotion?:EmotionFrame){
     pose=clamp(pose)
     // Pitch from the upper neck. The shoulders and the camera stay level.
     const down=clamp(lookDown)*(1-bow),up=clamp(lookUp)*(1-bow)*(1-down)
@@ -86,9 +92,13 @@ export function playback(model:T.Group,face:ReturnType<typeof makeFace>,correct?
     const free=(1-down-up)*(1-pose)
     // Eyes acquire the target before the head turns. Fade after shaping
     // so the gaze does not fight the authored pitch and pointing poses.
-    const focus=live?1-Math.exp(-dt*23):1
-    eyeX+=(eyeTarget(gx)*free-eyeX)*focus
-    eyeY+=(eyeTarget(gy)*free-eyeY)*focus
+    const focus=live&&!emotion?.snap?1-Math.exp(-dt*23):1
+    if(emotion){
+      gx=gx*(1-.81*emotion.amount)+emotion.gazeX
+      gy=gy*(1-.81*emotion.amount)+emotion.gazeY
+    }
+    eyeX+=(eyeTarget(clamp(gx+(emotion?.dx??0),-1,1))*free-eyeX)*focus
+    eyeY+=(eyeTarget(clamp(gy+(emotion?.dy??0),-1,1))*free-eyeY)*focus
     gx*=free
     gy*=free
     bangs.visible=!openBrow
@@ -96,7 +106,7 @@ export function playback(model:T.Group,face:ReturnType<typeof makeFace>,correct?
     const smooth=live?1-Math.exp(-dt*7):1
     lx+=(gx-lx)*smooth
     ly+=(gy-ly)*smooth
-    const breath=Math.sin(t*1.68)*Number(live)
+    const breath=Math.sin(t*1.68)*Number(live)*breathing
     const cycle=walkTime*cadence,stride=walk*Math.cos(cycle)
     const shift=idle?.shift??0,tilt=idle?.tilt??0
     moveLegs?.(cycle,walk,pelvis,shift)
@@ -107,13 +117,19 @@ export function playback(model:T.Group,face:ReturnType<typeof makeFace>,correct?
     waist.rotation.y=-.065*wave+.015*Number(live)*Math.sin(t*1.09)+.08*stride
     waist.scale.y=1+.004*breath
     head.rotation.y=lx*.21-.066*stride-.032*tilt
-    head.rotation.x=.158*bow+(30*down-25*up)*Math.PI/180+(ly*.116+Math.sin(t*1.7)*.013*Number(live))*free
+    head.rotation.x=.158*bow+(30*down-25*up)*Math.PI/180+(ly*.116+breath*.013)*free
     head.rotation.z=.099*wave-lx*.048+pet*.09+(mood==='害羞'?.103:0)+.092*tilt-.011*shift
+    if(emotion){
+      const weight=free*(1-bow)
+      head.rotation.x+=weight*emotion.pitch
+      head.rotation.z+=weight*emotion.tilt
+    }
     if(accent){
       head.rotation.x+=accent.nod
       head.rotation.y+=accent.turn
       head.rotation.z+=accent.tilt
     }
+    if(tracked)head.rotation.set(tracked.pitch,tracked.yaw,tracked.roll)
     // Only skeletal yaw can put inertia into the locks, drops or tail.
     // The viewer's orbit is outside this controller, even during a drag.
     const target=head.rotation.y+waist.rotation.y
@@ -130,10 +146,12 @@ export function playback(model:T.Group,face:ReturnType<typeof makeFace>,correct?
     flow.rotation.z=-head.rotation.z*(.62+.276*wave)*(1-pose)
     flow.rotation.x=(-head.rotation.x*.62+.025*bow+.21*down-.12*up)*(1-pose)
     bounce+=(pet-bounce)*(live?1-Math.exp(-dt*18):1)
-    ears.update(t,dt,mood,bounce,live)
+    if(tracked)ears.track(live?t:0,tracked.smile,tracked.wide,tracked.frown)
+    else ears.update(t,dt,mood,bounce,live,emotion)
     hair.swing.value.set(t,cycle,walk,lag)
     hair.idle.value=Number(live)*(1-.83*pose)
-    moveTail(t,cycle,walk,lag,live,pose)
+    moveTail?.(t,cycle,walk,lag,live,pose)
+    spring?.tick(t,dt,cycle,walk,live,pose,emotion)
     drops.forEach((drop,i)=>{
       const s=i?1:-1
       drop.rotation.x=-.94*head.rotation.x-.91*waist.rotation.x-.12*walk*Math.sin(cycle-.75)
@@ -143,10 +161,11 @@ export function playback(model:T.Group,face:ReturnType<typeof makeFace>,correct?
       drop.rotation.z=T.MathUtils.lerp(drop.rotation.z,-.323,pose)
       drop.rotation.x=T.MathUtils.lerp(drop.rotation.x,.157,pose)
     })
-    head.position.y=-.65+.103*down-.080*up+.013*Math.sin(t*2)*Number(live)+.026*bounce
+    head.position.y=-.65+.103*down-.080*up+.013*breath+.026*bounce
     illustrate?.(pose)
     point?.(pose)
     syncBody()
-    face(eyeX,eyeY,Math.max(blink,clamp(bow*2.1-.9)),mood,live?dt:1,wave,down,up,openBrow,accent,live?t:0)
+    if(tracked)face(tracked.x,tracked.y,0,'微笑',1,0,0,0,false,undefined,t,tracked)
+    else face(eyeX,eyeY,Math.max(blink,clamp(bow*2.1-.9)),mood,live?dt:1,wave,down,up,openBrow,accent,live?t:0,undefined,emotion)
   }}
 }

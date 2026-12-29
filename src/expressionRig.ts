@@ -7,6 +7,13 @@ export type Mood=typeof expressions[number]
 export type Weights=Record<Mood,number>
 export const symbols=['星星眼','爱心眼','晕眩','死机','金钱眼','黑化'] as const
 
+// The facial key and the inner surface of the temple locks share this
+// falloff in head-local space. Their roots and the jaw stay stationary.
+export function cheekWeight(x:number,y:number,z:number){
+  const a=(Math.abs(x)*320-148)/62,b=(568-y*320-709)/46
+  return Math.exp(-a*a-b*b)*T.MathUtils.smoothstep(z,.22,.4)
+}
+
 // Offsets are in the head-front guide's pixel coordinates. Use the same
 // falloff on neighbouring skin vertices to preserve the closed lip seam.
 export function expressionKeys(g:T.BufferGeometry){
@@ -22,12 +29,13 @@ export function expressionKeys(g:T.BufferGeometry){
     const x=p.getX(i)*320,y=568-p.getY(i)*320,z=p.getZ(i)
     if(z<.22||y<630||y>827)continue
     const u=Math.abs(x),r=Math.min(1,u/41)
-    const w=(1-smooth(u,42,81))*(1-smooth(Math.abs(y-754),13,50))*smooth(z,.56,.67)/320
+    // The fitted oral seam, enamel and tongue have all moved back by .061.
+    const w=(1-smooth(u,42,81))*(1-smooth(Math.abs(y-754),13,50))*smooth(z,.499,.609)/320
     keys[0].setY(i,(4-17*r*r)*w)
     keys[1].setY(i,8*x/41*w)
     keys[2].setY(i,(6*Math.exp(-u*u/51)-3*Math.sin(Math.PI*r))*w)
     keys[4].setY(i,2.2*Math.sin(x*.26)*w)
-    const puff=Math.exp(-(((u-148)/62)**2+((y-709)/46)**2))*smooth(z,.22,.4)
+    const puff=cheekWeight(p.getX(i),p.getY(i),z)
     keys[3].setXYZ(i,Math.sign(x)*.029*puff,0,.039*puff)
   }
   g.morphAttributes.position!.push(...keys)

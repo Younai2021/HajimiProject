@@ -1,18 +1,28 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { mesh } from './geometry'
+import {renderStyle,type RenderStyle} from './renderStyle'
 
 // Highlights follow the surface rather than the camera. A very thin edge
 // survives at portrait scale, and fades when a lock is only a few pixels wide.
-export function paint(flow:boolean) {
+export function paint(flow:boolean,veiled=false,style:RenderStyle=renderStyle()) {
   return new T.ShaderMaterial({
-    side:T.DoubleSide, vertexColors:true,
-    defines: flow ? { LONG_LOCKS: 1 } : {},
-    uniforms: {swing:{value:new T.Vector4()},idle:{value:0}},
+    side:veiled?T.FrontSide:T.DoubleSide, vertexColors:true,
+    // Draw the closed fringe once after the face. Local alpha must not
+    // move the entire head of hair into the transparent render queue.
+    blending:veiled?T.CustomBlending:T.NormalBlending,
+    blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,
+    blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor,
+    defines: flow ? { LONG_LOCKS: 1 } : veiled ? { LASH_VEIL: 1 } : {},
+    uniforms: {...style.uniforms,swing:{value:new T.Vector4()},idle:{value:0}},
     vertexShader:`
       attribute vec3 springOffset;
-      varying vec3 base, local;
+      varying vec3 base, local,axis;
       varying vec2 lock;
+      #ifdef LASH_VEIL
+      attribute float coverage;
+      varying float opacity;
+      #endif
       #ifdef LONG_LOCKS
       #include <skinning_pars_vertex>
       uniform vec4 swing;
@@ -23,6 +33,13 @@ export function paint(flow:boolean) {
       #endif
       void main(){
         base=color; local=position; lock=uv;
+        axis=normalize(vec3(normalMatrix[0].z,normalMatrix[1].z,normalMatrix[2].z));
+        #ifdef LASH_VEIL
+        // Turn off the see-through effect when the side of the head
+        // faces us and the lash no longer lines up with this patch.
+        float facing=axis.z;
+        opacity=mix(1.,coverage,smoothstep(.798,.973,facing));
+        #endif
         vec3 p=position;
         #ifdef LONG_LOCKS
         // A travelling bend follows a step from the shoulder to the tips.
@@ -65,8 +82,14 @@ export function paint(flow:boolean) {
       }
     `,
     fragmentShader:`
-      varying vec3 base, local;
+      varying vec3 base, local,axis;
+      uniform vec4 toon;
+      uniform float nightLight,starLight;
+      uniform bool economy,celBands;
       varying vec2 lock;
+      #ifdef LASH_VEIL
+      varying float opacity;
+      #endif
       #ifndef LONG_LOCKS
       varying vec4 marks;
       #endif
@@ -74,6 +97,26 @@ export function paint(flow:boolean) {
         float feather=max(fwidth(d),.0005);
         return 1.-smoothstep(width-.5*feather,width+.5*feather,d);
       }
+      #ifdef LONG_LOCKS
+      // Keep the star centres on the unbent strand. Only their intensity
+      // varies with the head angle. Fade the rays below their sampling size.
+      float dust(vec2 coord,float width){
+        vec2 id=floor(coord);
+        vec3 h=fract(vec3(id.xyx)*vec3(.1031,.1030,.0973));
+        h+=dot(h,h.yzx+33.33);
+        vec3 seed=fract((h.xxy+h.yzz)*h.zyx);
+        vec2 delta=abs(fract(coord)-.18-.64*seed.xy);
+        float r=length(delta);
+        float thin=min(delta.x,delta.y),farEnd=max(delta.x,delta.y);
+        float aa=max(.004,width*.49);
+        float crossStar=(1.-smoothstep(.011-aa,.018+aa,thin))*
+                        (1.-smoothstep(.0,.147,farEnd))*smoothstep(.81,.95,seed.z);
+        float point=1.-smoothstep(.018-aa,.038+aa,r);
+        float glimmer=.69+.31*cos(17.*seed.y+5.*axis.x+2.*axis.z);
+        return max(crossStar,point)*smoothstep(.24,.52,seed.z)*glimmer*
+               (1.-smoothstep(.044,.132,width));
+      }
+      #endif
       void main(){
         float x=local.x, y=local.y, t=mod(lock.y,2.);
         float w=lock.x, edge=1.-abs(w);
@@ -156,6 +199,16 @@ export function paint(flow:boolean) {
         lengths=mix(lengths,c,.667*cover*smoothstep(.86,1.478,-y));
         float freeLock=(1.-cap)*smoothstep(.035,.455,-y);
         c=mix(scalp,lengths,freeLock);
+        // Split the wide ribbons into a few finer fibres. They converge
+        // with the tip of each lock and fade out at subpixel scale.
+        float taper=sin(9.1*t+phase);
+        float fibre=w+.119*taper+.057*cos(14.*t+phase);
+        float splitLight=stroke(abs(fibre+.59-.091*wave),.024)*(.5+.44*taper)
+                        +stroke(abs(fibre-.17+.11*wave),.016)*catchLight;
+        float splitShade=stroke(abs(fibre+.15-.136*sweep),.012+.032*turn)
+                        +stroke(abs(fibre-.663),.027)*point;
+        c=mix(c,shadow,.26*splitShade*weight*(1.-cap));
+        c=mix(c,mix(vec3(.73,.814,1.),reflection,warm),.27*splitLight*weight*(1.-cap));
         // From the side the UV seam may face the camera. Pull the line
         // back there so a fine contour cannot turn into a black stripe.
         float width=fwidth(w);
@@ -163,6 +216,63 @@ export function paint(flow:boolean) {
         float ink=stroke(edge,rim)*smoothstep(.045,.25,t);
         float line=mix(.86,.296+.446*smoothstep(.004,.057,width),freeLock);
         c=mix(c,vec3(.038,.023,.105),line*ink);
+        if(!economy){
+          // A broad reflected plane and a finer broken edge travel at
+          // different speeds, following the existing curls and partings.
+          float strand=flow+.21*wave-.16*axis.x;
+          float arc=y+1.47+.245*strand-.51*cos(2.61*x+.41*local.z)+.28*axis.y;
+          float flash=(1.-smoothstep(.012,.24,abs(arc)))*smoothstep(.27,.80,turn);
+          float silk=stroke(abs(strand-.37),.038+.068*point)*catchLight;
+          vec3 low=mix(vec3(.214,.242,.764),vec3(.758,.236,.904),tips);
+          c=mix(c,low,.19*freeLock*toon.w*weight);
+          c=mix(c,vec3(.575,.869,1.),min(1.,(.48*flash+.45*silk)*weight*toon.w*freeLock));
+          vec2 coord=vec2(local.x+.35*local.z+.109*y,y-.106*local.x)*3.46;
+          float stars=dust(coord,length(fwidth(coord)));
+          float sky=freeLock*smoothstep(.44,1.69,-y)*(1.-.64*cover);
+          c=mix(c,vec3(1.,.963,1.),min(1.,stars*sky*starLight*weight));
+        }
+        #elif defined(LASH_VEIL)
+        // Signed distances on the recovered temple, in head space. Let
+        // each line taper independently as the two locks peel apart.
+        float outer=stroke(abs(marks.x),abs(marks.z))*marks.w;
+        float inner=stroke(abs(marks.y),.00265)*smoothstep(.035,.33,y)
+          *(1.-smoothstep(.854,1.032,y));
+        vec3 ink=mix(vec3(.069,.049,.178),vec3(.032,.03,.102),smoothstep(.13,.97,y));
+        c=mix(c,ink,.72*outer+.60*inner);
+        float shine=stroke(abs(marks.x+.043),.005)*marks.w
+          *smoothstep(.28,.67,y)*(1.-smoothstep(.71,.951,y));
+        c=mix(c,vec3(.68,.729,.998),.186*shine);
+        // A broken, cool reflection follows the arc across the fringe.
+        // The wide middle scallop narrows towards the temples.
+        float u=abs(x);
+        float mask=smoothstep(.28,.59,local.z)*(1.-smoothstep(.62,.874,u));
+        float valley=y-.521-.152*smoothstep(.04,.59,u);
+        float comb=u-(.19+u*.58)*valley+.012*sin(13.*x-5.*y);
+        float fork=abs(fract(comb*7.81+.5+.095*sin(27.*comb))-.5);
+        float notch=abs(fract(comb*19.3+.21)-.5);
+        float scallop=valley+.022*cos(24.*comb)-.046*fork+.035*notch;
+        float taper=1.-smoothstep(.08,.44,fork);
+        float glint=stroke(abs(scallop),.009+.067*taper)*smoothstep(.04,.66,taper);
+        float feather=stroke(abs(scallop-.024),.031)*smoothstep(.14,.46,notch)*taper;
+        vec3 frost=mix(vec3(.584,.834,1.),vec3(.933,.749,1.),smoothstep(.316,.724,u));
+        c=mix(c,frost,mask*(.49*glint+.22*feather));
+        // Keep the fine ends in object space. The underlying fringe owns
+        // the silhouette and the lash coverage at every viewing angle.
+        float strand=u+.29*(y-.45)*(y-.45)+.021*x;
+        float ends=smoothstep(-.18,.24,y)*(1.-smoothstep(.62,1.03,y));
+        float fine=stroke(abs(strand-.244+.046*y),.0023)
+                   +stroke(abs(strand-.37-.015*sin(y*6.)),.0039);
+        float temple=u+.431*(y-.066)*(y-.066)+.021*sin(5.*y);
+        float fall=smoothstep(-.565,-.282,y)*(1.-smoothstep(.29,.68,y))
+                   *smoothstep(.17,.42,local.z);
+        float side=stroke(abs(temple-.696),.0036)+stroke(abs(temple-.77),.0021);
+        c=mix(c,ink,.36*fine*ends*mask+.34*side*fall);
+        c=mix(c,vec3(.723,.682,1.),.18*stroke(abs(temple-.714),.009)*fall);
+        float arc=valley+.052*axis.y-.068*x*axis.x+.025*cos(19.*comb);
+        float band=stroke(abs(arc-.019),.013+.012*taper);
+        float streak=stroke(abs(strand-.197+.047*axis.x),.012)*ends;
+        c=mix(c,vec3(.798,.923,1.),toon.w*mask*(.35*band*taper+.23*streak));
+        c=mix(c,vec3(.477,.331,.813),.12*toon.w*fall*(1.-side));
         #else
         // Distance to the drawn edge and the shadow break are measured on
         // the lock, independent of perspective and of the magnification.
@@ -208,7 +318,28 @@ export function paint(flow:boolean) {
         vec3 line=mix(vec3(.039,.03,.118),vec3(.139,.045,.168),tint);
         c=mix(c,line,ink*(.914-.113*fine));
         #endif
+        // Compute a local geometric normal from the continuous rest
+        // surface. It also works on the duplicated UV edges of the locks.
+        vec3 n=cross(dFdx(local),dFdy(local));
+        n*=inversesqrt(max(dot(n,n),1e-21));
+        float slope=abs(dot(n,axis));
+        float halo=pow(max(0.,1.-slope),2.)*smoothstep(.083,.44,c.b);
+        vec3 edgeLight=mix(vec3(.922,.761,1.),vec3(.518,.825,1.),smoothstep(-.28,.22,x));
+        if(celBands){
+          // Group the original painted values into shadow, midtone and
+          // light. Keep the transitions at least a screen pixel wide.
+          float value=dot(c,vec3(.25,.55,.20));
+          float aa=.012+.67*fwidth(value);
+          float mid=smoothstep(.293-aa,.293+aa,value);
+          float high=smoothstep(.497-aa,.497+aa,value);
+          c*=.716+.242*mid+.138*high;
+        }
+        c*=mix(vec3(1.),vec3(.749,.798,1.034),nightLight);
+        c=mix(c,edgeLight,halo*toon.z*(.49+.28*nightLight));
         gl_FragColor=vec4(c,1.);
+        #ifdef LASH_VEIL
+        gl_FragColor.a=opacity;
+        #endif
         #include <colorspace_fragment>
       }
     `

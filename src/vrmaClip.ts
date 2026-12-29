@@ -24,6 +24,7 @@ function unpack(buffer:ArrayBuffer){
   if(start>view.byteLength||u32(start-4)!==0x004e4942||start+u32(start-8)>view.byteLength)
     throw Error('VRMA 数据块不完整')
   const doc:Document=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,20,u32(12))))
+  let remaining=8_000_000
   function read(id:number,size:number){
     const a=doc.accessors[id],b=doc.bufferViews[a?.bufferView]
     if(!b||b.buffer!==0||a.sparse||a.componentType!==5126||a.type!==(size===1?'SCALAR':'VEC'+size))
@@ -31,7 +32,8 @@ function unpack(buffer:ArrayBuffer){
     const base=b.byteOffset??0,offset=a.byteOffset??0,stride=b.byteStride??size*4
     const span=(a.count-1)*stride+size*4
     if(![a.count,base,offset,stride,b.byteLength].every(Number.isSafeInteger)||
-       a.count<1||base<0||offset<0||stride<size*4||stride%4||
+       a.count<1||base<0||offset<0||stride<size*4||stride%4||(start+base+offset)%4||
+       (remaining-=a.count*size)<0||
        offset+span>b.byteLength||base+b.byteLength>u32(start-8))
       throw Error('VRMA 动作轨道越界')
     const raw=new Float32Array(buffer,start+base+offset,span/4)
@@ -40,7 +42,7 @@ function unpack(buffer:ArrayBuffer){
       const index=i*stride/4
       values.set(raw.subarray(index,index+size),i*size)
     }
-    if(!values.every(Number.isFinite))throw Error('VRMA 动作数据异常')
+    if(!values.every(x=>Number.isFinite(x)&&Math.abs(x)<=1e6))throw Error('VRMA 动作数据异常')
     return values
   }
   return {doc,read}
@@ -87,7 +89,12 @@ export function decodeVrma(buffer:ArrayBuffer){
   const bones=doc.extensions?.VRMC_vrm_animation?.humanoid?.humanBones
   const anim=doc.animations?.[0]
   if(!bones?.hips||!anim||!doc.nodes?.length)throw Error('文件没有 VRMA 人形动作')
-  const names=new Map(Object.entries(bones).map(([name,b])=>[b.node,name]))
+  if(doc.nodes.length>16384||anim.channels.length>2048)throw Error('VRMA 节点或轨道过多')
+  const names=new Map<number,string>()
+  for(const [name,b] of Object.entries(bones)){
+    if(!Number.isInteger(b.node)||!doc.nodes[b.node]||names.has(b.node))throw Error('VRMA 人形骨骼映射异常')
+    names.set(b.node,name)
+  }
   // Shapeweld labels the first two thumb joints using the legacy VRM 0.x names.
   for(const prefix of ['leftThumb','rightThumb']){
     const base=bones[prefix+'Proximal'],middle=bones[prefix+'Intermediate']
@@ -99,7 +106,7 @@ export function decodeVrma(buffer:ArrayBuffer){
   const parents=new Int32Array(doc.nodes.length).fill(-1)
   doc.nodes.forEach((n,i)=>{
     for(const child of n.children??[]){
-      if(parents[child]!==-1)throw Error('VRMA 骨骼层级异常')
+      if(!Number.isInteger(child)||parents[child]!==-1)throw Error('VRMA 骨骼层级异常')
       parents[child]=i
     }
   })
@@ -115,15 +122,16 @@ export function decodeVrma(buffer:ArrayBuffer){
       new Quaternion().fromArray(n.rotation??[0,0,0,1]).normalize(),
       new Vector3().fromArray(n.scale??[1,1,1]))
     local.premultiply(world(parents[index],depth+1))
-    if(!local.elements.every(Number.isFinite))throw Error('VRMA 静止姿态异常')
+    if(!local.elements.every(x=>Number.isFinite(x)&&Math.abs(x)<1e8)||Math.abs(local.determinant())<1e-15)
+      throw Error('VRMA 静止姿态异常')
     rest.set(index,local)
     return local
   }
   const hip=bones.hips.node,height=world(hip).elements[13]
   const pose:Record<string,Quaternion>=Object.create(null)
-  const frame={pose,hipsDelta:new Vector3()}
+  const frame={pose,hipsDelta:new Vector3(),elevation:0}
   const apply:((time:number)=>void)[]=[]
-  let duration=0
+  let duration=0,maxRise=0
   for(const {sampler,target:{node,path}} of anim.channels){
     const name=names.get(node)
     if(!name||!(path==='rotation'||node===hip&&path==='translation'))continue
@@ -143,11 +151,17 @@ export function decodeVrma(buffer:ArrayBuffer){
       const start=new Vector3().fromArray(sample(0)).applyMatrix4(parent)
       const scale=height>1e-5?height:start.y
       if(!(scale>1e-5))throw Error('无法确定 VRMA 髋部高度')
-      apply.push(t=>frame.hipsDelta.fromArray(sample(t)).applyMatrix4(parent).sub(start).divideScalar(scale))
+      const value=new Vector3()
+      for(const t of keys)maxRise=Math.max(maxRise,value.fromArray(sample(t)).applyMatrix4(parent).y/scale-1)
+      apply.push(t=>{
+        value.fromArray(sample(t)).applyMatrix4(parent)
+        frame.elevation=value.y/scale-1
+        frame.hipsDelta.copy(value).sub(start).divideScalar(scale)
+      })
     }
   }
   if(!apply.length)throw Error('文件没有可播放的身体动作')
-  return {duration,sample(time:number){
+  return {duration,maxRise,channels:Object.keys(pose),sample(time:number){
     for(const update of apply)update(time)
     return frame
   }}

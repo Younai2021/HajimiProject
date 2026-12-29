@@ -4,10 +4,10 @@ import {readFile} from 'node:fs/promises'
 import {build} from 'esbuild'
 
 const code=await build({
-  stdin:{contents:"export * from './src/naturalIdle';export * from './src/speech';export * from './src/articulation'",resolveDir:process.cwd()},
+  stdin:{contents:"export * from './src/naturalIdle';export * from './src/speech';export * from './src/articulation';export * from './src/interactionAudio'",resolveDir:process.cwd()},
   platform:'node',format:'esm',write:false,bundle:true
 })
-const {naturalIdle,idleVoice,speechPlayer,speechTrack,speechLevels}=await import('data:text/javascript;base64,'+Buffer.from(code.outputFiles[0].contents).toString('base64'))
+const {naturalIdle,idleVoice,speechPlayer,speechTrack,speechLevels,speechAccent,dialogue,makeTake,response,interactionVoice,voiceExpression}=await import('data:text/javascript;base64,'+Buffer.from(code.outputFiles[0].contents).toString('base64'))
 const rest={shift:0,tilt:0,arm:0,wrist:0}
 function seeded(){
   let n=727
@@ -155,7 +155,7 @@ test('Soft idle takes follow the audio clock and do not repeat or start after ca
     const clip=bank.lines.flatMap(row=>row.clips).find(c=>c.samples*2+44===node.buffer.byteLength)
     assert.equal(clip.style,'软糯')
     audio.ctx.currentTime+=.25
-    assert.deepEqual(voice.sample().pose,speechTrack(clip)(250,levels))
+    assert.deepEqual(voice.sample().pose,makeTake(dialogue.find(row=>row.clips[1]?.file===clip.file),1).track(250,levels))
     await voice.start()
     assert.equal(audio.nodes.length,i+1)
     node.onended()
@@ -208,4 +208,102 @@ test('Manual panel, pause and hidden page preempt idle audio without changing ma
   await speech.idle.start()
   assert.equal(speech.idle.busy,false)
   speech.idle.disable()
+})
+
+test('All added performances follow their own syllables, energy, and expression timing',async()=>{
+  assert.equal(dialogue.length,44)
+  for(const line of dialogue.slice(8)){
+    const styles=line.clips.map(c=>c.style)
+    assert.deepEqual(styles,Number(line.id)<17?['活泼','软糯']:[line.title])
+    for(const v of line.clips.keys()){
+      const {track,clip}=makeTake(line,v)
+      assert.equal(clip.syllables.map(c=>c.char).join(''),line.text.replace(/[^一-鿿]/g,''))
+      const wav=await readFile('哈基米配音/'+clip.file)
+      const levels=speechLevels(wav.buffer.slice(wav.byteOffset,wav.byteOffset+wav.byteLength))
+      let opens=false,moves=false
+      for(let ms=0;ms<clip.durationMs;ms+=8){
+        const p=track(ms,levels)
+        assert.ok(Object.values(p).every(x=>Number.isFinite(x)&&x>=0&&x<=1),clip.file)
+        const accent=speechAccent(line.id,clip,ms)
+        assert.ok(Object.values(accent).every(x=>Number.isFinite(x)&&Math.abs(x)<=1))
+        if(Math.abs(accent.tilt)+Math.abs(accent.turn)+Math.abs(accent.nod)>.01)moves=true
+        if(p.smile+p.round>.15)opens=true
+      }
+      assert.ok(opens&&moves,clip.file)
+      assert.equal(track(clip.durationMs,levels).weight,0)
+    }
+  }
+})
+
+test('Context, fixed readings and cat sounds use the same touch count as the model',()=>{
+  const take=(kind,count=0,tone='自动',mode='安静陪伴')=>response({kind,count,side:1},mode,tone)
+  assert.equal(take('摸头',1).id,'purr')
+  assert.equal(take('摸头',1).track(100).weight,0)
+  assert.equal(take('摸头',2).clip.style,'撒娇')
+  assert.equal(take('摸头',3,'仅猫声').id,'hiss')
+  assert.equal(take('碰尾巴',1,'仅猫声'),undefined)
+  assert.equal(take('碰尾巴',2).id,'hiss')
+  assert.equal(take('打瞌睡',0,'仅猫声').id,'purr')
+  assert.equal(take('打瞌睡',0,'自动','完全静止'),undefined)
+  for(const [kind,style] of Object.entries({挥手问候:'吃醋嘴软',歪头思考:'心虚装忙',碰尾巴:'护尾炸毛',打哈欠:'困倦',张望:'惊喜'})){
+    assert.equal(take(kind,1).clip.style,style)
+    for(const fixed of ['活泼','软糯'])assert.equal(take(kind,1,fixed).clip.style,fixed)
+  }
+})
+
+test('Spoken reactions follow phrase boundaries and do not add weight to a full facial blend',()=>{
+  const frame=()=>({amount:1,gazeX:0,spike:0,glint:0,
+    w:{开心:.64,期待:.36,惊吓:0,害羞:0,生气:0,困倦:0,得意:0,好奇:0,委屈:0,无聊:0}})
+  for(const line of dialogue.slice(16,22)){
+    const clip=line.clips[0]
+    for(let ms=0;ms<clip.durationMs;ms+=10){
+      const e=frame()
+      voiceExpression(e,clip,ms)
+      assert.ok(Math.abs(Object.values(e.w).reduce((a,b)=>a+b,0)-1)<1e-6)
+      assert.ok(Object.values(e.w).every(x=>x>=0&&x<=1))
+    }
+    const end=frame()
+    voiceExpression(end,clip,clip.durationMs)
+    assert.deepEqual(end,frame())
+  }
+  const {clip}=response({kind:'挥手问候',side:1,count:0},'好奇探索','自动')
+  const before=frame(),after=frame()
+  voiceExpression(before,clip,clip.syllables[3].startMs)
+  voiceExpression(after,clip,clip.syllables[9].startMs)
+  assert.ok(before.w.生气>.8&&before.gazeX<-.5)
+  assert.ok(after.w.生气===0&&after.w.开心>.8)
+})
+
+test('User reactions interrupt each other, stay out of manual playback and throttle idle chatter',async t=>{
+  const audio=webAudio(t)
+  let active=true
+  const player=interactionVoice(()=>active,assert.fail)
+  const play=(tone='自动',automatic=false,time=1)=>player.react({kind:'挥手问候',side:-1,count:0},'困倦',tone,automatic,time)
+  await play()
+  assert.equal(audio.files.length,0)
+  player.volume(.25)
+  assert.ok(player.enable())
+  assert.equal(audio.ctx.output.gain.value,.25)
+  const pending=play()
+  player.stop()
+  await pending
+  assert.equal(audio.nodes.length,0)
+  await play('活泼')
+  audio.ctx.currentTime=.37
+  assert.ok(player.sample().pose.weight>0)
+  await play('软糯')
+  assert.ok(!audio.nodes[0].playing)
+  assert.notEqual(audio.nodes[0].buffer,audio.nodes[1].buffer)
+  player.stop()
+  await play('自动',true,24)
+  assert.equal(player.busy,false)
+  await play('自动',true,25)
+  assert.equal(player.busy,true)
+  player.stop()
+  active=false
+  await play()
+  assert.equal(audio.nodes.length,3)
+  player.disable()
+  assert.equal(player.enabled,false)
+  assert.equal(audio.ctx.state,'closed')
 })

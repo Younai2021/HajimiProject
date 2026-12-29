@@ -72,6 +72,8 @@ export function irisViews(model,cameraLens,size=99){
   })
   if(eyes.length!==2||!fringe)throw new Error('Expected two open eyes and visible bangs')
   const camera=new OrthographicCamera(-2,2,2,-2,.1,65)
+  cameraLens(camera)
+  camera.updateMatrixWorld(true)
   const size2=size*size,centre=(size2-1)/2
   const depth=new Float64Array(size2),owner=new Uint16Array(size2)
   function read(eye){
@@ -100,8 +102,6 @@ export function irisViews(model,cameraLens,size=99){
   }
   return (yaw,pitch)=>{
     const a=pitch*Math.PI/180,b=yaw*Math.PI/180
-    cameraLens(camera,a)
-    camera.updateMatrixWorld(true)
     const m=camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse)
       .multiply(new Matrix4().makeRotationFromEuler(new Euler(a,b,0,'XYZ')))
     for(const part of [...eyes,...others,fringe])project(part,m.elements)
