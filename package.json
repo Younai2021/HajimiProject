@@ -10,7 +10,7 @@
     "studio:test": "node --test video/promo/test.mjs",
     "promo": "node video/promo/cli.mjs",
     "pet:build": "node desktop/build.mjs",
-    "pet:dmg": "npm run pet:build && node desktop/dmg.mjs",
+    "pet:dmg": "npm run pet:build -- --arm64 && node desktop/dmg.mjs",
     "pet:test": "node desktop/build.mjs --test",
     "pet": "node desktop/build.mjs --open",
     "dev": "vite --host 127.0.0.1 --port 5173",

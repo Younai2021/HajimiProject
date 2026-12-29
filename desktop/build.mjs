@@ -58,7 +58,8 @@ async function macApp(base){
   const notices=await Promise.all(['three','fflate','@pixiv/three-vrm-materials-mtoon'].map(async name=>
     name+'\n'+await readFile('node_modules/'+name+'/LICENSE','utf8')))
   await writeFile(web+'/ThirdParty.txt',notices.join('\n'))
-  const target=(process.arch==='arm64'?'arm64':'x86_64')+'-apple-macosx13.0'
+  const arch=process.argv.includes('--arm64')||process.arch==='arm64'?'arm64':'x86_64'
+  const target=arch+'-apple-macosx13.0'
   run('swiftc',['-swift-version','5','-target',target,'-O','desktop/mac/PetState.swift','desktop/mac/Dashboard.swift',
     'desktop/mac/Viewer.swift','desktop/mac/Smoke.swift','desktop/mac/main.swift','-o',app+'/Contents/MacOS/Hajimi'])
   run('codesign',['--force','--sign','-',app])

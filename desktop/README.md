@@ -48,7 +48,7 @@
 | 命令 | 作用 |
 | --- | --- |
 | `npm run pet:build` | 打包本机架构的 `dist/Hajimi.app`，使用本地临时签名。 |
-| `npm run pet:dmg` | 在 Apple Silicon Mac 上生成并挂载验证 `dist/Hajimi-macOS-arm64.dmg` 和校验文件 `dist/SHA256SUMS`。请先在已激活的 Python 虚拟环境中运行 `python -m pip install -r desktop/requirements-dmg.txt`。 |
+| `npm run pet:dmg` | 生成 Apple Silicon 版应用及 `dist/Hajimi-macOS-arm64.dmg`，挂载验证后写入 `dist/SHA256SUMS`。请先在已激活的 Python 虚拟环境中运行 `python -m pip install -r desktop/requirements-dmg.txt`。 |
 | `npm run pet` | 构建并启动。更新运行中的版本前，先从菜单栏退出旧实例。 |
 | `npm run pet:test` | 在图形会话中检查主窗口的模型渲染、面板、配音、截图、模式切换，以及桌宠的跨屏拖动、动作和计时。截图保存在 `workspace/pet-review/`。 |
 

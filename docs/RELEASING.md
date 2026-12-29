@@ -22,4 +22,4 @@
 4. Pages 发布源选 GitHub Actions。首次部署若提示找不到站点，在 [Pages 设置](https://github.com/Younai2021/HajimiProject/settings/pages) 启用后重跑 Pages 作业。Pages 和 Release 相互独立。
 5. 在干净的检出目录运行 `npm ci`、`npm run build:publish`、`node scripts/check-release.mjs`、`npm test` 和 `npm run studio:test`。宣发测试需要 FFmpeg 和中文字体。重复打包前请移走旧的 dist/publish/，构建器不会覆盖已暂存的发布包。
 
-自 v0.20.0 起，发布任务在 Apple Silicon 上运行 `npm run pet:dmg`，挂载校验签名及资源后，在 Release 附上 `Hajimi-macOS-arm64.dmg` 和 `SHA256SUMS`。下载后在同一目录运行 `shasum -a 256 -c SHA256SUMS` 核对文件。本地打包步骤见[桌面应用说明](../desktop/README.md)。应用内嵌完整离线查看器，单文件 HTML 不单独上传。Pages 部署后会检查公开入口是否为项目介绍页。
+自 v0.20.0 起，发布任务在 macOS 上运行 `npm run pet:dmg`，使用 macOS SDK 编译 Apple Silicon 版本。打包时检查 arm64 架构，挂载校验签名及资源后，在 Release 附上 `Hajimi-macOS-arm64.dmg` 和 `SHA256SUMS`。下载后在同一目录运行 `shasum -a 256 -c SHA256SUMS` 核对文件。本地打包步骤见[桌面应用说明](../desktop/README.md)。应用内嵌完整离线查看器，单文件 HTML 不单独上传。Pages 部署后会检查公开入口是否为项目介绍页。
