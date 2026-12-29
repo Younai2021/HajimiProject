@@ -55,7 +55,7 @@ npm run build
 
 Open `dist/Hajimi.html` directly in Chrome. It embeds the face tracking runtime and model and works without a server. Select 面捕 and allow camera access.
 
-Serve `dist/publish/site/` over HTTPS or localhost. This version loads tracking resources from the same site on demand. GitHub runs `npm run build:publish` to build only the web viewer. Releases omit the standalone file.
+Serve `dist/publish/site/` over HTTPS or localhost. This version loads tracking resources from the same site on demand. CI builds the viewer with `npm run build:publish` for testing. GitHub Pages publishes only the project overview in `website/`. Releases omit the standalone file.
 
 ### Step 3 · Run Verification Tests
 

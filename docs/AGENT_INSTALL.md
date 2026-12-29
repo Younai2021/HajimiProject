@@ -55,7 +55,7 @@ npm run build
 
 本地用 Chrome 直接打开 `dist/Hajimi.html`。文件已内嵌面捕模型和运行库，无需启动服务器。点击顶部「面捕」后，允许浏览器使用摄像头。
 
-网页版输出到 `dist/publish/site/`，通过 HTTPS 或 localhost 访问，开启面捕时才从同站点加载识别资源。GitHub 使用 `npm run build:publish` 只构建网页版。Release 不附带单文件。
+网页版输出到 `dist/publish/site/`，通过 HTTPS 或 localhost 访问，开启面捕时才从同站点加载识别资源。持续集成使用 `npm run build:publish` 构建查看器并运行测试。GitHub Pages 只部署 `website/` 中的项目介绍页。Release 不附带单文件。
 
 ### Step 3 · 运行自动化验收测试
 

@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <a href="https://younai2021.github.io/HajimiProject/"><img src="https://img.shields.io/badge/Website-Live_Demo-6c5ce7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Website · Live Demo" /></a>
+  <a href="https://younai2021.github.io/HajimiProject/?lang=en"><img src="docs/website-en.svg" alt="Project Website" /></a>
   <a href="https://github.com/Younai2021/HajimiProject/releases/latest/download/Hajimi-macOS-arm64.dmg"><img src="docs/download.svg" alt="Download · macOS (Apple Silicon) DMG" /></a>
   <a href="docs/AGENT_INSTALL_EN.md"><img src="https://img.shields.io/badge/Agent_One--Click_Install-Guide-7c6cf0?style=for-the-badge&logo=robotframework&logoColor=white" alt="Agent One-Click Install" /></a>
 </p>
@@ -87,7 +87,7 @@
 
 ## ⚡ Quick Start
 
-Open the [online viewer](https://younai2021.github.io/HajimiProject/) in a WebGL 2 browser. The following steps are for building from source.
+Visit the [project website](https://younai2021.github.io/HajimiProject/?lang=en) for feature previews and installation instructions. To use the full 3D viewer, download the macOS app or build it locally from source.
 
 No Blender or Git LFS setup needed — copy the prompt below and send it to your **AI Coding Agent** (Antigravity, Codex, Cursor, OpenCode, etc.) to install, build, and verify everything automatically:
 

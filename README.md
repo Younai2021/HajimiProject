@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <a href="https://younai2021.github.io/HajimiProject/"><img src="https://img.shields.io/badge/Website-%E5%9C%A8%E7%BA%BF%E4%BD%93%E9%AA%8C-6c5ce7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Website · 在线体验" /></a>
+  <a href="https://younai2021.github.io/HajimiProject/"><img src="docs/website.svg" alt="项目网页" /></a>
   <a href="https://github.com/Younai2021/HajimiProject/releases/latest/download/Hajimi-macOS-arm64.dmg"><img src="docs/download.svg" alt="Download · macOS (Apple Silicon) DMG" /></a>
   <a href="docs/AGENT_INSTALL.md"><img src="https://img.shields.io/badge/Agent_%E4%B8%80%E9%94%AE%E5%AE%89%E8%A3%85-%E6%9F%A5%E7%9C%8B%E6%95%99%E7%A8%8B-7c6cf0?style=for-the-badge&logo=robotframework&logoColor=white" alt="Agent 一键安装" /></a>
 </p>
@@ -87,7 +87,7 @@
 
 ## ⚡ 快速开始
 
-使用支持 WebGL 2 的浏览器即可[在线体验](https://younai2021.github.io/HajimiProject/)。以下步骤适用于从源码构建。
+访问[项目网页](https://younai2021.github.io/HajimiProject/)查看功能预览和安装指南。使用完整的 3D 查看器，请下载 macOS 应用或按以下步骤从源码构建。
 
 无需手动配置 Blender 或 Git LFS，直接把下面这段话发给你的 **AI Coding Agent**（如 Antigravity、Codex、Cursor、OpenCode 等），即可自动完成拉取、依赖安装、构建与测试：
 

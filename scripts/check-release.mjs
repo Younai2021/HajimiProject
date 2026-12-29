@@ -23,3 +23,17 @@ for(const path of Object.values(tracker)){
 assert.deepEqual(readdirSync(root+'site').sort(),[...new Set(['index.html',...assets])].sort())
 for(const asset of assets) assert.ok(asset.includes(sha(readFileSync(root+'site/'+asset)).slice(0,16)))
 console.log('Validated source boundaries, online assets and tracking resources')
+
+const introFiles = ['face.webp','hello.webp','index.html','logo.svg','menu.webp','pet.webp','site.css','site.js','viewer.webp']
+assert.deepEqual(readdirSync('website').sort(),introFiles,'Unexpected GitHub Pages files')
+const introSize = introFiles.reduce((size,name)=>size+readFileSync('website/'+name).length,0)
+assert.ok(introSize < 1024*1024,'Project website exceeds 1 MiB')
+const intro = readFileSync('website/index.html','utf8')
+const tag = 'v'+JSON.parse(readFileSync('package.json','utf8')).version
+assert.ok(intro.includes('releases/tag/'+tag+'"') && intro.includes('>'+tag+' '))
+assert.ok(intro.includes('releases/latest/download/Hajimi-macOS-arm64.dmg'))
+assert.doesNotMatch(intro,/<(?:canvas|video|audio|iframe)\b|boot-viewer|tracking-assets/i)
+for(const [,asset] of intro.matchAll(/(?:src|href)="([^"#]+)"/g)){
+  if(!asset.startsWith('https://github.com/')) assert.ok(introFiles.includes(asset),asset)
+}
+console.log('Validated static project website, '+introSize+' bytes')

@@ -45,7 +45,7 @@ Blender 检查了 4,634 个动作帧，应用修改器后的素体未发现非�
 
 ## 2026-12-27 · PC 着装迁移
 
-[着装网页](https://younai2021.github.io/HajimiProject/)和素体站姿（本地 `../../dist/Hajimi-Body.html`）共用同一个 SiroinoSotai PC 网格和骨架。按 T 切换，按 P 暂停。动作检查（本地 `../../docs/reviews/Hajimi-PC-Outfit.png`）与八种穿搭（本地 `../../docs/reviews/Hajimi-PC-Combinations.png`）按实际网格投影绘制，着色与网页略有差别。
+本地着装查看器（`../../dist/Hajimi.html`）和素体站姿（本地 `../../dist/Hajimi-Body.html`）共用同一个 SiroinoSotai PC 网格和骨架。按 T 切换，按 P 暂停。动作检查（本地 `../../docs/reviews/Hajimi-PC-Outfit.png`）与八种穿搭（本地 `../../docs/reviews/Hajimi-PC-Combinations.png`）按实际网格投影绘制，着色与网页略有差别。
 
 - [网页装配](../../src/pcAvatar.ts)读取旧上衣、裙装、袖子和鞋袜的裁片与颜色，按 PC 重新拟合。上衣锚定躯干，袖口跟随肘腕，侧裙给手掌和腿部让位。服装下的部分三角面仅在绘制时隐藏，切回素体后全部恢复。
 - Blender 着装模板（本地 `../../blender/Hajimi-Dressed.blend`）基于现有动作工程，含 13 件可编辑服装网格与 6 类开关。默认打开在展臂帧。在「PC · 着装开关」的自定义属性中切换衣物。模板采用基础蒙皮和固定鞋底增高，抽检部分动作的鞋底高度误差约 2 毫米。网页会逐帧调整衣褶、避让与落地。手工编辑模板后请另存，网页构建不会反向导入模板修改。

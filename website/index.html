@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f3ff">
+  <meta name="description" content="认识哈基米，能跟随鼠标、回应触碰、陪你专注的 3D 桌面伙伴。查看 macOS 版功能和安装指南。">
+  <title>Hajimi · 哈基米 | 3D 桌面伙伴</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+</head>
+<body id="top">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.18c-3.21.7-3.89-1.36-3.89-1.36-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.71 1.25 3.37.95.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.71 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.19 1.18a11.09 11.09 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.64 1.59.24 2.77.12 3.06.74.81 1.18 1.84 1.18 3.1 0 4.44-2.7 5.41-5.27 5.7.42.36.79 1.06.79 2.14v3.23c0 .31.2.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+    <symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M16.7 1c.2 1.35-.49 2.75-1.27 3.66-.84.97-2.23 1.75-3.52 1.64-.15-1.26.47-2.62 1.33-3.58C14.04 1.8 15.54 1.09 16.7 1Zm3.98 7.55c-3.81 2.24-3.02 7.5.61 8.99-.48 1.4-1.12 2.57-1.94 3.69-1 1.37-1.97 2.72-3.62 2.72-1.41 0-1.93-.89-3.66-.89-1.8 0-2.37.89-3.69.89-1.6 0-2.75-1.52-3.71-2.89C.45 15.02 1.96 6.53 7.86 6.4c1.55-.04 2.98.99 3.95.99.93 0 2.76-1.21 4.62-1.08.79.04 2.96.31 4.25 2.24Z"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 0C14 9 15 10 24 12 15 14 14 15 12 24 10 15 9 14 0 12 9 10 10 9 12 0Z"/></symbol>
+  </svg>
+  <div class="sky">
+    <header class="wrap">
+      <a class="brand" href="#top"><img src="logo.svg" alt="" width="39" height="36">Hajimi</a>
+      <nav>
+        <a href="#features" data-en="Features">功能介绍</a>
+        <a href="#install" data-en="Installation">安装指南</a>
+        <a href="https://github.com/Younai2021/HajimiProject/releases" data-en="Changelog">更新日志</a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="locale" aria-label="English"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></svg><span>EN</span></button>
+        <a class="repo" href="https://github.com/Younai2021/HajimiProject"><svg><use href="#github"/></svg>GitHub</a>
+      </div>
+    </header>
+    <main class="hero wrap">
+      <div class="intro">
+        <a class="release" href="https://github.com/Younai2021/HajimiProject/releases/tag/v0.20.0"><svg><use href="#star"/></svg>v0.20.0 <i></i> <span data-en="macOS preview">macOS 预览版</span></a>
+        <h1>Hajimi<svg><use href="#star"/></svg></h1>
+        <h2 data-en="Your 3D desktop companion">你的 3D 桌面伙伴</h2>
+        <p data-en="Watch Hajimi chase your cursor and respond to a gentle tap. Start a focus timer and she'll keep you company until it's time for a break.">轻触猫耳，看看哈基米的反应。让她在桌面追着鼠标跑，或开启番茄钟，安静地陪你专注。</p>
+        <div class="buttons">
+          <a class="download" href="https://github.com/Younai2021/HajimiProject/releases/latest/download/Hajimi-macOS-arm64.dmg"><svg><use href="#apple"/></svg><span data-en="Download for macOS">下载 macOS 版</span></a>
+          <a class="more" href="#features"><span data-en="Explore">了解功能</span><svg viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+        </div>
+        <small>Apple Silicon <b>·</b> macOS 13+ <b>·</b> <span data-en="Works offline">支持离线运行</span></small>
+      </div>
+      <div class="art" aria-hidden="true">
+        <div class="orbit"></div><div class="orbit second"></div>
+        <div class="gem g1"></div><div class="gem g2"></div>
+        <svg class="spark a"><use href="#star"/></svg><svg class="spark b"><use href="#star"/></svg>
+        <svg class="spark c"><use href="#star"/></svg><svg class="spark d"><use href="#star"/></svg>
+        <img class="heroine" width="1410" height="1210" src="hello.webp" alt="" fetchpriority="high">
+      </div>
+    </main>
+    <svg class="curve" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 47Q330 87 702 44T1440 38V80H0Z" fill="white"/></svg>
+  </div>
+  <section id="features" class="wrap">
+    <h2 class="heading"><svg><use href="#star"/></svg><span data-en="Meet Hajimi">认识哈基米</span><svg><use href="#star"/></svg></h2>
+    <div class="showcase">
+      <div class="frames">
+        <div class="bar" aria-hidden="true"><i></i><i></i><i></i>Hajimi</div>
+        <div id="viewer" class="frame"><img loading="lazy" src="viewer.webp" alt="Hajimi 3D"></div>
+        <div id="pet" class="frame" hidden><img loading="lazy" src="pet.webp" alt="Hajimi"><img loading="lazy" src="menu.webp" alt="桌宠面板"></div>
+        <div id="expression" class="frame" hidden><img loading="lazy" src="face.webp" alt="Hajimi 表情"></div>
+      </div>
+      <div class="choices">
+        <button aria-pressed="true" aria-controls="viewer">
+          <svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>
+          <strong data-en="Explore the 3D character">全角度角色预览</strong>
+          <span data-en="Zoom in, compare four rendering styles and try 30 built-in motions. Import your own VRMA files.">旋转、缩放，细看发丝和异色瞳。切换四种画质，试试 30 段内置动作，也能导入自己的 VRMA 文件。</span>
+        </button>
+        <button aria-pressed="false" aria-controls="pet">
+          <svg viewBox="0 0 24 24"><path d="M4 10 3 3q0-1 2 0l5 3h4l5-3q2-1 2 0l-1 7q2 2 2 5c0 8-20 8-20 0q0-3 2-5ZM8 13v1m8-1v1m-5 2h2"/></svg>
+          <strong data-en="A little company on your Mac">桌宠与专注陪伴</strong>
+          <span data-en="Close the viewer and Hajimi steps onto your desktop. Drag her between displays or set a timer for your next break.">关掉主窗口，她就来到桌面上。跨屏拖动、跟随鼠标、趴下打盹，也能在一轮专注后提醒你休息。</span>
+        </button>
+        <button aria-pressed="false" aria-controls="expression">
+          <svg viewBox="0 0 24 24"><path d="M21 8c0 6-6 10-9 13-3-3-9-7-9-13 0-5 6-7 9-2 3-5 9-3 9 2Z"/></svg>
+          <strong data-en="Voice and expression">表情与声音联动</strong>
+          <span data-en="A wave, a smile and a flick of the ears. Mix ten emotions, hear her voice or try local camera tracking in beta.">挥手时笑弯眼，害羞时悄悄压耳。混合十种情绪，听她开口问候，还可以试用本机面捕与身体捕捉 Beta。</span>
+        </button>
+      </div>
+    </div>
+  </section>
+  <section id="install">
+    <div class="wrap">
+      <h2 class="heading"><svg><use href="#star"/></svg><span data-en="Get started on Mac">安装指南</span><svg><use href="#star"/></svg></h2>
+      <ol>
+        <li><strong data-en="Download the DMG">下载安装包</strong><p data-en="For Apple Silicon Macs running macOS 13 or later.">适用于搭载 Apple Silicon 芯片、运行 macOS 13 及以上系统的 Mac。</p></li>
+        <li><strong data-en="Drag to Applications">拖入应用程序</strong><p data-en="Open the disk image and drag Hajimi into the Applications folder.">双击打开 DMG，将 Hajimi 图标拖到右侧的「应用程序」文件夹。</p></li>
+        <li><strong data-en="Switch modes">切换桌宠模式</strong><p data-en="Close the main window for companion mode. Click the Dock icon to return.">打开应用，点击「桌宠模式」或关闭主窗口。点击 Dock 图标即可返回。</p></li>
+      </ol>
+      <a class="download" href="https://github.com/Younai2021/HajimiProject/releases/latest/download/Hajimi-macOS-arm64.dmg"><svg><use href="#apple"/></svg><span data-en="Download for macOS">下载 macOS 版</span></a>
+      <p class="note"><span data-en="This preview is not notarized by Apple. macOS may block first launch.">预览版尚未经过 Apple 公证，macOS 可能阻止首次打开。</span> <a href="https://github.com/Younai2021/HajimiProject/releases/latest" data-en="Release notes and checksum">版本说明与校验文件</a></p>
+    </div>
+  </section>
+  <footer class="wrap"><a class="brand" href="#top"><img src="logo.svg" width="30" height="28" alt="">Hajimi</a>
+    <a href="https://github.com/Younai2021/HajimiProject/blob/main/docs/CHARACTER.md" data-en="Character profile">角色设定</a>
+    <a href="https://github.com/Younai2021/HajimiProject" target="_blank" rel="noopener">GitHub <svg><use href="#out"/></svg></a>
+  </footer>
+</body>
+</html>

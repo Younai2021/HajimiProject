@@ -1,6 +1,6 @@
 # Hajimi 的 VRoid 素体
 
-项目以 Hajimi.blend（本地 `../../blender/Hajimi.blend`） 为主模型。这里保存素体的来源、可回到 VRoid Studio 调整的预设，以及用于 Blender 初次建模的中间文件。打开 [主网页](https://younai2021.github.io/HajimiProject/) 可以直接查看完整角色。
+项目以 Hajimi.blend（本地 `../../blender/Hajimi.blend`） 为主模型。这里保存素体的来源、可回到 VRoid Studio 调整的预设，以及用于 Blender 初次建模的中间文件。在 macOS 应用或本地构建的 `dist/Hajimi.html` 中可以查看完整角色。
 
 | 文件 | 用途 |
 | --- | --- |
