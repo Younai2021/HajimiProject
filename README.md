@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-v0.20.0-7c6cf0?style=flat-square" alt="Version v0.20.0" />
+  <img src="https://img.shields.io/badge/Version-v0.21.0-7c6cf0?style=flat-square" alt="Version v0.21.0" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT_No_Claude_(MITNC--1.0)-d946ef?style=flat-square" alt="License: MIT No Claude (MITNC-1.0)" /></a>
   <img src="https://img.shields.io/badge/Three.js-0.174-4e54c8?style=flat-square&logo=threedotjs&logoColor=white" alt="Three.js 0.174" />
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5.9" />
@@ -67,7 +67,7 @@
 
 ## 📰 News
 
-- **2026-12-30** · **开发中（main，尚未发布）** · [交互模式](docs/交互模式升级清单.md)现支持 14 个点击部位和 50 个动作，新增 80 组双语气配音与 22 个触摸音效。设置中可预览动作、试听音效和查看人物卡。本次还调整了发型、手型、服饰和尾巴动态。
+- **2026-12-30** · [**v0.21.0**](docs/releases/v0.21.0.md) · [交互模式](docs/交互模式升级清单.md)现支持 14 个点击部位和 50 个动作，新增 80 组双语气配音与 22 个触摸音效。设置中可预览动作、试听音效和查看人物卡。本次还调整了发型、手型、服饰和尾巴动态。
 - **2026-12-29** · [**v0.20.0**](docs/releases/v0.20.0.md) · 首发 [macOS 预览版](desktop/README.md)，可在离线主窗口与桌宠间切换。新增五种陪伴模式、情绪混合、动作语音联动、VRMA 导入和本机面部及身体捕捉（Beta）。
 
 - **`2026-12-28` · `v0.12.1`** 上线网页版与单文件离线下载，自动校验构建产物。建模评审、参考视频和历史快照移至本地制作区。

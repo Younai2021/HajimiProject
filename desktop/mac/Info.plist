@@ -7,8 +7,8 @@
   <key>CFBundleIconFile</key><string>Hajimi.icns</string>
   <key>CFBundleIdentifier</key><string>local.hajimi.desktop</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.20.0</string>
-  <key>CFBundleVersion</key><string>4</string>
+  <key>CFBundleShortVersionString</key><string>0.21.0</string>
+  <key>CFBundleVersion</key><string>5</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSCameraUsageDescription</key><string>开启面捕时，哈基米使用摄像头在本机识别表情和动作。</string>

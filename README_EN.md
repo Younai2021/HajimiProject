@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-v0.20.0-7c6cf0?style=flat-square" alt="Version v0.20.0" />
+  <img src="https://img.shields.io/badge/Version-v0.21.0-7c6cf0?style=flat-square" alt="Version v0.21.0" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT_No_Claude_(MITNC--1.0)-d946ef?style=flat-square" alt="License: MIT No Claude (MITNC-1.0)" /></a>
   <img src="https://img.shields.io/badge/Three.js-0.174-4e54c8?style=flat-square&logo=threedotjs&logoColor=white" alt="Three.js 0.174" />
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5.9" />
@@ -67,7 +67,7 @@
 
 ## 📰 News
 
-- **2026-12-30** · **In development (main, unreleased)** · [Interaction mode](docs/交互模式升级清单.md) now supports 14 touch regions and 50 gestures. This update adds 80 lines recorded in two styles each and 22 touch sound effects. Open Settings to preview gestures, play sounds, or read the character profile. The model also has updated hair, hands, clothing, and tail motion.
+- **2026-12-30** · [**v0.21.0**](docs/releases/v0.21.0.md) · [Interaction mode](docs/交互模式升级清单.md) now supports 14 touch regions and 50 gestures. This update adds 80 lines recorded in two styles each and 22 touch sound effects. Open Settings to preview gestures, play sounds, or read the character profile. The model also has updated hair, hands, clothing, and tail motion.
 - **2026-12-29** · [**v0.20.0**](docs/releases/v0.20.0.md) · The first [macOS preview](desktop/README.md) pairs the offline viewer with a desktop companion and focus timer. Try five companion modes, blendable emotions, voiced reactions, VRMA import and local face and body tracking (Beta).
 
 - **`2026-12-28` · `v0.12.1`** Online viewer, offline HTML downloads and automated release checks. Production files are kept separate from the public source tree.
