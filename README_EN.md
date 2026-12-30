@@ -10,7 +10,7 @@
 
 <p align="center">
   From 2D concept sheets to a stylized 3D character &amp; interactive WebGL viewer<br />
-  Mannequin-Fitted Body · 25 Real-Time Expressions &amp; Cat-Ear Motion · 36 Curl Guide Chains · 30 VRMA Motions · Chinese Voice Lip-Sync
+  Mannequin-Fitted Body · 55 Real-Time Expressions &amp; Cat-Ear Motion · 36 Curl Guide Chains · 30 VRMA Motions · Chinese Voice Lip-Sync
 </p>
 
 <p align="center">
@@ -111,10 +111,11 @@ On macOS, run `npm run pet` to build and launch the [Hajimi app](desktop/README.
 - **100% Vibe Coding**: Built end-to-end through AI-driven vibe coding using **GPT 6.3 Astra**, **Nanobanana 3**, and **Gemini Neon**.
 - **Face and body tracking (面捕, Beta)** opens a dedicated head-and-shoulders view. Open a local build of `dist/Hajimi.html` in Chrome or use HTTPS or localhost. Allow camera access and face the camera with a relaxed expression. Enable finger, hand, upper-body or full-body tracking in 设置. Use 校准 to recalibrate or Esc to exit. The browser processes video locally without microphone access. Switching tabs stops the camera.
 - **Lightweight Mannequin-Fitted Body (v0.12)**: Built on `SiroinoSotai PC 1.0` topology (8,421 vertices / 16,704 tris / 60 bones / 99 shape keys) with calibrated proportions across 4,634 verified frames.
-- **25 Real-Time Expressions & Dynamic Cat Ears**: Blends brow, eyelid, mouth, blush, and HD iris rigs above 7 Blender base expressions, paired with single-ear flicks, perks, flatten, and mood-linked ear poses.
+- **55 expressions and 22 animated emotions** · The brows, eyelids, mouth, blush, irises and ears respond together.
 - **36 Curl Guide Chains Hair Simulation**: Extends the 11 primary spring chains with 36 individual curl guides (267 segments), integrated in character space so camera orbits never add spurious inertia.
 - **30 Shapeweld VRMA clips and custom poses** · Browse idle, greeting, reaction, dance, and locomotion clips, plus star-point and A-pose. Playback supports 0.5×–1.5× speed, paused scrubbing, and playlists. All 14 greetings and reactions have timed expressions with ear, tail, and forelock movements where appropriate. Toggle 表情联动 to compare. Manual expressions take priority until you return to 微笑. Enable 动作声音 to hear a fixed HachiMic recording for each of the 14 clips. Loops play sound on the first pass only. Select the clip again to hear it again.
-- **Recorded dialogue and 3D lip sync** · Choose from 44 dialogue entries with 60 voice takes and short reactions, plus two cat sounds. Speech drives the lips, teeth and tongue. Enable 互动声音 in the motion panel to hear greetings, touch responses, purrs and hisses.
+- **Recorded dialogue and 3D lip sync** · Choose from 124 lines and 220 voice takes. Speech drives the lips, teeth and tongue.
+- **Interaction mode** · Tap any of 14 regions to see a response. Try the hair clip followed by the palm. Open settings to preview 50 gestures, audition 22 new sound effects, and adjust speech and effect volumes separately.
 - **[Promo video toolkit](video/promo/README.md)** · Run `npm run promo` for a 60 fps sample. Combine a 3D presenter with timed WAV recordings or optional HachiMic narration and export animated captions separately.
 - **[Singing pipeline](singing/README.md)** · Start with `npm run sing -- init music_demo/demo` for separation, local or GPU voice conversion, vocal edits, mastering and lyric timing.
 
