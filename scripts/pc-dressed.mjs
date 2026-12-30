@@ -93,23 +93,39 @@ async function capture(dir){
   })
   const parts=[]
   function piece(mesh,indices,id){
-    const {position,color}=mesh.geometry.attributes
+    const {position,color,uv}=mesh.geometry.attributes
     if(!position||color?.itemSize!==3||!indices.length||indices.length%3)throw Error('Invalid garment: '+id)
     const stem='piece'+parts.length
     // Do not put invisible/unused toe vertices into the exposed ankle object.
     const remap=new Int32Array(position.count).fill(-1)
-    const xyz=[],rgb=[]
+    const xyz=[],rgb=[],tex=[]
     const triangles=Uint32Array.from(indices,i=>{
       if(remap[i]===-1){
         remap[i]=xyz.length/3
         xyz.push(position.getX(i),position.getY(i),position.getZ(i))
         rgb.push(color.getX(i),color.getY(i),color.getZ(i))
+        if(uv)tex.push(uv.getX(i),uv.getY(i))
       }
       return remap[i]
     })
     if(!xyz.every(Number.isFinite)||!rgb.every(Number.isFinite))throw Error('Non-finite '+id)
-    parts.push({id,p:save(stem+'.p',Float32Array.from(xyz)),c:save(stem+'.c',Float32Array.from(rgb)),
-      f:save(stem+'.f',triangles)})
+    let hardware
+    if(id==='Skirt'){
+      // Keep component IDs through corner remapping, even if an exporter
+      // drops unused vertices or changes the order of triangle traversal.
+      const {counts,mounts,chains}=createRequire(import.meta.url)('../src/generated/skirt.json')
+      const start=counts.length-2-mounts
+      const labels=new Int32Array(xyz.length/3)
+      let i=counts.slice(0,start).reduce((a,b)=>a+b,0)
+      for(let k=0;k<mounts;k++){
+        const end=i+counts[start+k]
+        for(;i<end;i++)if(remap[i]>=0)labels[remap[i]]=k+1
+      }
+      if(i+counts.at(-1)+counts.at(-2)!==position.count)throw Error('Invalid hardware layout')
+      hardware={ids:save(stem+'.mount',labels),mounts,chains}
+    }
+    parts.push({id,hardware,p:save(stem+'.p',Float32Array.from(xyz)),c:save(stem+'.c',Float32Array.from(rgb)),
+      uv:uv?save(stem+'.uv',Float32Array.from(tex)):undefined,f:save(stem+'.f',triangles)})
   }
   for(const mesh of root.children){
     if(!mesh.visible||!mesh.isMesh)continue
@@ -125,6 +141,7 @@ async function capture(dir){
     }
   }
   const data={parts,bones,lift:model.position.y*.14,base:save('base.p',base),
+    pressure:save('body.pressure',pc.mesh.geometry.attributes.pressure.array.subarray(0,base.length/3)),
     mask:save('body.mask',cuts),rgb:save('body.c',previewColors(base,pc.mesh.geometry.attributes))}
   await Promise.all(files)
   await writeFile(join(dir,'manifest.json'),JSON.stringify(data))

@@ -4,16 +4,39 @@ import * as T from 'three'
 // the five tips, not the visible end of the cuff (it covers the wrist).
 // Per finger: spread, then flexion at the three hinges in degrees.
 const relaxed=[
-  [-.4,-6.5,1.7,2.6],
-  [10.7,10.9,20.4,7.9],
-  [10.2,11.5,26.8,10.8],
-  [9.1,18.3,16.5,8.3],
-  [7.5,-1,5,3]
+  [-3.5,-6,1.7,1.4],
+  [1,11.6,15.8,7.3],
+  [5.3,17.2,17.3,8.5],
+  [7.4,24,18,9],
+  [-1.3,-3,5,8]
 ]
 const rad=Math.PI/180
 export function standingFinger(digit:number,segment:number,sign:number){
   const angles=relaxed[digit]
   return new T.Quaternion().setFromEuler(new T.Euler(0,segment?0:sign*rad*angles[0],-sign*rad*angles[segment+1]))
+}
+
+// Shape the upper deltoid in bind space. The cap follows the same blend as
+// the standing bones, including interrupted fades into library motions.
+export function shoulderCaps(base:Float32Array){
+  const {smoothstep}=T.MathUtils
+  const points:{i:number,rise:number,inset:number}[]=[]
+  for(let i=0;i<base.length;i+=3){
+    // Fitted T pose in mm, measured from the centre line and floor.
+    const x=Math.abs(base[i])*140,y=1484+base[i+1]*140
+    if(x<57||x>158||y<1268)continue
+    const top=smoothstep(y,1268,1310)*(1-smoothstep(Math.abs(base[i+2])*140,15,53))
+    const rise=8.1*smoothstep(x,57,97)*(1-smoothstep(x,101,132))
+    const inset=4.5*smoothstep(x,105,132)*(1-smoothstep(x,132,158))
+    if(top)points.push({i,rise:rise*top/140,inset:Math.sign(base[i])*inset*top/140})
+  }
+  return (out:Float32Array,amount:number)=>{
+    if(!amount)return
+    for(const {i,rise,inset} of points){
+      out[i]-=amount*inset
+      out[i+1]+=amount*rise
+    }
+  }
 }
 
 // Adjust the terminal mannequin pose before skinning. The shoulder rotates
@@ -35,13 +58,15 @@ export function standingArms(names:string[]){
     }
     // Bind pivots in millimetres, measured on the fitted PC armature.
     const shoulder=[102.736,1279.491,-1.841],elbow=[313.001,1279.498,-9.658]
-    const clavicle=link('Shoulder',[17.737,1279.489,-.942],0,-5.94,-9.34)
-    const upper=link('UpperArm',shoulder,-2.19,0,.79)
-    const fore=link('LowerArm',elbow,6.35,0,2.17,-20.35)
+    // Raise the clavicle without pulling the fingertips up with it. Share
+    // the reach between the elbow and shoulder, keeping the palm turn.
+    const clavicle=link('Shoulder',[17.737,1279.489,-.942],0,-5.94,-6)
+    const upper=link('UpperArm',shoulder,-5.07,0,2.79)
+    const fore=link('LowerArm',elbow,9.38,0,-.45,-20.35)
     return [
       [clavicle,null],[upper,clavicle],
-      [link('UpperArm_Twist',shoulder,-2.19,0,.79,-6.8),clavicle],
-      [fore,upper],[link('LowerArm_Twist',elbow,6.35,0,2.17,-44),upper],
+      [link('UpperArm_Twist',shoulder,-5.07,0,2.79,-6.8),clavicle],
+      [fore,upper],[link('LowerArm_Twist',elbow,9.38,0,-.45,-44),upper],
       [link('Hand',[516.102,1279.498,-8.705],8.74,0,8.32,-62.32),fore]
     ] as const
   })

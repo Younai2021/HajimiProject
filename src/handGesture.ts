@@ -2,6 +2,9 @@ import * as T from 'three'
 import {terminalJoint} from './hdRig'
 import {meshParts} from './parts'
 import {standingFinger} from './pcStance'
+import {decode} from './buffers'
+import handFit from './generated/refHands.json'
+import skeleton from './pcJoints.json'
 
 export const handModes=['natural','fist','open','soft'] as const
 export type HandMode=typeof handModes[number]
@@ -17,7 +20,7 @@ function pose(mode:HandMode,i:number,j:number,s:number){
   if(i===4){
     // Oppose the thumb across the folded index and middle phalanges.
     // The tip travels inwards only after the other digits have curled.
-    const [roll,turn,bend]=(fist?[[.43,-.322,-.111],[0,1.125,.404],[0,.691,.057]]:
+    const [roll,turn,bend]=(fist?[[.44,-.56,.001],[0,1.133,.381],[0,.645,-.022]]:
       spread?[[0,-.18,-.09],[0,-.045,.01],[0,.04,.04]]:
       [[.19,.03,.03],[0,.15,.09],[0,.24,.12]])[j]
     return new T.Quaternion().setFromEuler(new T.Euler(roll,s*turn,-s*bend,'XYZ'))
@@ -90,8 +93,73 @@ export function handControls(){
 }
 export type HandControls=ReturnType<typeof handControls>
 
+// Keep the fitted cage active independently of gesture weights. Pivots
+// change in bind space, after the source motion has been mixed. Preserve
+// the original palette for the next sample and for authored attachments.
+export function referenceHands(base:Float32Array,boneCount:number){
+  const rows=new Int16Array(decode(handFit.rows))
+  const influences=new Uint8Array(decode(handFit.joints))
+  const weights=new Uint16Array(decode(handFit.weights))
+  const offsets=new Float32Array(3*boneCount),mm=1/(140*256)
+  const points=new Float32Array(rows.length/4*3)
+  for(let i=0,k=0;i<rows.length;i+=4,k+=3){
+    const j=3*rows[i]
+    for(let d=0;d<3;d++)points[k+d]=base[j+d]+mm*rows[i+1+d]
+  }
+  // Linear blending shortens the cross-section between the twist helper
+  // and palm as the wrist rolls. Measure that loss on a bind-space radius,
+  // so a moving wrist centre and authored arm lengths stay unchanged.
+  const wrist:{i:number,j:number,y:number,z:number,length:number,amount:number}[]=[]
+  for(let i=0,k=0;i<rows.length;i+=4,k+=3){
+    const distance=Math.abs(Math.abs(base[3*rows[i]])*140-516.1)
+    if(distance>=36)continue
+    const y=points[k+1]+1.46073,z=points[k+2]+.062179
+    wrist.push({i,j:3*rows[i],y,z,length:Math.hypot(y,z),amount:1-smooth(distance,9,36)})
+  }
+  return (out:Float32Array,m:Float32Array)=>{
+    // Moving a joint by h changes its translation by (R_parent - R_child) h.
+    // Accumulate down the palm chain to keep every knuckle connected.
+    for(const [id,parent,x,y,z] of handFit.pivots){
+      for(let d=0;d<3;d++){
+        const i=12*id+4*d,j=12*parent+4*d
+        offsets[3*id+d]=offsets[3*parent+d]+mm*((m[j]-m[i])*x+(m[j+1]-m[i+1])*y+(m[j+2]-m[i+2])*z)
+      }
+    }
+    for(let i=0,k=0;i<rows.length;i+=4,k+=3){
+      const x=points[k],y=points[k+1],z=points[k+2],j=3*rows[i]
+      let a=0,b=0,c=0,total=0
+      for(let h=i;h<i+4;h++){
+        const w=weights[h]
+        if(!w)break
+        const q=3*influences[h],n=4*q
+        a+=w*(m[n]*x+m[n+1]*y+m[n+2]*z+m[n+3]+offsets[q])
+        b+=w*(m[n+4]*x+m[n+5]*y+m[n+6]*z+m[n+7]+offsets[q+1])
+        c+=w*(m[n+8]*x+m[n+9]*y+m[n+10]*z+m[n+11]+offsets[q+2])
+        total+=w
+      }
+      out[j]=a/total;out[j+1]=b/total;out[j+2]=c/total
+    }
+    for(const {i,j,y,z,length,amount} of wrist){
+      let a=0,b=0,c=0,total=0
+      for(let h=i;h<i+4;h++){
+        const w=weights[h]
+        if(!w)break
+        const k=12*influences[h]
+        a+=w*(m[k+1]*y+m[k+2]*z)
+        b+=w*(m[k+5]*y+m[k+6]*z)
+        c+=w*(m[k+9]*y+m[k+10]*z)
+        total+=w
+      }
+      const ratio=length*total/Math.max(1e-6,Math.hypot(a,b,c))
+      const gain=amount*T.MathUtils.clamp(ratio-1,0,.34)/total
+      out[j]+=gain*a;out[j+1]+=gain*b;out[j+2]+=gain*c
+    }
+  }
+}
+
 // Proximal, middle and terminal pivots from the original Siroino PC rig in
-// Y-up model space. The fitting pass translates and uniformly scales the hand.
+// Y-up model space. These are for Original only. The fitted PC has individually
+// positioned hinges in pcJoints, including an offset thumb metacarpal.
 const pivots=[
   [4.813918,-1.499249,.110863],[5.073282,-1.523317,.092549],[5.22588,-1.538163,.081855],
   [4.80593,-1.467873,-.03573],[5.10381,-1.493932,-.039247],[5.274534,-1.508418,-.041301],
@@ -100,16 +168,15 @@ const pivots=[
   [4.387729,-1.626369,.030621],[4.582548,-1.724306,.247469],[4.740456,-1.761453,.31089]
 ]
 
-export function pcFingers(controls:HandControls,names:string[],base:Float32Array,original:Float32Array){
+export function pcFingers(controls:HandControls,names:string[]){
   const rigs=[controls.L,controls.R].map(h=>{
-    const point=(src:Float32Array,n:number)=>new T.Vector3().fromArray(src,3*(n+(h.sign<0?4252:0)))
-    const wrist=point(original,1158),fit=point(base,1158)
-    const scale=fit.distanceTo(point(base,961))/wrist.distanceTo(point(original,961))
     const hinges=h.joints.map((j,k)=>{
       const p=new T.Vector3().fromArray(pivots[k]);p.x*=h.sign
       const id=names.indexOf(fingers[j.digit]+segments[j.segment]+'_'+h.side)
       const relaxed=standingFinger(j.digit,j.segment,h.sign)
-      return {j,id,p,fit:p.clone().sub(wrist).multiplyScalar(scale).add(fit),relaxed}
+      const joint=skeleton[names[id] as keyof typeof skeleton]
+      const fit=new T.Vector3(+joint[1],+joint[2],+joint[3])
+      return {j,id,p,fit,relaxed}
     })
     return {h,hinges,hand:names.indexOf('Hand_'+h.side)}
   })

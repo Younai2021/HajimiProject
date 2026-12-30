@@ -8,7 +8,7 @@ export const pcScene={
     builder.onLoad({filter:/generated[\\/]hajimi\.json$/},async({path})=>{
       const scene=JSON.parse(await readFile(path,'utf8'))
       const cloth=/^(Bodice|Skirt|Lining|Arm\.[LR]|Leg\.[LR])$/
-      scene.meshes=scene.meshes.filter(m=>m.id!=='Body').map(m=>{
+      scene.meshes=scene.meshes.filter(m=>!/^(Body|Bodice|Skirt|Arm\.[LR])$/.test(m.id)).map(m=>{
         if(m.id==='Tail')return {...m,shapes:undefined}
         if(!cloth.test(m.id))return m
         const {id,position,triangles,color,uv}=m

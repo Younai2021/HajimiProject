@@ -1,10 +1,10 @@
 import type {BodyPose} from './tracking/body'
 import * as T from 'three'
-import {handControls,pcFingers} from './handGesture'
+import {handControls,pcFingers,referenceHands} from './handGesture'
 import {elbowVolume} from './elbowVolume'
 import {pcMotion,type MotionFrame} from './pcMotion'
 import {kneeFold} from './kneeFold'
-import {standingArms} from './pcStance'
+import {shoulderCaps,standingArms} from './pcStance'
 import type {IdlePose} from './naturalIdle'
 import { decode } from './buffers'
 import { studioClay } from './hdSkin'
@@ -127,6 +127,7 @@ export function pcSurface(seams?:Uint16Array){
   }
   let previousStance=0,wasTracking=false
   const mannequin=new Float32Array(stride),fitArms=standingArms(source.bones)
+  const fitShoulders=shoulderCaps(base)
   let matrices:Float32Array,rows:Int16Array
   let waveMatrices:Float32Array|undefined
   const wavePose=new Float32Array(stride)
@@ -137,7 +138,8 @@ export function pcSurface(seams?:Uint16Array){
     for(let k=0;k<stride;k++)wavePose[k]=T.MathUtils.lerp(waveMatrices[i*stride+k],waveMatrices[j*stride+k],f-i)
     return wavePose
   }
-  const hands=handControls(),applyFingers=pcFingers(hands,source.bones,base,original)
+  const hands=handControls(),applyFingers=pcFingers(hands,source.bones)
+  const fitHands=referenceHands(base,source.bones.length)
   let neutralFingers:typeof applyFingers|undefined
   let handVersion=0
   // Preserve untouched bind vertices exactly, including the opposite hand.
@@ -204,7 +206,7 @@ export function pcSurface(seams?:Uint16Array){
         mannequin.set(m)
         fitArms(m,stance)
         if(tracked){
-          neutralFingers??=pcFingers(handControls(),source.bones,base,original)
+          neutralFingers??=pcFingers(handControls(),source.bones)
           neutralFingers(m,false,stance,mannequin)
           followNeck(tracked)
           if(tracked.body)mixer.capture(m,tracked.body)
@@ -242,13 +244,18 @@ export function pcSurface(seams?:Uint16Array){
         residual.fill(0)
         if(!frame.external){
           correct(clip.offsets,i,(1-a)*mix,residual);correct(clip.offsets,j,a*mix,residual)
+          fitShoulders(residual,stance*mix)
         }
         if(mix<1)for(let k=0;k<residual.length;k++)residual[k]+=(1-mix)*fromResidual[k]
       }
       const skin=()=>{
         deform()
+        fitHands(coords,m)
         if(frame)for(let k=0;k<coords.length;k++)coords[k]+=residual[k]
-        else{correct(clip.offsets,i,1-a);correct(clip.offsets,j,a)}
+        else{
+          correct(clip.offsets,i,1-a);correct(clip.offsets,j,a)
+          fitShoulders(coords,stance)
+        }
       }
       skin()
       if(frame&&!hands.L.active&&!hands.R.active&&mixer.finishHands(m,coords))skin()
