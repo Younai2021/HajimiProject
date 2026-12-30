@@ -10,6 +10,9 @@ import {pcFootwear} from './pcFootwear'
 import {pcSkirt} from './pcSkirt'
 import {pcSleeves} from './pcSleeves'
 import {clothPaint} from './clothPaint'
+import {decode} from './buffers'
+import {meshParts} from './parts'
+import rootFit from './generated/tailRoot.json'
 
 export function pcAvatar(iris?:T.Texture,ready?:()=>void){
   const {patterns, ...avatar}=blenderCharacter(iris,undefined,true)
@@ -73,6 +76,20 @@ export function pcAvatar(iris?:T.Texture,ready?:()=>void){
     last=version
   }
   display(false)
+  // The native tail uses the same released buffer for every costume.
+  // Fit the fixed rings once, before the spring captures its rest curve.
+  const tail=meshParts(model).get('Tail')!
+  const tailPoints=tail.geometry.getAttribute('position') as T.BufferAttribute
+  const fixed=new Float32Array(decode(rootFit.position))
+  if(tailPoints.count!==15298||fixed.length!==(1+64*33)*3)throw Error('Rebuild the tail root for this mesh')
+  const coat=tail.geometry.getAttribute('color') as T.BufferAttribute
+  const pigment=new Float32Array(decode(rootFit.color))
+  if(pigment.length!==fixed.length)throw Error('Tail root paint and rings are out of sync')
+  coat.array.set(pigment)
+  coat.needsUpdate=true
+  tailPoints.array.set(fixed)
+  tailPoints.needsUpdate=true
+  tail.geometry.computeVertexNormals()
   // Bind the hair probes at rest even when the user first opens a posed
   // mannequin or changes display mode while an action is already playing.
   avatar.updateHair(0,false)

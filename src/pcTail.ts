@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {durations,pcGestures,type TailMode} from './tailGesture'
-import {guide,idlePeriod,links} from './tailGuides'
+import {guide,links} from './tailGuides'
+import {idleTail} from './tailIdle'
 import {tailCoat} from './tailCoat'
 import type {EmotionFrame} from './emotion'
 
@@ -87,9 +88,9 @@ export function pcTail(model:T.Group,mesh:T.Mesh){
   let mode:TailMode|'idle'='idle',elapsed=0
   let dt=0,cycle=0,walk=0,live=false,pose=0,initialized=false
   let air=0,coatAtStart=0
-  const coat=tailCoat(mesh,sides)
-  function settle(){
-    mode='idle';elapsed=0;initialized=false
+  const coat=tailCoat(mesh,sides),idle=idleTail()
+  function settle(afterGesture=false){
+    mode='idle';elapsed=0;initialized=false;idle.reset(afterGesture)
     air=coatAtStart=0
     coat(0)
   }
@@ -104,7 +105,7 @@ export function pcTail(model:T.Group,mesh:T.Mesh){
     update(delta){
       if(mode==='idle')return
       elapsed+=delta
-      if(elapsed+1e-8>=durations[mode])settle()
+      if(elapsed+1e-8>=durations[mode])settle(true)
     },
     reset:settle,
     // The mannequin and dressed PC use the same released tail buffer.
@@ -116,6 +117,15 @@ export function pcTail(model:T.Group,mesh:T.Mesh){
     new V(-1.54,-5.92,-2.31),new V(-2.99,-5.45,-1.52),new V(-3.18,-4.76,-.42),
     new V(-2.91,-4.05,.36),new V(-2.67,-4.16,.48)])
   const playGuide=Array.from({length:links+1},(_,i)=>loop.getTangentAt(i/links))
+  const hug=new T.CatmullRomCurve3([new V(.27,-4.42,-1.3),new V(-.36,-5.22,-1.96),
+    new V(-1.89,-5.21,-1.54),new V(-2.78,-4.94,-.41),new V(-2.39,-4.55,1.06),
+    new V(-1.8,-4.13,1.54),new V(-1.55,-3.71,1.61)])
+  const hugGuide=Array.from({length:links+1},(_,i)=>hug.getTangentAt(i/links))
+  // Shield the hook behind the apron, with a free arc behind both heels.
+  const hidden=new T.CatmullRomCurve3([new V(.27,-4.42,-1.3),new V(-.12,-5.54,-2.17),
+    new V(-.76,-6.75,-2.31),new V(-.74,-7.54,-1.83),new V(.33,-7.88,-1.63),
+    new V(.99,-7.12,-1.76),new V(.74,-6.38,-2.11)])
+  const hideGuide=Array.from({length:links+1},(_,i)=>hidden.getTangentAt(i/links))
   const chain=Array.from({length:links+1},()=>({
     vector:new V(),x:spring(),y:spring(),z:spring(),weight:spring(),amount:0
   }))
@@ -127,7 +137,7 @@ export function pcTail(model:T.Group,mesh:T.Mesh){
   function tick(_time:number,delta:number,phase:number,amount:number,animate:boolean,star:number,frame?:EmotionFrame){
     emotion=frame
     dt=min(delta,.1);cycle=phase;walk=amount;live=animate;pose=star
-    if(mode==='idle'&&live)elapsed=(elapsed+dt)%idlePeriod
+    if(mode==='idle'&&live)idle.advance(dt)
   }
   function fit(hips:T.Matrix4,coords:Float32Array,soles:number[]){
     if(!mesh.visible){initialized=false;dt=0;return}
@@ -150,12 +160,16 @@ export function pcTail(model:T.Group,mesh:T.Mesh){
     previous.copy(probe)
     const t=elapsed
     const manual=mode!=='idle'
-    const remaining=mode==='idle'?idlePeriod-t:durations[mode]-t
+    const remaining=mode==='idle'?0:durations[mode]-t
     const fade=manual?tension(t/(mode==='natural'?durations.natural:.45)):1
-    const clip=guide(mode,t)
+    const clip=mode==='idle'?undefined:guide(mode,t)
     const puff=mode==='puff'
     const fur=puff?smooth(t,.86,1.26)*(1-smooth(t,2.63,3.86)):0
-    air=max(fur,coatAtStart*(1-smooth(t,0,.35)))
+    const cue=emotion?.behavior
+    const shield=cue?.kind==='护尾'||cue?.combo==='藏尾巴'
+    const startle=shield||cue?.emotion==='炸毛'
+    const raised=!manual&&cue&&startle?cue.gain*(shield?1-smooth(cue.t,.55,1.55):1):0
+    air=max(fur,raised,coatAtStart*(1-smooth(t,0,.35)))
     // Anchor just beyond the skirt opening on the fitted PC mesh.
     const origin=sections[0].center
     const height=origin.dot(up)+m[13]
@@ -172,10 +186,11 @@ export function pcTail(model:T.Group,mesh:T.Mesh){
       guard=max(guard,raised*min(1.42,Math.atan2(-v.z,-v.y)+.225))
     }
     const linked=emotion&&(emotion.lift||emotion.wag)?emotion:undefined
-    const play=emotion?.behavior?.kind==='玩尾巴'?emotion.behavior:undefined
-    if(!manual&&!linked&&!play&&(!live||t<.42)&&!walk&&!pose&&!guard&&!clearance){
+    const play=shield||cue?.kind==='玩尾巴'||cue?.kind==='抱尾巴'?cue:undefined
+    if(!manual&&!linked&&!play&&!air&&(!live||(idle.atOrigin&&!side&&!rise))&&!walk&&!pose&&!guard&&!clearance){
       for(const section of sections)section.current.copy(section.axis)
       pos.array.set(rest)
+      coat(0)
       pos.needsUpdate=true
       if(mesh.material instanceof T.ShaderMaterial)g.computeVertexNormals()
       initialized=false;dt=0
@@ -183,7 +198,7 @@ export function pcTail(model:T.Group,mesh:T.Mesh){
     }
     // Fit directions instead of Cartesian points. The authored length is
     // invariant even during a rapid reversal or a cut to a different cue.
-    for(let i=0;i<=links;i++){
+    if(clip)for(let i=0;i<=links;i++){
       const joint=chain[i],s=i/links
       const rate=mode==='flick'?48-10*s:puff?44-7*s:29-11*s
       goal.lerpVectors(clip.a[i],clip.b[i],clip.w).normalize()
@@ -209,14 +224,20 @@ export function pcTail(model:T.Group,mesh:T.Mesh){
     lastDir.copy(sections[0].axis)
     for(let i=1;i<sections.length;i++){
       const {center:base,start,end,link,weight,axis,length,turn,current,from,offsets,radius}=sections[i]
-      const a=chain[link],b=chain[link+1],s=(link+weight)/links
-      const blend=lerp(a.amount,b.amount,weight)
-      goal.lerpVectors(a.vector,b.vector,weight).normalize()
-      dir.lerpVectors(axis,goal,blend)
-      // A reversing tangent travels behind the body instead of folding
-      // through zero length. This also keeps the tip off the stockings.
-      dir.z-=blend*(1-blend)*max(0,.35-axis.dot(goal))*1.35
-      dir.normalize()
+      const s=(link+weight)/links
+      if(!manual){
+        dir.copy(axis)
+        if(live)idle.bend(dir,s)
+      }else{
+        const a=chain[link],b=chain[link+1]
+        const blend=lerp(a.amount,b.amount,weight)
+        goal.lerpVectors(a.vector,b.vector,weight).normalize()
+        dir.lerpVectors(axis,goal,blend)
+        // A reversing tangent travels behind the body instead of folding
+        // through zero length. This also keeps the tip off the stockings.
+        dir.z-=blend*(1-blend)*max(0,.35-axis.dot(goal))*1.35
+        dir.normalize()
+      }
       // Keep the automatic bend inside the manual cue's crossfade so
       // interrupting a wag picks up the actual displayed curve.
       if(linked){
@@ -225,9 +246,10 @@ export function pcTail(model:T.Group,mesh:T.Mesh){
         dir.applyEuler(euler.set(linked.lift*gain*(1-.37*s),0,linked.wag*gain,'XYZ'))
       }
       if(play&&!manual){
-        const w=play.gain*smooth(s,0,.095)
-        goal.lerpVectors(playGuide[link],playGuide[link+1],weight).normalize()
-        goal.y+=.18*sin(5.6*play.t-.65)*smooth(s,.54,.93)
+        const w=play.gain*smooth(s,0,.095)*(shield?smooth(play.t,.32,1.16):1)
+        const path=shield?hideGuide:play.kind==='抱尾巴'?hugGuide:playGuide
+        goal.lerpVectors(path[link],path[link+1],weight).normalize()
+        goal.y+=(play.kind==='玩尾巴'?.18:.043)*sin(5.6*play.t-.65)*smooth(s,.54,.93)
         dir.lerp(goal,w)
         dir.z-=1.8*w*(1-w)
         dir.normalize()

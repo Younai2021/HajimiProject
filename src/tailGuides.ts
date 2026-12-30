@@ -61,7 +61,7 @@ const lift:Stroke[]=[
 ]
 
 // The separate slow control makes one low sweep, with a trailing tip.
-// Unlike the idle loop it spends most of its time crossing the middle.
+// The idle stroke supplies landmarks only for the explicit controls.
 const slow:Stroke[]=[
   idle[0],[8,...idle[2].slice(1)],[14,...idle[4].slice(1)],
   [22,...idle[6].slice(1)],[28,...idle[8].slice(1)],
@@ -90,20 +90,14 @@ function bake(rows:Stroke[]){
   })
 }
 const guides={idle:bake(idle),slow:bake(slow),flick:bake(flick),lift:bake(lift)}
-export const idlePeriod=6.8
-export function guide(mode:TailMode|'idle',t:number){
-  const looping=mode==='idle'
-  // Replay the unfinished idle stroke in reverse with a softer turnaround.
-  const half=looping?Math.min(t,idlePeriod-t):t
-  // Decelerate through the last half-second of the traced stroke.
-  const stroke=looping&&half>2.4?2.9-.5*(idlePeriod/2-half)**2:half
-  const frame=10*stroke
+export function guide(mode:TailMode,t:number){
+  const frame=10*t
   const path=guides[mode==='puff'||mode==='natural'?'idle':mode]
   let j=0
   while(j<path.length-2&&frame>path[j+1].frame)j++
   const a=path[j],b=path[j+1]
   const w=clamp((frame-a.frame)/(b.frame-a.frame),0,1)
-  const weight=mode==='natural'||mode==='puff'?0:looping?smooth(stroke,.43,1.35):
+  const weight=mode==='natural'||mode==='puff'?0:
     mode==='slow'?smooth(t,0,1.15)*(1-smooth(t,4.45,5.6)):
     mode==='lift'?smooth(t,.4,.93)*(1-smooth(t,4,4.5)):smooth(t,.3,.55)*(1-smooth(t,2.78,3.14))
   return {a:a.directions,b:b.directions,w,weight}
