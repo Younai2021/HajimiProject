@@ -51,6 +51,9 @@ final class ViewerWindow: NSObject, NSWindowDelegate, WKNavigationDelegate, WKUI
                           backing:.buffered,defer:false)
         let config = WKWebViewConfiguration()
         config.preferences.isElementFullscreenEnabled = true
+        // Reactions can start several frames after the user's tap. Navigation
+        // remains restricted to the bundled local viewer.
+        config.mediaTypesRequiringUserActionForPlayback = []
         if checking != nil { Self.configureChecks(config) }
         web = WKWebView(frame:NSRect(origin:.zero,size:size),configuration:config)
         super.init()
@@ -126,6 +129,12 @@ final class ViewerWindow: NSObject, NSWindowDelegate, WKNavigationDelegate, WKUI
     func webView(_ webView: WKWebView,decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         let url = action.request.url
+        if action.navigationType == .linkActivated, action.sourceFrame.isMainFrame,
+           let url, url.absoluteString == "https://github.com/Younai2021/HajimiProject/releases/latest" {
+            decisionHandler(.cancel)
+            if checking == nil { NSWorkspace.shared.open(url) }
+            return
+        }
         if action.shouldPerformDownload && url?.scheme == "blob" {
             decisionHandler(.download)
         } else {

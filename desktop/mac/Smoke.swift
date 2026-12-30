@@ -114,10 +114,36 @@ extension PetApp {
                 let panels = try await main.web.evaluateJavaScript("""
                     (() => {
                         const el = id => document.getElementById(id)
+                        el('settings').click()
+                        if (el('settings-panel').hidden || document.querySelector('nav #body-mode')) return 'settings'
+                        if (el('companion-cue').options.length !== 50 || el('effect-choice').options.length !== 22 ||
+                            !el('pref-effects') || el('voice-line').options.length !== 124) return 'interaction assets'
+                        el('pref-voice').click()
+                        el('pref-replies').click()
+                        el('body-mode').click()
+                        if (el('body-tools').hidden) return 'inspection'
+                        el('interaction-mode').click()
+                        if (!el('body-tools').hidden || el('interaction-mode').getAttribute('aria-pressed') !== 'true' ||
+                            el('pref-replies').checked || !el('interaction-tone').disabled) return 'interaction'
+                        el('preview').click()
+                        if (el('interaction-mode').getAttribute('aria-pressed') !== 'false') return 'exit interaction'
                         for (const [button,panel] of [['refs','gallery'],['preview','scene'],['motion','motions'],
                                 ['library','library-panel'],['voice','speech'],['mood','expressions']]) {
                             el(button).click()
                             if (el(panel).hidden) return panel
+                            if (panel === 'motions') {
+                                for (const action of el(panel).querySelectorAll('[data-action],#pause')) {
+                                    action.click()
+                                    if (el(panel).hidden || el('motion').getAttribute('aria-expanded') !== 'true') return 'motion closed'
+                                }
+                                el('pause').click()
+                                el(panel).querySelector('[data-action="idle"]').click()
+                                el('outfit').click()
+                                const wardrobe = el('outfit-panel')
+                                if (!el(panel).hidden || wardrobe.hidden || wardrobe.getBoundingClientRect().right < innerWidth * .9) return 'outfit'
+                                el('outfit-close').click()
+                                if (!wardrobe.hidden) return 'outfit close'
+                            }
                         }
                         el('mood').click()
                         el('closeup').click()
