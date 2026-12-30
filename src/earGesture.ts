@@ -1,6 +1,6 @@
 import {Mesh,Quaternion,Vector3,MathUtils,type Object3D} from 'three'
 import type {Mood} from './face'
-import type {EmotionFrame} from './emotion'
+import {visitAccents,type EmotionFrame} from './emotion'
 import {clamp,mix} from './geometry'
 
 const duration={auto:.32,left:.86,right:.86,perk:2.16,back:2.65}
@@ -17,7 +17,17 @@ const poses:Record<Mood,Pose>={
   大哭:[-.31,.64],吐舌:[.095,.07,-.145],鼓腮:[-.155,.245],
   害怕:[-.32,.68],猫猫嘴:[.18,.045],星星眼:[.365,0],
   爱心眼:[.23,.08],晕眩:[-.105,.34,.16],死机:[-.29,.52,-.08],
-  豆豆眼:[.185,.1,.075],金钱眼:[.33,0],黑化:[-.165,.455]
+  豆豆眼:[.185,.1,.075],金钱眼:[.33,0],黑化:[-.165,.455],
+  嘟嘴:[-.144,.26,.06],抿嘴:[-.05,.225,-.07],咬唇:[-.19,.37,.106],
+  歪嘴:[.071,.084,-.19],小虎牙:[.202,.013,-.132],猫猫笑:[.252,.027,.036],
+  幸福脸:[.204,.075],陶醉脸:[-.04,.23,.035],撒娇脸:[-.12,.24,.082],
+  偷笑脸:[.1,.12,-.153],软萌脸:[.196,.061],融化脸:[-.164,.38,.033],
+  坏笑脸:[.187,.04,-.17],挑衅脸:[.044,.103,.176],装傻脸:[.08,.146,.138],
+  滑稽脸:[.048,.16,-.245],鬼脸:[.091,.087,-.22],窃喜脸:[.137,.11,.033],
+  嫌弃脸:[-.13,.234,-.12],吃醋脸:[-.18,.313,.09],恼羞脸:[-.21,.41,-.08],
+  泪眼汪汪:[-.228,.48,.022],强忍眼泪:[-.26,.54,.04],炸毛脸:[-.33,.703],
+  猫咪竖瞳:[.314,.042],蚊香眼:[-.06,.36,.183],空洞眼:[-.16,.465],
+  漫画震惊脸:[.435,.002],加载中:[-.082,.314,.011],馋嘴脸:[.358,.013,.061]
 }
 const ease=(x:number)=>{const a=clamp(x);return a*a*(3-2*a)}
 // Two flicks, with a smaller second excursion and a damped return.
@@ -90,6 +100,10 @@ export function earGesture(right:Object3D,left:Object3D){
         -.22*w.困倦+.4*w.惊吓+.19*w.得意-.09*w.无聊+.39*w.期待
       back=back*(1-amount)+.49*w.害羞+.52*w.生气+.72*w.委屈+.49*w.困倦+.16*w.无聊
       bias=bias*(1-amount)+.29*w.好奇-.14*w.得意+.1*w.无聊
+      visitAccents(emotion,(name,gain)=>{
+        const [r,b,d=0]=poses[name]
+        roll+=gain*r;back+=gain*b;bias+=gain*d
+      })
     }
     const follow=live&&!emotion?.snap?1-Math.exp(-dt*13):1
     elapsed+=dt

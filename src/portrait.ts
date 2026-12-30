@@ -4,7 +4,7 @@ import { colors,decode } from './buffers'
 import type {RenderStyle} from './renderStyle'
 import { fringeLight } from './fringeLight'
 import { clamp } from './geometry'
-import {eyebrow,expressionKeys,irisEffects} from './expressionRig'
+import {eyebrow,expressionKeys,irisEffects,canine,lowerLid,browKeys} from './expressionRig'
 import { FACE,type OcularPose } from './face'
 
 type Surface={
@@ -62,7 +62,7 @@ function geometry(p:Surface){
 
 // Keep the painted complexion continuous over the native mouth loops
 // and the independent eyelids. The mouth itself is open geometry.
-function complexion(map:T.Texture,lids:boolean){
+function complexion(map:T.Texture,lids:boolean,fold?:T.Vector3){
   const skin=new MToonMaterial({
     vertexColors:true,ignoreVertexColor:false,side:T.DoubleSide,map,shadeMultiplyTexture:map,
     shadeColorFactor:new T.Color(.972,.748,.732),shadingShiftFactor:.03,shadingToonyFactor:.62,
@@ -76,18 +76,28 @@ function complexion(map:T.Texture,lids:boolean){
     skin.vertexShader=skin.vertexShader.replace(afterMorph,
       afterMorph+'\n vUv=.5+.5*transformed.xy;')
   }else{
-    const varying='varying float screenX,vermilion;\n'
+    Object.assign(skin.uniforms,{lipFold:{value:fold}})
+    const varying='varying vec3 facePoint; varying float screenX,vermilion;\n'
     skin.vertexShader=varying+skin.vertexShader.replace(afterMorph,afterMorph+`
       // Retain the rose seam when it falls below a pixel at full length.
       vermilion=(1.-smoothstep(.033,.119,abs(position.x)))
         *(1.-smoothstep(.028,.074,abs(position.y+.59)))
         *smoothstep(.579,.629,position.z)*smoothstep(.061,.257,1.-color.g);
+      facePoint=transformed;
       screenX=(modelViewMatrix*vec4(transformed,1.)).x;
     `)
-    skin.fragmentShader=varying+skin.fragmentShader.replace('col += totalEmissiveRadiance;',`
+    skin.fragmentShader='uniform vec3 lipFold;'+varying+skin.fragmentShader.replace('col += totalEmissiveRadiance;',`
       col += totalEmissiveRadiance;
       float small=smoothstep(.0039,.0098,abs(dFdx(screenX)));
       col=mix(col,vec3(.149,.034,.037),.89*small*vermilion);
+      // A short pressure crease at the right corner, in deformed head
+      // coordinates. Never project a screen-space stroke onto the profile.
+      vec2 d=320.*(facePoint.xy-lipFold.xy);
+      float y=d.y/11.8;
+      float edge=abs(d.x-2.9*y*y-.42*y+.18);
+      float aa=clamp(.57*fwidth(d.x),.39,2.6);
+      float ink=(1.-smoothstep(.24,1.,abs(y)))*(1.-smoothstep(.45,1.15+aa,edge));
+      col=mix(col,vec3(.156,.044,.058),ink*lipFold.z*smoothstep(.48,.56,facePoint.z));
     `)
   }
   skin.update(0)
@@ -171,10 +181,10 @@ function hairlineInk(stroke:T.Mesh,lash=false){
 // inside its own ring, keeping the rim and the physical highlights fixed.
 function pupilResponse(lens:T.MeshBasicMaterial,style:RenderStyle){
   const dilation={value:0}
-  const shine={value:0}
+  const shine={value:0},moisture={value:0},matte={value:0}
   const gaze={value:new T.Vector2()}
   lens.onBeforeCompile=shader=>{
-    Object.assign(shader.uniforms,style.uniforms,{pupilDilation:dilation,eyeGaze:gaze,eyeShine:shine})
+    Object.assign(shader.uniforms,style.uniforms,{pupilDilation:dilation,eyeGaze:gaze,eyeShine:shine,tearLight:moisture,matteEye:matte})
     const varying='varying vec2 irisPoint,reflection;\n'
     shader.vertexShader=varying+'uniform float pupilDilation; uniform vec2 eyeGaze;\n'+shader.vertexShader.replace(
       '#include <uv_vertex>',`#include <uv_vertex>
@@ -187,7 +197,7 @@ function pupilResponse(lens:T.MeshBasicMaterial,style:RenderStyle){
                    +vec2(-.213,.14)*eyeGaze;
         vMapUv-=delta*pupilDilation*(1.-smoothstep(.29,.78,r));
       #endif`)
-    shader.fragmentShader=varying+'uniform vec4 toon; uniform float nightLight,eyeShine;\n'+shader.fragmentShader.replace(
+    shader.fragmentShader=varying+'uniform vec4 toon; uniform float nightLight,eyeShine,tearLight,matteEye;\n'+shader.fragmentShader.replace(
       '#include <color_fragment>',`#include <color_fragment>
       #ifdef USE_MAP
         // Keep the warm rim of the lower iris. A cool window reflection
@@ -209,26 +219,34 @@ function pupilResponse(lens:T.MeshBasicMaterial,style:RenderStyle){
         vec3 glass=mix(vec3(.707,.86,1.),vec3(.41,.66,1.),nightLight);
         float reflected=(.19*pane+.69*glint+.24*crescent)*clarity*(1.-rim);
         vec3 iris=mix(diffuseColor.rgb,under,min(1.,toon.w));
+        vec3 matteColor=diffuseColor.rgb;
         diffuseColor.rgb=mix(iris,glass,min(1.,reflected*toon.w));
         vec2 flare=abs(arc-vec2(.56,-.49));
         float spark=1.-smoothstep(.008,.027+feather,flare.x*flare.y+dot(flare,flare)*.4);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.97,.84),
           eyeShine*clarity*min(1.,.95*spark+.38*crescent+.23*pane+.12*lower));
+        float meniscus=(1.-smoothstep(.019,.061+feather,abs(q.y+.62-.34*q.x*q.x)))
+                       *(1.-smoothstep(.33,.71,abs(q.x)));
+        float bead=1.-smoothstep(.035,.081+feather,length(q-vec2(.335,-.45)));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.959,.941),
+             tearLight*clarity*min(.93,.62*meniscus+.96*bead+.38*crescent));
+        diffuseColor.rgb=mix(diffuseColor.rgb,matteColor,matteEye);
       #endif`)
   }
-  return {dilation,gaze,shine}
+  return {dilation,gaze,shine,moisture,matte}
 }
 
 export function portrait(model:T.Group,layers:Surface[],style:RenderStyle,iris?:T.Texture){
   const face=model.getObjectByName(FACE) as T.Mesh<T.BufferGeometry,T.Material>
   const map=(face.material as T.MeshBasicMaterial).map!
-  const skin=complexion(map,false),lids=complexion(map,true)
+  const fold=new T.Vector3()
+  const skin=complexion(map,false,fold),lids=complexion(map,true)
   const fringe=fringeMask(model)
   if(fringe)fringeLight(fringe,[skin,lids],style)
   const flat=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true})
   const specular=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,transparent:true,depthWrite:false,forceSinglePass:true})
   const lens=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,map:iris??null})
-  const {dilation,gaze,shine}=pupilResponse(lens,style)
+  const {dilation,gaze,shine,moisture,matte}=pupilResponse(lens,style)
   const paintIris=irisEffects(lens)
   const parts:{id:string,mesh:T.Mesh,sign:number,optical:boolean,iris:boolean,apply:(mood:Record<string,number>)=>void}[]=[]
   for(const p of layers){
@@ -240,11 +258,24 @@ export function portrait(model:T.Group,layers:Surface[],style:RenderStyle,iris?:
       face.updateMorphTargets()
       face.material.dispose()
       face.material=skin
+      const pos=geo.attributes.position
+      let corner=0,best=Infinity
+      for(let j=0;j<pos.count;j++){
+        if(pos.getZ(j)<.52)continue
+        const dist=(320*pos.getX(j)-41)**2+(320*pos.getY(j)+180.9)**2
+        if(dist<best){best=dist;corner=j}
+      }
+      const point=new T.Vector3()
+      face.userData.fold=(amount:number)=>{
+        if(amount>0)face.getVertexPosition(corner,point)
+        fold.set(point.x,point.y,amount)
+      }
       jawInk(face)
       face.userData.blender=p.id
       continue
     }
     if(p.id==='Teeth'||p.id==='Tongue'){
+      if(p.id==='Teeth')canine(geo)
       if(p.id==='Tongue'){
         const base=geo.attributes.position
         const tip=new T.BufferAttribute(new Float32Array(base.count*3),3)
@@ -264,6 +295,8 @@ export function portrait(model:T.Group,layers:Surface[],style:RenderStyle,iris?:
       continue
     }
     const [id,side]=p.id.split('.')
+    if(id==='Brows')browKeys(geo,side==='R'?-1:1)
+    if(id==='Lids'||id==='Eyeball'||id==='Lashes')lowerLid(geo)
     const mesh=new T.Mesh(geo,id==='Lids'?lids:id==='Iris'?lens:id==='Spark'?specular:flat)
     if(id==='Spark')mesh.renderOrder=2
     if(id==='Brows'||id==='Lashes')hairlineInk(mesh,id==='Lashes')
@@ -273,7 +306,7 @@ export function portrait(model:T.Group,layers:Surface[],style:RenderStyle,iris?:
     if(id==='Auricle')continue
     const sign=side==='R'?-1:1
     const values=mesh.morphTargetInfluences!
-    const channels=Object.keys(p.shapes??{})
+    const channels=geo.morphAttributes.position?.map(a=>a.name)??[]
     parts.push({id,mesh,sign,iris:id==='Iris'||id==='Spark',optical:id==='Eyeball'||id==='Iris'||id==='Spark',
       apply:weights=>{
         for(let i=0;i<channels.length;i++)values[i]=weights[channels[i]]??0
@@ -282,12 +315,20 @@ export function portrait(model:T.Group,layers:Surface[],style:RenderStyle,iris?:
   const move:OcularPose=(pose,blink,x,y,tracked)=>{
     const w=pose.w
     const e=pose.emotion
-    shine.value=e?.glint??0
+    const a=e?.acting
+    const tremble=.5+.5*Math.sin(pose.time*19)
+    matte.value=clamp(w.空洞眼+w.漫画震惊脸+w.加载中+w.蚊香眼)
+    const lower=clamp(.31*w.强忍眼泪+.38*w.撒娇脸+.56*w.挑衅脸+.53*w.滑稽脸+(a?.lower??0)+.63*w.委屈+.26*w.得意+.28*w.猫猫嘴+
+      .48*w.猫猫笑+.37*w.小虎牙+.35*w.咬唇+.19*w.歪嘴+.20*w.嘟嘴)
+    moisture.value=clamp(.85*w.撒娇脸+.54*w.软萌脸+.55*w.泪眼汪汪+.38*w.强忍眼泪+(a?.wet??0)+.84*w.委屈+.39*w.害羞+.30*w.咬唇+.23*w.猫猫笑)
+    shine.value=clamp(w.馋嘴脸+.38*w.软萌脸+(.18+.46*tremble)*w.泪眼汪汪+(e?.glint??0)+.44*w.小虎牙+.38*w.猫猫笑+.35*moisture.value)
     paintIris(w,pose.time)
     dilation.value=.048*w.微笑+.10*w.害羞+.072*w.委屈+.064*w.疑惑
       -.15*w.害怕-.106*w.惊讶-.075*w.生气-.09*(tracked?.wide??0)
     if(e)dilation.value+=.078*e.w.期待-.25*e.w.惊吓-.14*e.startle
-    const simplified=w.晕眩+w.死机>.5
+    dilation.value=clamp(dilation.value+(a?.pupil??0)+.095*w.委屈+.07*w.猫猫笑,-.37,.39)
+    dilation.value=clamp(dilation.value+.21*w.撒娇脸+.24*w.软萌脸+.12*w.馋嘴脸-.21*w.炸毛脸-.23*w.滑稽脸,-.37,.39)
+    const simplified=w.晕眩+w.死机+matte.value>.5
     const dot=w.豆豆眼>.5
     // Linked reactions already steer both eyes and the neck. Keep the
     // painted presets' gaze bias only on their unlinked contribution.
@@ -295,10 +336,15 @@ export function portrait(model:T.Group,layers:Surface[],style:RenderStyle,iris?:
     const bias=shy+query+flat
     x=x*(1-.76*bias)+.39*shy-.46*query-.57*flat
     y=y*(1-.76*bias)+.56*shy-.41*query
+    const aside=w.滑稽脸+w.装傻脸+w.吃醋脸+w.嫌弃脸
+    x=clamp(x*(1-.86*aside)+.93*w.滑稽脸-.64*w.装傻脸-.77*w.吃醋脸+.42*w.嫌弃脸,-1,1)
+    y=clamp(y*(1-.72*aside)-.37*w.装傻脸-.18*w.撒娇脸-.19*w.嫌弃脸+.26*w.融化脸,-1,1)
     gaze.value.set(x,y)
     for(const sign of [-1,1]){
       const joy=clamp(pose.joy+(sign<0?pose.wink:0))
-      const half=.49*w.困倦+.35*w.无语+.27*w.得意+.21*w.黑化+.17*w.猫猫嘴+
+      const half=.29*w.陶醉脸+.49*w.融化脸+.22*w.坏笑脸+.34*w.挑衅脸+.43*w.嫌弃脸+
+        .25*w.吃醋脸+.19*w.偷笑脸+.1*w.窃喜脸+.13*w.空洞眼+(sign>0?.24*w.滑稽脸:.17*w.坏笑脸)+
+        .49*w.困倦+.35*w.无语+.27*w.得意+.21*w.黑化+.17*w.猫猫嘴+
         .12*w.生气+.09*w.鼓腮+(sign>0?.16*query:0)+.53*(e?.yawn??0)+.045*Math.max(0,sign*(e?.brow??0))
       const lid=Math.max(blink,e?(sign>0?e.other:e.blink):0)
       const shut=clamp(tracked?(sign>0?tracked.blinkL:tracked.blinkR):pose.closed+half+(1-joy-pose.closed-half)*lid,0,1-joy)
@@ -312,7 +358,11 @@ export function portrait(model:T.Group,layers:Surface[],style:RenderStyle,iris?:
       // the pitched aperture, while the iris can still move underneath.
       const pitch=open*clamp(1-pose.surprise-pose.shy)
       const follow=pitch*clamp(1-pose.down-pose.up)
-      const aperture={...weights,Down:pose.down*pitch,Up:pose.up*pitch,
+      const aperture={...weights,
+        Proud:clamp(w.得意+.51*w.歪嘴+.35*w.小虎牙+.28*w.滑稽脸+.43*w.嫌弃脸),
+        Plead:clamp(w.委屈+.43*w.咬唇+.30*w.抿嘴+.9*w.撒娇脸+.49*w.泪眼汪汪+.43*w.强忍眼泪+.38*w.装傻脸),
+        Scowl:w.生气+.36*w.炸毛脸,Puff:clamp(w.鼓腮+.64*w.嘟嘴),Kitten:w.猫猫嘴+w.猫猫笑+.58*w.软萌脸,
+        Lower:lower*open*(1-.57*clamp(pose.surprise)),Down:pose.down*pitch,Up:pose.up*pitch,
         FollowUp:weights.Rise*follow,FollowDown:weights.Fall*follow}
       for(const part of parts){
         if(part.sign!==sign)continue
@@ -324,6 +374,7 @@ export function portrait(model:T.Group,layers:Surface[],style:RenderStyle,iris?:
             brow.height+=.021*sign*e.brow
             brow.angle-=.039*e.brow
           }
+          if(a)brow.height+=.048*a.brow
           if(tracked){
             const lift=sign>0?tracked.browL:tracked.browR
             brow.height+=.055*lift

@@ -1,10 +1,14 @@
+import type {Acting} from './faceActing'
 import type {Behavior} from './companion'
-import type {Weights} from './expressionRig'
+import type {Mood,Weights} from './expressionRig'
+import {sequences,stage,addMood,type Accents,type Sequence} from './linkedFace'
 
-export const reactions=['开心','好奇','害羞','生气','委屈','困倦','惊吓','得意','无聊','期待'] as const
+const originals=['开心','好奇','害羞','生气','委屈','困倦','惊吓','得意','无聊','期待'] as const
+export const reactions=[...originals,...sequences] as const
 export type Reaction=typeof reactions[number]
 type Mix=Record<Reaction,number>
-const duration:Mix={开心:3.8,好奇:4.1,害羞:4.4,生气:3.6,委屈:4.6,困倦:5.5,惊吓:2.7,得意:4.3,无聊:5.8,期待:4.6}
+const duration:Mix={开心:3.8,好奇:4.1,害羞:4.4,生气:3.6,委屈:4.6,困倦:5.5,惊吓:2.7,得意:4.3,无聊:5.8,期待:4.6,
+  享受:4.2,撒娇:4.7,傲娇:4.3,吃醋:4.45,恼羞:3.7,心虚:4.1,嫌弃:3.8,忍耐:4.6,陶醉:5.1,炸毛:3.4,懵圈:3.9,窃喜:4.1}
 const zero=()=>Object.fromEntries(reactions.map(name=>[name,0])) as Mix
 const limit=(x:number)=>Math.max(0,Math.min(1,x))
 function smooth(x:number){x=limit(x);return x*x*(3-2*x)}
@@ -96,8 +100,9 @@ export function emotionRig(random:()=>number=Math.random){
       const wag=live?.46*w.开心*sin(joy*5.9)+.59*w.生气*sin(angry*9.4)*(.63+.37*sin(angry*3.1)):0
       const pulse=live?sin(4.3*time):0
       const brow=live&&micro?.5*sin(2.07*time)*smooth((sin(time*1.4)-.5)*2):0
-      return {
-        behavior:undefined as Behavior|undefined,snap:false,ear:0,w,amount:limit(amount),...eye,yawn,startle,
+      const frame={
+        accents:{} as Accents,
+        acting:undefined as Acting|undefined,behavior:undefined as Behavior|undefined,snap:false,ear:0,w,amount:limit(amount),...eye,yawn,startle,
         brow:brow+.78*w.好奇-.73*w.得意,
         gazeX:.38*w.好奇+.61*w.害羞+.78*search*w.无聊-.14*w.得意,
         gazeY:-.33*w.好奇+.57*w.害羞+.27*w.委屈-.22*w.期待+.12*w.困倦,
@@ -110,10 +115,40 @@ export function emotionRig(random:()=>number=Math.random){
         wag,lift:.73*w.得意+.22*w.开心+.23*w.生气+.14*w.期待,
         glint:w.期待*(.83+.16*pulse)+.29*w.委屈
       }
+      for(const key of sequences)if(w[key]){
+        const progress=live?limit(phase[key]/(duration[key]-.55)):.58
+        stage(frame,key,progress,w[key])
+      }
+      return frame
     }
   }
 }
 export type EmotionFrame=ReturnType<ReturnType<typeof emotionRig>['step']>
+
+// The same beats drive interactive gestures and panel previews. A manual
+// preset occupies the balance of the mix after named reactions are counted.
+export function touchFace(frame:EmotionFrame,name:Reaction|Mood,progress:number,strength:number){
+  const gain=limit(strength)
+  if(!gain)return
+  for(const key of reactions)frame.w[key]*=1-gain
+  for(const key of Object.keys(frame.accents) as Mood[])frame.accents[key]!*=1-gain
+  frame.amount+=(1-frame.amount)*gain
+  if(reactions.includes(name as Reaction)){
+    frame.w[name as Reaction]+=gain
+    if(sequences.includes(name as Sequence))stage(frame,name as Sequence,limit(progress),gain)
+  }else addMood(frame,name as Mood,gain)
+}
+
+// Speech can replace part of an interaction after its beats were sampled.
+// Share the surviving accent weight between the ears, lids and skin.
+export function visitAccents(frame:EmotionFrame,apply:(key:Mood,weight:number)=>void){
+  const keys=Object.keys(frame.accents) as Mood[]
+  if(!keys.length)return
+  let room=frame.amount,total=0
+  for(const key of originals)room-=frame.w[key]
+  for(const key of keys)total+=frame.accents[key]!
+  if(total>0&&room>0)for(const key of keys)apply(key,room*frame.accents[key]!/total)
+}
 
 // Compose the existing sculpted keys before skin, lids, lips and the iris
 // sample them. Keep the independently articulated speech layer last.
@@ -132,4 +167,5 @@ export function blendFace(base:Weights,frame:EmotionFrame){
   base.惊讶+=.43*w.惊吓
   base.得意+=w.得意
   base.无语+=.62*w.无聊
+  visitAccents(frame,(key,weight)=>{base[key]=(base[key]??0)+weight})
 }

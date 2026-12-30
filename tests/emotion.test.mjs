@@ -3,15 +3,15 @@ import test from 'node:test'
 import {build} from 'esbuild'
 
 const {outputFiles}=await build({entryPoints:['src/emotion.ts'],bundle:true,format:'esm',write:false})
-const {emotionRig,reactions,blendFace}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].contents).toString('base64'))
+const {emotionRig,reactions,blendFace,touchFace}=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].contents).toString('base64'))
 const advance=(rig,frames,live=true,micro=false)=>{
   let pose
   for(let f=0;f<frames;f++)pose=rig.step(1/60,live,micro)
   return pose
 }
 
-test('All ten reactions rise, hold, pause and fade exactly to rest',()=>{
-  assert.equal(new Set(reactions).size,10)
+test('All 22 reactions rise, hold, pause and fade exactly to rest',()=>{
+  assert.equal(new Set(reactions).size,22)
   const rig=emotionRig(()=>.37)
   for(const name of reactions){
     rig.play(name)
@@ -85,4 +85,45 @@ test('Yawn, startled recoil, alert glints and glances have separate timing',()=>
   rig.play('期待')
   const waiting=advance(rig,75)
   assert.ok(waiting.lean>.1&&waiting.glint>.6)
+})
+
+test('Touch and panel sample all 12 four-beat sequences and share a bounded mix with speech',()=>{
+  const rig=emotionRig(()=>.5)
+  const faceOf=frame=>{
+    const face=Object.fromEntries(['微笑','疑惑','开心','害羞','生气','鼓腮','委屈','困倦','害怕','惊讶','得意','无语']
+      .map(k=>[k,Number(k==='微笑')]))
+    blendFace(face,frame)
+    assert.ok(Object.values(face).every(v=>v>=0&&v<=1))
+    assert.ok(Math.abs(Object.values(face).reduce((a,b)=>a+b)-1)<1e-7)
+    return face
+  }
+  for(const name of reactions.slice(10)){
+    rig.reset()
+    const beats=[0,.325,.575,.825].map(progress=>{
+      const frame=rig.step(0,true,false)
+      touchFace(frame,name,progress,1)
+      assert.equal(frame.w[name],1)
+      const pose=faceOf(frame)
+      const key=Object.keys(pose).find(k=>pose[k]>.999)
+      assert.ok(key)
+      return key
+    })
+    assert.ok(new Set(beats).size>=3,name)
+    rig.play(name)
+    const displayed=new Set()
+    for(let i=0;i<330;i++){
+      const frame=rig.step(1/60,true,false)
+      for(const [key,w] of Object.entries(faceOf(frame)))if(w>.48)displayed.add(key)
+    }
+    for(const beat of beats)assert.ok(displayed.has(beat),name+' missed '+beat)
+  }
+  const e=rig.step(.5,true,false)
+  touchFace(e,'偷笑脸',.45,.75)
+  touchFace(e,'陶醉',.325,.4)
+  for(const name of reactions)e.w[name]*=.5
+  e.w.开心+=.5;e.amount+=(1-e.amount)*.5
+  const mixed=faceOf(e)
+  assert.ok(Math.abs(mixed.偷笑脸-.225)<1e-7)
+  assert.ok(Math.abs(mixed.闭眼-.2)<1e-7)
+  assert.ok(Math.abs(mixed.开心-.5)<1e-7)
 })

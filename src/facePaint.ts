@@ -53,7 +53,9 @@ export function paintFace(c:Ctx,m:Pose,fringe?:Path2D){
     c.fill(fringe)
     c.restore()
   }
-  const smile=m.happy+m.wave*.75
+  const glow=Math.min(1,.8*m.w.幸福脸+.47*m.w.软萌脸+.6*m.w.陶醉脸+.51*m.w.融化脸+.7*m.w.恼羞脸+(m.emotion?.acting?.blush??0)+.52*m.w.猫猫笑+.4*m.w.小虎牙+
+    .39*m.w.嘟嘴+.51*m.w.咬唇+.26*m.w.抿嘴+.3*m.w.猫猫嘴+.38*m.w.委屈+.27*m.w.得意)
+  const smile=Math.min(1,m.happy+m.wave*.75+.7*glow)
   for(const sign of [-1,1]){
     wash(c,640+sign*257,602,126,259,'#d6767273')
     wash(c,640+sign*125,682-smile*15-m.down*5,82,61,'#eb888436')
@@ -64,6 +66,9 @@ export function paintFace(c:Ctx,m:Pose,fringe?:Path2D){
       c.restore()
     }
     c.save()
+    c.globalAlpha=glow
+    wash(c,640+sign*133,676,76,44,'#fc6079a5')
+    for(let j=-2;j<=2;j++)oval(c,640+sign*133+j*8,674-j*sign,1.03,4.2,'#db4366a0',.44)
     c.globalAlpha=m.shy
     wash(c,640+sign*131,681,87,60,'#fe697875')
     for(let j=-2;j<=2;j++)oval(c,640+sign*130+j*9,680-j*sign,1,5,'#df486790',.4)
@@ -91,7 +96,11 @@ export function paintFace(c:Ctx,m:Pose,fringe?:Path2D){
   c.globalAlpha=w.黑化
   c.fillStyle=gradient(c,490,684,['#341448a8','#301144a1','#431d57aa','#431d5700'])
   c.fillRect(380,430,520,254)
-  c.globalAlpha=w.害羞+.65*w.大哭
+  c.globalAlpha=w.漫画震惊脸
+  c.fillStyle=gradient(c,500,675,['#46315cd9','#615072ad','#6e679600'])
+  c.fillRect(380,430,520,248)
+  for(let j=-6;j<=6;j++)oval(c,640+j*22,540,1.6,55-12*(j%2),'#4d3669a0',.03)
+  c.globalAlpha=Math.min(1,w.害羞+.65*w.大哭+.79*w.恼羞脸+.44*w.撒娇脸)
   wash(c,640,682,239,55,'#fa566988')
   for(const side of [-1,1]){
     const x=640+side*129
@@ -100,11 +109,17 @@ export function paintFace(c:Ctx,m:Pose,fringe?:Path2D){
     c.globalAlpha=w.豆豆眼
     oval(c,640+side*110,620,13,13,side<0?'#762040':'#8c5818')
     c.globalAlpha=w.委屈+w.大哭
-    const y=656-33*w.大哭
+    const y=656-33*w.大哭-9*w.委屈
     oval(c,x,y,22,4.6,'#bbdfffb3',-.12*side)
     oval(c,x,y-1,19,1.4,'#fffefd',-.12*side)
     oval(c,x+side*14,y+7,6,10,'#9bd9ff99')
     oval(c,x+side*13,y+6,2,3,'#ffffff')
+    c.globalAlpha=w.泪眼汪汪
+    const shake=Math.sin(m.time*19+side)*1.35
+    oval(c,x,y+shake,34,8,'#9acef7b0',-.12*side)
+    oval(c,x,y-2+shake,29,2.7,'#fffaff',-.12*side)
+    oval(c,x+side*19,y+9+shake,6.8,12,'#9ed3ffcf')
+    oval(c,x+side*17,y+5+shake,2.8,4.4,'white')
     c.globalAlpha=w.大哭
     for(let j=0;j<26;j++){
       const dx=side*(12-15*(j/25)**2)
@@ -114,6 +129,11 @@ export function paintFace(c:Ctx,m:Pose,fringe?:Path2D){
     oval(c,x-side*3,y+87,5,8,'#97cff1cf')
     oval(c,x-side*2,y+90,2,2,'white')
   }
+  c.globalAlpha=w.馋嘴脸
+  const drip=3*Math.sin(m.time*3.75)
+  oval(c,671,763+drip/2,4,12+drip/2,'#a4d3e4ce',-.12)
+  oval(c,672,777+drip,6,8,'#9acbe4d9')
+  oval(c,670,776+drip,2,3,'white')
   c.globalAlpha=w.害怕+w.晕眩
   oval(c,790,684,4.6,8,'#8fc0d7ac')
   oval(c,791,682,1.6,4,'white')

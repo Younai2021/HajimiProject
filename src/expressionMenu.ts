@@ -22,14 +22,46 @@ const shapes:Partial<Record<Mood,string>>={
   死机:'M6 8l4 4m-4 0 4-4m4 0 4 4m-4 0 4-4m-8 8h4',
   豆豆眼:eyes+'M11 16h2',
   金钱眼:'M10 8H7q-2 1 1 2t0 2H6m2-5v6m10-5h-3q-2 1 1 2t0 2h-2m2-5v6M9 15q3 4 6 0',
-  黑化:'M5 9h14M8 9v3m8-3v3M9 15q3 4 6 0'
+  嘟嘴:eyes+'M9 15q2-2 3 0t3 0m-5 2q2 1 4 0',
+  抿嘴:eyes+'M8 16q4 1 8 0m-6 2h4',
+  咬唇:eyes+'M8 16q3-2 8-1q-2 5-8 1m5-1v2',
+  歪嘴:eyes+'M8 16q4 2 9-2',
+  小虎牙:eyes+'M7 14h10q-4 8-10 0m2 0 1.5 3 1.5-3',
+  猫猫笑:'M6 10q2-3 4 0m4 0q2-3 4 0M7 14q3 2 5 0q2 2 5 0q-5 9-10 0',
+  黑化:'M5 9h14M8 9v3m8-3v3M9 15q3 4 6 0',
+  幸福脸:'M6 11q2-4 4 0m4 0q2-4 4 0M8 15q4 5 8 0m-10-2h1m10 0h1',
+  陶醉脸:'M6 10q2 2 4 0m4 0q2 2 4 0M9 15q1 3 3 0q2 3 3 0',
+  撒娇脸:'M6 8l3-2m6 0 3 2M8 10v2m8-2v2M10 16q2-2 4 0',
+  偷笑脸:'M6 11l4-1m4 0 4 1m-9 5q5 2 7-2',
+  软萌脸:'M8 9a1.5 2 0 1 0 .1 0M16 9a1.5 2 0 1 0 .1 0M11 16h2',
+  融化脸:'M6 10q2 3 4 0m4 0q2 3 4 0M10 15q2 5 4 0z',
+  坏笑脸:eyes+'M6 7h4m4 1 4-2M8 15q6 4 9-2l-3 5-1-2',
+  挑衅脸:'M6 9l4 1m4 0 4-2M8 10v1m8-2v2m-7 5q6 1 7-2',
+  装傻脸:'M8 9v1m8-1v1M10 16q2-2 4 0M6 7l3-1',
+  滑稽脸:'M5 11q2-4 5 0m3 0q2-4 5 0m-9-1v1m8-1v1M7 14q5 6 10-1',
+  鬼脸:'M6 9l4 1-4 2m10-3v2M8 14q4 2 8 0m-6 1q2 7 4 0',
+  窃喜脸:'M6 11q2-3 4 0m4 0q2-3 4 0m-9 5 6-1',
+  嫌弃脸:'M6 10h4m4 0h4m-11 0v1m8-1v1M9 17q2-3 7-1',
+  吃醋脸:'M6 9l4 1m4 0 4-1M7 9v2m8-1v1M7 14v2m10-2v2m-6-1h2',
+  恼羞脸:'M6 8l4 2m4 0 4-2M6 13h2m8 0h2m-9 4q3-3 6 0',
+  泪眼汪汪:eyes+'M6 13q2 2 4 0m4 0q2 2 4 0m-1 2v1m-6 1h2',
+  强忍眼泪:'M6 8l3-2m6 0 3 2M6 11h4m4 0h4m-9 6q2-3 3 0t3 0',
+  炸毛脸:'M6 8l4 2m4 0 4-2m-9 6h6l-1 3-2-2-2 2z',
+  猫咪竖瞳:'M8 8v5m8-5v5M5 10q3-4 6 0m2 0q3-4 6 0M10 16h4',
+  蚊香眼:'M8 10a1 1 0 1 1-1 1a2 2 0 1 1 2 1m7-2a1 1 0 1 1-1 1a2 2 0 1 1 2 1M10 16h4',
+  空洞眼:'M8 10a1 1 0 1 1 0 .1m8-.1a1 1 0 1 1 0 .1M10 16h4',
+  漫画震惊脸:'M8 8a2 2 0 1 1-.1 0M16 8a2 2 0 1 1-.1 0M10 17l2-3 2 3z',
+  加载中:'M7 11v.1m5-.1v.1m5-.1v.1M10 16h4',
+  馋嘴脸:'M8 8v4m-2-2h4m6-2v4m-2-2h4M8 14q4 5 8 0m-1 1v3'
 }
 export function moodIcon(name:Mood){
   const d=shapes[name]
   return d?'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><path d="'+d+'"/></svg>':icon(originals[expressions.indexOf(name)])
 }
 const icons:Record<Reaction,Mood>={
-  开心:'开心',好奇:'疑惑',害羞:'害羞',生气:'生气',委屈:'委屈',困倦:'困倦',惊吓:'惊讶',得意:'得意',无聊:'无语',期待:'星星眼'
+  开心:'开心',好奇:'疑惑',害羞:'害羞',生气:'生气',委屈:'委屈',困倦:'困倦',惊吓:'惊讶',得意:'得意',无聊:'无语',期待:'星星眼',
+  享受:'幸福脸',撒娇:'撒娇脸',傲娇:'偷笑脸',吃醋:'吃醋脸',恼羞:'恼羞脸',心虚:'装傻脸',
+  嫌弃:'嫌弃脸',忍耐:'强忍眼泪',陶醉:'陶醉脸',炸毛:'炸毛脸',懵圈:'空洞眼',窃喜:'窃喜脸'
 }
 type Driver=ReturnType<typeof emotionRig>
 export function expressionMenu(panel:HTMLElement,choose:(name:Mood)=>void,rig:Driver,activate:()=>void){
@@ -50,7 +82,8 @@ export function expressionMenu(panel:HTMLElement,choose:(name:Mood)=>void,rig:Dr
     </div>
     <div id="emotion-status" aria-live="polite"></div>`
 
-  const groups=[['常用',0,7],['情绪',7,18],['特殊',18,25]] as const
+  const groups=[['常用',0,7],['情绪',7,18],['特殊',18,25],['嘴型',25,31],
+    ['可爱',31,37],['调皮',37,43],['脾气',43,49],['漫画',49,expressions.length]] as const
   const row=document.createElement('div'),grid=document.createElement('div')
   row.className='mood-groups';grid.className='mood-grid'
   panel.append(row,grid,linked)
