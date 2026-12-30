@@ -86,19 +86,23 @@ export function prosody(e:EmotionFrame,clip:Recording,ms:number,levels:Float32Ar
     return sum/49
   }
   const i=s.findIndex(v=>v.endMs>ms),word=s[i]
-  const pace=word?unit(150/(word.endMs-word.startMs)):0
-  function beat(delay:number){
+  // Each syllable keeps its own timing even as the playhead crosses
+  // into the next one. Overlap smoothly instead of switching peaks.
+  function beat(delay:number,width?:number){
     let a=0
     for(const v of s){
       const dt=ms-delay-v.startMs
-      if(Math.abs(dt)>300)continue
+      const span=width??(100-30*unit(150/(v.endMs-v.startMs)))
+      if(Math.abs(dt)>4*span)continue
       const strength=.24+.5*at(levels,v.startMs+60)+.24*at(pitch,v.startMs+60)
-      a=Math.max(a,strength*Math.exp(-((dt/(100-30*pace))**2)))
+      a+=(1-a)*strength*Math.exp(-((dt/span)**2))
     }
     return a*gain
   }
-  const pause=word&&i>0?smooth((ms-s[i-1].endMs)/110)*smooth((word.startMs-ms)/130)*gain:0
-  const high=at(pitch,ms+30)*gain,eyes=beat(-56),ears=beat(30),nod=beat(88),tail=beat(208)
+  const pause=word&&i>0?smooth((ms-s[i-1].endMs)/180)*smooth((word.startMs-ms)/210)*gain:0
+  const high=at(pitch,ms+30)*gain,eyes=beat(-56),ears=beat(30),tail=beat(208)
+  // Let the head lead a slower weight shift across several syllables.
+  const nod=beat(88,185),body=beat(155,285)
   const w=e.w,soft=w.困倦+w.无聊
   e.brow+=.32*high+.24*eyes-.18*pause
   e.gazeX+=.37*pause+.16*eyes*(w.好奇-w.害羞)
@@ -107,8 +111,8 @@ export function prosody(e:EmotionFrame,clip:Recording,ms:number,levels:Float32Ar
   e.spring+=.55*beat(95)*(1-soft)
   e.pitch+=.044*nod+.076*pause+.082*soft-.052*w.得意
   e.tilt+=.115*w.好奇-.058*w.害羞
-  e.lean+=.058*nod+.04*pause+.043*w.期待-.05*w.惊吓
-  e.sway+=.027*tail*Math.sin(ms*.005)
+  e.lean+=.032*body+.024*pause+.043*w.期待-.05*w.惊吓
+  e.sway+=.021*body*Math.sin(ms*.005)
   e.wag+=tail*(.27+.38*w.生气)*Math.sin(ms*.008)*(1-soft)
   e.lift+=.34*tail*(1-soft)
 }

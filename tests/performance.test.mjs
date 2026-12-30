@@ -13,7 +13,16 @@ test('New performance tracks preserve closures, audible vowels, rest, and direct
     const {clip,track}=makeTake(line,index)
     const wav=await readFile('哈基米配音/'+clip.file)
     const levels=speechLevels(wav.buffer.slice(wav.byteOffset,wav.byteOffset+wav.byteLength))
+    const posture=ms=>{
+      const frame=rig.step(0,true,false)
+      voiceExpression(frame,clip,ms,line.id,levels)
+      return frame
+    }
     for(const s of clip.syllables){
+      const before=posture(s.endMs-.001),after=posture(s.endMs)
+      for(const key of ['pitch','lean','sway']){
+        assert.ok(Math.abs(after[key]-before[key])<.000005,clip.file+' '+s.char+' '+key)
+      }
       const p=track(s.startMs,levels)
       if('不米没吗边么明喵毛别陪摸变巴怕'.includes(s.char)){
         assert.equal(p.smile+p.round,0,line.id+' '+s.char)
@@ -47,7 +56,7 @@ test('Random choices respect repeated touches, avoid adjacent repeats and preser
     }
   }
   assert.equal(choose({kind:'摸头',count:1},'活泼好动','仅猫声').id,'purr')
-  assert.equal(choose({kind:'摸头',count:3},'活泼好动','自动').id,'hiss')
+  assert.notEqual(choose({kind:'摸头',count:3},'活泼好动','自动').id,'hiss')
   assert.equal(choose({kind:'戳脸颊',count:1},'完全静止','自动'),undefined)
 })
 

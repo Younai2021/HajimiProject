@@ -4,10 +4,10 @@ import {readFile} from 'node:fs/promises'
 import {build} from 'esbuild'
 
 const code=await build({
-  stdin:{contents:"export * from './src/naturalIdle';export * from './src/speech';export * from './src/articulation';export * from './src/interactionAudio'",resolveDir:process.cwd()},
+  stdin:{contents:"export * from './src/naturalIdle';export * from './src/speech';export * from './src/articulation';export * from './src/interactionAudio';export * from './src/touchRepertoire';export * from './src/companion'",resolveDir:process.cwd()},
   platform:'node',format:'esm',write:false,bundle:true
 })
-const {naturalIdle,idleVoice,speechPlayer,speechTrack,speechLevels,speechAccent,dialogue,makeTake,response,interactionVoice,voiceExpression}=await import('data:text/javascript;base64,'+Buffer.from(code.outputFiles[0].contents).toString('base64'))
+const {regions,pools,replyPicker,touchEffects,naturalIdle,idleVoice,speechPlayer,speechTrack,speechLevels,speechAccent,dialogue,makeTake,response,interactionVoice,voiceExpression}=await import('data:text/javascript;base64,'+Buffer.from(code.outputFiles[0].contents).toString('base64'))
 const rest={shift:0,tilt:0,arm:0,wrist:0}
 function seeded(){
   let n=727
@@ -211,10 +211,10 @@ test('Manual panel, pause and hidden page preempt idle audio without changing ma
 })
 
 test('All added performances follow their own syllables, energy, and expression timing',async()=>{
-  assert.equal(dialogue.length,44)
+  assert.equal(dialogue.length,124)
   for(const line of dialogue.slice(8)){
     const styles=line.clips.map(c=>c.style)
-    assert.deepEqual(styles,Number(line.id)<17?['活泼','软糯']:[line.title])
+    assert.deepEqual(styles,Number(line.id)<17||line.id.startsWith('touch')?['活泼','软糯']:[line.title])
     for(const v of line.clips.keys()){
       const {track,clip}=makeTake(line,v)
       assert.equal(clip.syllables.map(c=>c.char).join(''),line.text.replace(/[^一-鿿]/g,''))
@@ -240,7 +240,7 @@ test('Context, fixed readings and cat sounds use the same touch count as the mod
   assert.equal(take('摸头',1).id,'purr')
   assert.equal(take('摸头',1).track(100).weight,0)
   assert.equal(take('摸头',2).clip.style,'撒娇')
-  assert.equal(take('摸头',3,'仅猫声').id,'hiss')
+  assert.equal(take('摸头',3,'仅猫声'),undefined)
   assert.equal(take('碰尾巴',1,'仅猫声'),undefined)
   assert.equal(take('碰尾巴',2).id,'hiss')
   assert.equal(take('打瞌睡',0,'仅猫声').id,'purr')
@@ -306,4 +306,124 @@ test('User reactions interrupt each other, stay out of manual playback and throt
   player.disable()
   assert.equal(player.enabled,false)
   assert.equal(audio.ctx.state,'closed')
+})
+
+test('First interaction waits for resume and does not mute or replay a cancelled greeting',async t=>{
+  const audio=webAudio(t)
+  let wake
+  class Waking extends AudioContext {
+    constructor(){super();this.state='suspended'}
+    resume(){return new Promise(done=>{wake=()=>{this.state='running';done()}})}
+  }
+  globalThis.AudioContext=Waking
+  const player=interactionVoice(()=>true,assert.fail,true)
+  const greet=()=>player.react({kind:'挥手问候',side:-1,count:0},'活泼好动','活泼',false,0)
+  assert.ok(player.enabled)
+  const first=greet()
+  await new Promise(resolve=>setTimeout(resolve,40))
+  assert.equal(audio.nodes.length,0)
+  player.stop()
+  wake()
+  await first
+  assert.equal(audio.nodes.length,0)
+  await greet()
+  assert.equal(audio.nodes.length,1)
+  assert.ok(player.busy)
+  player.disable()
+})
+
+test('A failed Web Audio resume uses a media element and keeps the next reaction enabled',async t=>{
+  webAudio(t)
+  let clip,failures=0
+  globalThis.AudioContext=class extends AudioContext {
+    constructor(){super();this.state='suspended'}
+    resume(){return Promise.reject(Error('interrupted'))}
+  }
+  globalThis.Audio=class {
+    constructor(){clip=this;this.currentTime=.1}
+    async play(){this.playing=true}
+    pause(){this.playing=false}
+  }
+  t.after(()=>{delete globalThis.Audio})
+  const player=interactionVoice(()=>true,()=>failures++,true)
+  const touch=()=>player.react({kind:'摸头',side:1,count:1},'活泼好动','自动',false,1)
+  await touch()
+  assert.ok(clip.playing)
+  assert.equal(player.sample().ms,100)
+  player.stop()
+  assert.equal(clip.playing,false)
+  assert.equal(failures,0)
+  delete globalThis.Audio
+  await touch()
+  assert.equal(failures,1)
+  assert.ok(player.enabled)
+  assert.ok(!player.busy)
+  player.disable()
+})
+
+test('An automatic reply and a standalone idle line share the 30–60 second clock',()=>{
+  const voice=voiceStub(),idle=naturalIdle(voice,()=>.1)
+  idle.configure(true,30)
+  idle.tick(.04,true,true,29)
+  assert.equal(idle.claimVoice(),false)
+  idle.tick(.04,true,true,1)
+  assert.equal(idle.claimVoice(),true)
+  idle.tick(.04,true,true,29)
+  assert.equal(voice.starts,0)
+  idle.tick(.04,true,true,4)
+  assert.equal(voice.starts,1)
+  idle.configure(true,0)
+  assert.equal(idle.claimVoice(),false)
+})
+
+test('All 14 touch pools use authored timings, region sounds and the selected voice',async()=>{
+  const script=(await readFile('docs/交互模式升级清单.md','utf8')).split('## 四、')[1].split('## 五、')[0]
+  const texts=Array.from(script.matchAll(/^\d+\. (.+)$/gm),m=>m[1])
+  assert.deepEqual(dialogue.slice(44).map(line=>line.text),texts)
+  const choose=replyPicker(seeded())
+  const soundIds=new Set(touchEffects.map(t=>t.id))
+  assert.equal(soundIds.size,22)
+  soundIds.add('purr');soundIds.add('hiss')
+  for(const region of regions){
+    const pool=pools[region]
+    for(const effect of [...pool.sounds,...pool.cats])assert.ok(soundIds.has(effect),effect)
+    for(const [kind,emotion,...lines] of [...pool.actions,pool.local,pool.rare]){
+      const cue={kind,region,side:1,count:1,emotion,lines,effect:pool.sounds[0],cat:pool.cats[0]}
+      for(const style of ['活泼','软糯']){
+        const t=replyPicker(seeded())({...cue,feedback:'说话'},'好奇探索',style)
+        assert.equal(t.clip.style,style)
+        assert.ok(lines.includes(Number(t.id.slice(5))))
+      }
+      assert.equal(choose({...cue,feedback:'说话'},'活泼好动','仅猫声').clip.style,'猫声')
+      assert.ok(pool.sounds.includes(choose({...cue,feedback:'短音'},'困倦','软糯').id))
+      assert.equal(choose({...cue,feedback:'轻触'},'安静陪伴','自动'),undefined)
+      assert.equal(choose({...cue,feedback:'说话'},'完全静止','自动'),undefined)
+    }
+  }
+  const history=[]
+  for(let i=0;i<28;i++){
+    const choice=choose({kind:'摸头',region:'摸头',feedback:'说话',lines:[1,2,3,4,5,6,7,8]},'安静陪伴','自动')
+    assert.ok(!history.slice(-5).includes(choice.id))
+    history.push(choice.id)
+  }
+})
+
+test('Impact sounds use a separate gain and cancel when the pose is interrupted',async t=>{
+  const audio=webAudio(t)
+  const player=interactionVoice(()=>true,assert.fail,true)
+  player.volume(.64,.21)
+  const cue={kind:'打喷嚏',region:'点鼻尖',count:3,side:1,effect:'sneeze',feedback:'短音'}
+  await player.react(cue,'活泼好动','自动',false,0)
+  player.advance(.5)
+  assert.equal(audio.nodes.length,0)
+  player.stop();player.advance(1)
+  assert.equal(audio.nodes.length,0)
+  await player.react(cue,'活泼好动','自动',false,0)
+  await player.advance(.78)
+  assert.equal(player.sample()?.id,'sneeze')
+  assert.equal(audio.ctx.output.gain.value,.21)
+  await player.react({...cue,feedback:'说话',lines:[36]},'活泼好动','自动',false,0)
+  assert.equal(player.sample().id,'touch36')
+  assert.equal(audio.ctx.output.gain.value,.64)
+  player.disable()
 })

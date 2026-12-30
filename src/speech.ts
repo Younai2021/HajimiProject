@@ -8,118 +8,200 @@ const seconds=(ms:number)=>(ms/1000).toFixed(2)
 
 const source=(clip:Recording)=>clip.url??'./哈基米配音/'+clip.file
 
-// Keep manual selection, transport and playback rate independent. Unlock
-// Web Audio on the switch click, not on the later random playback frame.
+// The packaged viewer already contains PCM16 WAVs. Read those bytes directly
+// so file-based WebKit does not have to fetch or decode a data URL.
+async function voiceBytes(clip:Recording){
+  const src=source(clip)
+  const prefix='data:audio/wav;base64,'
+  if(!src.startsWith(prefix))return (await fetch(src)).arrayBuffer()
+  const raw=atob(src.slice(prefix.length))
+  const bytes=new Uint8Array(raw.length)
+  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
+  return bytes.buffer
+}
+
 function channel(available:()=>boolean,onFailure:()=>void,level:number){
   let context:AudioContext|undefined,gain:GainNode
-  let serial=0,pending=false
-  let current:{take:Take,node:AudioBufferSourceNode,started:number,levels:Float32Array}|undefined
-  const cache=new Map<string,{buffer:AudioBuffer,levels:Float32Array}>()
-  function enable(){
+  let effectsLevel=level,playingEffect=false
+  const currentLevel=()=>playingEffect?effectsLevel:level
+  let serial=0,pending=false,enabled=false
+  let waking:Promise<boolean>|undefined
+  let current:{take:Take,stop:()=>void,elapsed:()=>number,levels:Float32Array}|undefined
+  let fallback:HTMLAudioElement|undefined
+  const cache=new Map<string,{buffer?:AudioBuffer,levels:Float32Array}>()
+
+  // Start resume within the gesture. A clip may be ready before the audio
+  // device, especially on a first launch or after waking the Mac.
+  function unlock(){
+    if(!enabled)return
     try{
-      if(!context){
+      if(!context||context.state==='closed'){
         context=new AudioContext()
         gain=context.createGain()
-        gain.gain.value=level
+        gain.gain.value=currentLevel()
         gain.connect(context.destination)
       }
       const ctx=context
-      void ctx.resume().catch(()=>{if(context===ctx)onFailure()})
-      return true
-    }catch{return false}
+      if(ctx.state==='running'||waking)return
+      waking=ctx.resume().then(()=>ctx.state==='running',()=>false)
+        .finally(()=>{if(context===ctx)waking=undefined})
+    }catch{context=undefined}
+  }
+  function enable(){
+    enabled=true
+    unlock()
+    return !!context||typeof Audio!=='undefined'
   }
   function stop(){
     serial++
     pending=false
-    if(current){
-      current.node.onended=null
-      current.node.stop()
-      current.node.disconnect()
-      current=undefined
+    current?.stop()
+    current=undefined
+    if(fallback){
+      fallback.onended=null
+      fallback.pause()
+      fallback=undefined
     }
   }
   function disable(){
+    enabled=false
     stop()
-    void context?.close()
+    waking=undefined
+    if(context&&context.state!=='closed')void context.close()
     context=undefined
   }
   async function play(take:Take){
-    const ctx=context
-    if(!ctx||current||pending||!available())return
+    if(!enabled||current||pending||!available())return
     pending=true
+    playingEffect=!take.clip.syllables.length
+    if(context)gain.gain.value=currentLevel()
     const id=++serial
+    const valid=()=>id===serial&&available()
+    unlock()
+    const ctx=context
     try{
       let data=cache.get(take.clip.file)
-      if(!data){
-        const response=await fetch(source(take.clip))
-        const wav=await response.arrayBuffer()
-        const levels=speechLevels(wav),buffer=await ctx.decodeAudioData(wav)
+      if(!data||ctx&&!data.buffer){
+        const wav=await voiceBytes(take.clip)
+        if(!valid())return
+        const levels=speechLevels(wav)
+        let buffer:AudioBuffer|undefined
+        if(ctx){
+          if(take.clip.url?.startsWith('data:audio/wav;base64,')){
+            const pcm=new Int16Array(wav,44)
+            buffer=ctx.createBuffer(1,pcm.length,new DataView(wav).getUint32(24,true))
+            const samples=buffer.getChannelData(0)
+            for(let i=0;i<pcm.length;i++)samples[i]=pcm[i]/32768
+          }else buffer=await ctx.decodeAudioData(wav)
+        }
         data={buffer,levels}
         cache.set(take.clip.file,data)
       }
-      // A manual action may have taken over during fetch or decoding.
-      if(id!==serial)return
-      pending=false
-      if(!available())return
-      if(ctx.state!=='running'){onFailure();return}
-      const node=ctx.createBufferSource()
-      node.buffer=data.buffer
-      node.connect(gain)
-      node.onended=()=>{
-        node.disconnect()
-        if(id===serial)current=undefined
+      if(!valid())return
+      if(ctx&&ctx.state!=='running'&&waking){
+        let timer:ReturnType<typeof setTimeout>|undefined
+        try{await Promise.race([waking,new Promise(resolve=>{timer=setTimeout(resolve,1200)})])}
+        finally{clearTimeout(timer)}
       }
-      const started=ctx.currentTime
-      node.start(started)
-      current={take,node,started,levels:data.levels}
+      if(!valid())return
+      if(ctx?.state==='running'&&data.buffer){
+        const node=ctx.createBufferSource()
+        node.buffer=data.buffer
+        node.connect(gain)
+        node.onended=()=>{
+          node.disconnect()
+          if(id===serial)current=undefined
+        }
+        const started=ctx.currentTime
+        node.start(started)
+        current={take,levels:data.levels,elapsed:()=>ctx.currentTime-started,
+          stop(){node.onended=null;node.stop();node.disconnect()}}
+      }else{
+        // An interrupted Web Audio device must not permanently mute the viewer.
+        const audio=fallback=new Audio(source(take.clip))
+        audio.volume=currentLevel()
+        audio.onended=()=>{if(id===serial){current=undefined;fallback=undefined}}
+        await audio.play()
+        if(!valid()||audio.ended){audio.pause();return}
+        current={take,levels:data.levels,elapsed:()=>audio.currentTime,stop:()=>audio.pause()}
+      }
       return true
     }catch{
       if(id===serial){stop();onFailure()}
+    }finally{
+      if(id===serial)pending=false
     }
   }
   function sample(){
-    if(!current||!context)return
-    const {started,take,levels}=current
-    const ms=Math.min(take.clip.durationMs,1000*(context.currentTime-started))
+    if(!current)return
+    const {elapsed,take,levels}=current
+    const ms=Math.min(take.clip.durationMs,1000*elapsed())
     return {id:take.id,levels,clip:take.clip,ms,pose:take.track(ms,levels),accent:speechAccent(take.id,take.clip,ms),key:take.id+'-'+serial+'-'+ms}
   }
-  return {enable,disable,play,stop,sample,
-    volume(value:number){
+  return {enable,unlock,disable,play,stop,sample,
+    volume(value:number,fx=value){
       level=Math.max(0,Math.min(value,1))
-      if(context)gain.gain.value=level
+      effectsLevel=Math.max(0,Math.min(fx,1))
+      if(context)gain.gain.value=currentLevel()
+      if(fallback)fallback.volume=currentLevel()
     },
     get busy(){return pending||!!current}}
 }
 
 export function idleVoice(available:()=>boolean,onFailure:()=>void,random=Math.random){
   const player=channel(available,onFailure,.35)
+  let tone:Tone='软糯',mode:CompanionMode='安静陪伴',extended=false
   const takes=dialogue.filter(line=>['02','04','06','07'].includes(line.id)).map(line=>makeTake(line,1))
-  let last=''
+  const recent:string[]=[]
+  const daily=dialogue.filter(line=>line.id.startsWith('touch')&&Number(line.id.slice(5))>=65)
   async function start(){
-    if(player.busy)return
-    const choices=takes.filter(t=>t.id!==last)
+    if(player.busy||tone==='仅猫声')return
+    const v=Number(tone==='软糯'||tone==='自动'&&(mode==='安静陪伴'||mode==='困倦'))
+    const choices=extended&&daily.length>5?daily.filter(l=>!recent.includes(l.id)).map(l=>makeTake(l,v)):
+      takes.filter(t=>t.id!==recent.at(-1))
     const take=choices[Math.floor(random()*choices.length)]
-    if(await player.play(take))last=take.id
+    if(await player.play(take)){recent.push(take.id);if(recent.length>5)recent.shift()}
   }
-  return {enable:player.enable,disable:player.disable,start,stop:player.stop,sample:player.sample,
+  return {enable:player.enable,unlock:player.unlock,disable:player.disable,volume:player.volume,start,stop:player.stop,sample:player.sample,
+    configure(next:Tone,style:CompanionMode){tone=next;mode=style;extended=true},
     get busy(){return player.busy}}
 }
 
-export function interactionVoice(available:()=>boolean,onFailure:()=>void){
+export function interactionVoice(available:()=>boolean,onFailure:()=>void,defaultOn=false){
   const player=channel(available,onFailure,.65)
   const choose=replyPicker()
-  let enabled=false,next=0
+  let enabled=defaultOn,next=0
+  let delayed:{take:Take,at:number}|undefined
+  function stop(){delayed=undefined;player.stop()}
   return {
-    enable(){enabled=player.enable();return enabled},
-    disable(){enabled=false;next=0;player.disable()},
-    stop:player.stop,volume:player.volume,sample:player.sample,
-    get enabled(){return enabled},get busy(){return player.busy},
+    unlock(){if(enabled)player.enable()},
+    enable(){enabled=true;return player.enable()},
+    disable(){enabled=false;next=0;delayed=undefined;player.disable()},
+    stop,volume:player.volume,sample:player.sample,
+    get enabled(){return enabled},get busy(){return !!delayed||player.busy},
+    advance(t:number){
+      if(!delayed||t<delayed.at)return
+      const {take}=delayed
+      delayed=undefined
+      return player.play(take)
+    },
+    async audition(take:Take){
+      if(!enabled||!available())return
+      player.enable();stop()
+      return player.play(take)
+    },
     async react(cue:Cue,mode:CompanionMode,tone:Tone,automatic:boolean,time:number){
       // User touches and explicit previews bypass idle chatter throttling.
       if(!enabled||!available()||automatic&&(time<next||player.busy))return
       const take=choose(cue,mode,tone)
       if(!take)return
-      player.stop()
+      player.enable()
+      stop()
+      // Cue impact sounds against the visible pose. Never leave a browser
+      // timer running after the user has interrupted the action.
+      const at=take.id==='sneeze'?.765:take.id==='pad'&&cue.kind==='击掌'?.84:
+        take.id==='step'&&cue.kind==='跺脚'?.93:0
+      if(at){delayed={take,at};return}
       if(await player.play(take))next=time+24
     }
   }
@@ -141,9 +223,9 @@ export function speechPlayer(notify:(text:string)=>void,idleFailure:()=>void){
   // Some media backends expose ended before paused at a track boundary.
   const isPlaying=()=>!audio.paused&&!audio.ended
   const idle=idleVoice(()=>panel.hidden&&!isPlaying()&&!document.hidden,idleFailure)
-  lines.forEach(item=>{
+  lines.forEach((item,i)=>{
     const label=item.clips.length===1?'〔'+item.clips[0].style+'〕':''
-    line.add(new Option(item.id+'　'+label+item.text,item.id))
+    line.add(new Option(String(i+1).padStart(2,'0')+'　'+label+item.text,item.id))
   })
 
   function update(ms:number){
@@ -212,7 +294,7 @@ export function speechPlayer(notify:(text:string)=>void,idleFailure:()=>void){
     const take=makeTake(item,single?0:style)
     clip=take.clip
     track=take.track
-    element('voice-index').textContent=item.id+' / '+String(lines.length).padStart(2,'0')
+    element('voice-index').textContent=String(index+1).padStart(2,'0')+' / '+String(lines.length).padStart(2,'0')
     emotion.hidden=!single
     emotion.textContent=single?clip.style:''
     styles.forEach((el,k)=>{

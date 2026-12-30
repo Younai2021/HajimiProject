@@ -23,7 +23,7 @@ function sample(kind:Gesture,t:number,gain:number):IdlePose{
 // The viewer owns the clock. There are no background timeouts to fire
 // while paused, looking at the references or waiting on a manual action.
 export function naturalIdle(voice:Voice,random=Math.random){
-  let enabled=false,interval=0,moveIn=0,sayIn:number|undefined
+  let enabled=false,interval=0,scheduled=0,moveIn=0,sayIn:number|undefined
   let last:Gesture|undefined,gesture:Gesture|undefined
   let elapsed=0,duration=0,gain=0,pose=rest
   let release=0,from=rest
@@ -46,6 +46,14 @@ export function naturalIdle(voice:Voice,random=Math.random){
     if(!interval)voice.stop()
     sayIn=undefined
   }
+  // An autonomous gesture can use the final few seconds of a speech window.
+  // Once claimed, the standalone line waits for the next full interval.
+  function claimVoice(){
+    if(!interval||sayIn===undefined||sayIn>5||voice.busy)return false
+    if(sayIn>0&&sayIn>scheduled-interval)return false
+    sayIn=scheduled=silence()
+    return true
+  }
   function tick(dt:number,available:boolean,reduced=false,clock=dt,reserved=false){
     if(!dt)return pose
     if(!enabled||!available)interrupt()
@@ -58,11 +66,11 @@ export function naturalIdle(voice:Voice,random=Math.random){
     }
     if(!enabled||!available||voice.busy)return pose
     if(interval){
-      sayIn??=silence()
+      sayIn??=scheduled=silence()
       sayIn-=clock
       // Leave room for the syllable-timed head movements and eyelids.
       if(sayIn<=0&&!gesture&&!reserved){
-        sayIn=silence()
+        sayIn=scheduled=silence()
         moveIn=gap()
         voice.start()
         return pose
@@ -87,7 +95,7 @@ export function naturalIdle(voice:Voice,random=Math.random){
     }else pose=sample(gesture,elapsed/duration,gain)
     return pose
   }
-  return {configure,interrupt,tick,
+  return {configure,interrupt,tick,claimVoice,
     reset(){configure(false,0);release=0;pose=rest},
     get moving(){return !!(gesture||release)},get enabled(){return enabled},get interval(){return interval}}
 }
