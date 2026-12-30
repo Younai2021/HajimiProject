@@ -1,0 +1,7833 @@
+{
+  "character": "哈基米",
+  "generator": "HachiMic",
+  "voiceId": "kimi",
+  "voiceName": "预设音色1-哈基米",
+  "synthetic": true,
+  "sampleRateHz": 24000,
+  "channels": 1,
+  "encoding": "WAV PCM_S16LE",
+  "timingNotes": "活泼与软糯采用同一预设，分开合成。逐字时长由本地听写与波形估计。",
+  "lines": [
+    {
+      "id": "touch01",
+      "key": "touch01",
+      "title": "呜喵～好舒服呀！",
+      "text": "呜喵～好舒服呀！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch01.wav",
+          "durationMs": 1622.542,
+          "samples": 38941,
+          "syllables": [
+            {
+              "char": "呜",
+              "startMs": 70,
+              "endMs": 280
+            },
+            {
+              "char": "喵",
+              "startMs": 280,
+              "endMs": 490
+            },
+            {
+              "char": "好",
+              "startMs": 680,
+              "endMs": 880
+            },
+            {
+              "char": "舒",
+              "startMs": 880,
+              "endMs": 1150
+            },
+            {
+              "char": "服",
+              "startMs": 1150,
+              "endMs": 1250
+            },
+            {
+              "char": "呀",
+              "startMs": 1250,
+              "endMs": 1500
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch01.wav",
+          "durationMs": 1941,
+          "samples": 46584,
+          "syllables": [
+            {
+              "char": "呜",
+              "startMs": 80,
+              "endMs": 340
+            },
+            {
+              "char": "喵",
+              "startMs": 340,
+              "endMs": 580
+            },
+            {
+              "char": "好",
+              "startMs": 900,
+              "endMs": 1180
+            },
+            {
+              "char": "舒",
+              "startMs": 1180,
+              "endMs": 1420
+            },
+            {
+              "char": "服",
+              "startMs": 1420,
+              "endMs": 1540
+            },
+            {
+              "char": "呀",
+              "startMs": 1540,
+              "endMs": 1800
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch02",
+      "key": "touch02",
+      "title": "对对对，就是这里！",
+      "text": "对对对，就是这里！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch02.wav",
+          "durationMs": 1603.083,
+          "samples": 38474,
+          "syllables": [
+            {
+              "char": "对",
+              "startMs": 80,
+              "endMs": 230
+            },
+            {
+              "char": "对",
+              "startMs": 230,
+              "endMs": 400
+            },
+            {
+              "char": "对",
+              "startMs": 400,
+              "endMs": 500
+            },
+            {
+              "char": "就",
+              "startMs": 830,
+              "endMs": 940
+            },
+            {
+              "char": "是",
+              "startMs": 940,
+              "endMs": 1050
+            },
+            {
+              "char": "这",
+              "startMs": 1050,
+              "endMs": 1230
+            },
+            {
+              "char": "里",
+              "startMs": 1230,
+              "endMs": 1470
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch02.wav",
+          "durationMs": 1639.25,
+          "samples": 39342,
+          "syllables": [
+            {
+              "char": "对",
+              "startMs": 80,
+              "endMs": 220
+            },
+            {
+              "char": "对",
+              "startMs": 220,
+              "endMs": 380
+            },
+            {
+              "char": "对",
+              "startMs": 380,
+              "endMs": 480
+            },
+            {
+              "char": "就",
+              "startMs": 880,
+              "endMs": 1000
+            },
+            {
+              "char": "是",
+              "startMs": 1000,
+              "endMs": 1190
+            },
+            {
+              "char": "这",
+              "startMs": 1190,
+              "endMs": 1300
+            },
+            {
+              "char": "里",
+              "startMs": 1300,
+              "endMs": 1510
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch03",
+      "key": "touch03",
+      "title": "再摸五分钟嘛～",
+      "text": "再摸五分钟嘛～",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch03.wav",
+          "durationMs": 1223.292,
+          "samples": 29359,
+          "syllables": [
+            {
+              "char": "再",
+              "startMs": 70,
+              "endMs": 250
+            },
+            {
+              "char": "摸",
+              "startMs": 250,
+              "endMs": 460
+            },
+            {
+              "char": "五",
+              "startMs": 460,
+              "endMs": 580
+            },
+            {
+              "char": "分",
+              "startMs": 580,
+              "endMs": 770
+            },
+            {
+              "char": "钟",
+              "startMs": 770,
+              "endMs": 890
+            },
+            {
+              "char": "嘛",
+              "startMs": 890,
+              "endMs": 1120
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch03.wav",
+          "durationMs": 1397.125,
+          "samples": 33531,
+          "syllables": [
+            {
+              "char": "再",
+              "startMs": 80,
+              "endMs": 340
+            },
+            {
+              "char": "摸",
+              "startMs": 340,
+              "endMs": 520
+            },
+            {
+              "char": "五",
+              "startMs": 520,
+              "endMs": 710
+            },
+            {
+              "char": "分",
+              "startMs": 710,
+              "endMs": 890
+            },
+            {
+              "char": "钟",
+              "startMs": 890,
+              "endMs": 1060
+            },
+            {
+              "char": "嘛",
+              "startMs": 1060,
+              "endMs": 1260
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch04",
+      "key": "touch04",
+      "title": "今天的摸摸也收到啦！",
+      "text": "今天的摸摸也收到啦！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch04.wav",
+          "durationMs": 1468.417,
+          "samples": 35242,
+          "syllables": [
+            {
+              "char": "今",
+              "startMs": 90,
+              "endMs": 250
+            },
+            {
+              "char": "天",
+              "startMs": 250,
+              "endMs": 350
+            },
+            {
+              "char": "的",
+              "startMs": 350,
+              "endMs": 460
+            },
+            {
+              "char": "摸",
+              "startMs": 460,
+              "endMs": 640
+            },
+            {
+              "char": "摸",
+              "startMs": 640,
+              "endMs": 810
+            },
+            {
+              "char": "也",
+              "startMs": 810,
+              "endMs": 940
+            },
+            {
+              "char": "收",
+              "startMs": 940,
+              "endMs": 1070
+            },
+            {
+              "char": "到",
+              "startMs": 1070,
+              "endMs": 1180
+            },
+            {
+              "char": "啦",
+              "startMs": 1180,
+              "endMs": 1400
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch04.wav",
+          "durationMs": 1848.583,
+          "samples": 44366,
+          "syllables": [
+            {
+              "char": "今",
+              "startMs": 90,
+              "endMs": 220
+            },
+            {
+              "char": "天",
+              "startMs": 220,
+              "endMs": 410
+            },
+            {
+              "char": "的",
+              "startMs": 410,
+              "endMs": 580
+            },
+            {
+              "char": "摸",
+              "startMs": 580,
+              "endMs": 760
+            },
+            {
+              "char": "摸",
+              "startMs": 760,
+              "endMs": 940
+            },
+            {
+              "char": "也",
+              "startMs": 940,
+              "endMs": 1110
+            },
+            {
+              "char": "收",
+              "startMs": 1110,
+              "endMs": 1240
+            },
+            {
+              "char": "到",
+              "startMs": 1240,
+              "endMs": 1480
+            },
+            {
+              "char": "啦",
+              "startMs": 1480,
+              "endMs": 1720
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch05",
+      "key": "touch05",
+      "title": "嘿嘿，最喜欢你摸头了。",
+      "text": "嘿嘿，最喜欢你摸头了。",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch05.wav",
+          "durationMs": 1787.542,
+          "samples": 42901,
+          "syllables": [
+            {
+              "char": "嘿",
+              "startMs": 70,
+              "endMs": 270
+            },
+            {
+              "char": "嘿",
+              "startMs": 270,
+              "endMs": 520
+            },
+            {
+              "char": "最",
+              "startMs": 520,
+              "endMs": 700
+            },
+            {
+              "char": "喜",
+              "startMs": 700,
+              "endMs": 850
+            },
+            {
+              "char": "欢",
+              "startMs": 850,
+              "endMs": 1000
+            },
+            {
+              "char": "你",
+              "startMs": 1000,
+              "endMs": 1180
+            },
+            {
+              "char": "摸",
+              "startMs": 1180,
+              "endMs": 1320
+            },
+            {
+              "char": "头",
+              "startMs": 1320,
+              "endMs": 1460
+            },
+            {
+              "char": "了",
+              "startMs": 1460,
+              "endMs": 1670
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch05.wav",
+          "durationMs": 2141.583,
+          "samples": 51398,
+          "syllables": [
+            {
+              "char": "嘿",
+              "startMs": 70,
+              "endMs": 270
+            },
+            {
+              "char": "嘿",
+              "startMs": 270,
+              "endMs": 440
+            },
+            {
+              "char": "最",
+              "startMs": 820,
+              "endMs": 1010
+            },
+            {
+              "char": "喜",
+              "startMs": 1010,
+              "endMs": 1190
+            },
+            {
+              "char": "欢",
+              "startMs": 1190,
+              "endMs": 1350
+            },
+            {
+              "char": "你",
+              "startMs": 1350,
+              "endMs": 1530
+            },
+            {
+              "char": "摸",
+              "startMs": 1530,
+              "endMs": 1650
+            },
+            {
+              "char": "头",
+              "startMs": 1650,
+              "endMs": 1830
+            },
+            {
+              "char": "了",
+              "startMs": 1830,
+              "endMs": 2000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch06",
+      "key": "touch06",
+      "title": "嗯？怎么停下来啦？",
+      "text": "嗯？怎么停下来啦？",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch06.wav",
+          "durationMs": 1691.542,
+          "samples": 40597,
+          "syllables": [
+            {
+              "char": "嗯",
+              "startMs": 70,
+              "endMs": 410
+            },
+            {
+              "char": "怎",
+              "startMs": 720,
+              "endMs": 780
+            },
+            {
+              "char": "么",
+              "startMs": 780,
+              "endMs": 940
+            },
+            {
+              "char": "停",
+              "startMs": 940,
+              "endMs": 1060
+            },
+            {
+              "char": "下",
+              "startMs": 1060,
+              "endMs": 1240
+            },
+            {
+              "char": "来",
+              "startMs": 1240,
+              "endMs": 1360
+            },
+            {
+              "char": "啦",
+              "startMs": 1360,
+              "endMs": 1570
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch06.wav",
+          "durationMs": 1813,
+          "samples": 43512,
+          "syllables": [
+            {
+              "char": "嗯",
+              "startMs": 80,
+              "endMs": 360
+            },
+            {
+              "char": "怎",
+              "startMs": 740,
+              "endMs": 810
+            },
+            {
+              "char": "么",
+              "startMs": 810,
+              "endMs": 1000
+            },
+            {
+              "char": "停",
+              "startMs": 1000,
+              "endMs": 1140
+            },
+            {
+              "char": "下",
+              "startMs": 1140,
+              "endMs": 1300
+            },
+            {
+              "char": "来",
+              "startMs": 1300,
+              "endMs": 1430
+            },
+            {
+              "char": "啦",
+              "startMs": 1430,
+              "endMs": 1680
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch07",
+      "key": "touch07",
+      "title": "要是每天都能这样就好了……",
+      "text": "要是每天都能这样就好了……",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch07.wav",
+          "durationMs": 1834.208,
+          "samples": 44021,
+          "syllables": [
+            {
+              "char": "要",
+              "startMs": 90,
+              "endMs": 240
+            },
+            {
+              "char": "是",
+              "startMs": 240,
+              "endMs": 400
+            },
+            {
+              "char": "每",
+              "startMs": 400,
+              "endMs": 540
+            },
+            {
+              "char": "天",
+              "startMs": 540,
+              "endMs": 710
+            },
+            {
+              "char": "都",
+              "startMs": 710,
+              "endMs": 870
+            },
+            {
+              "char": "能",
+              "startMs": 870,
+              "endMs": 1010
+            },
+            {
+              "char": "这",
+              "startMs": 1010,
+              "endMs": 1120
+            },
+            {
+              "char": "样",
+              "startMs": 1120,
+              "endMs": 1270
+            },
+            {
+              "char": "就",
+              "startMs": 1270,
+              "endMs": 1380
+            },
+            {
+              "char": "好",
+              "startMs": 1380,
+              "endMs": 1540
+            },
+            {
+              "char": "了",
+              "startMs": 1540,
+              "endMs": 1730
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch07.wav",
+          "durationMs": 2155.458,
+          "samples": 51731,
+          "syllables": [
+            {
+              "char": "要",
+              "startMs": 90,
+              "endMs": 240
+            },
+            {
+              "char": "是",
+              "startMs": 240,
+              "endMs": 400
+            },
+            {
+              "char": "每",
+              "startMs": 400,
+              "endMs": 580
+            },
+            {
+              "char": "天",
+              "startMs": 580,
+              "endMs": 820
+            },
+            {
+              "char": "都",
+              "startMs": 820,
+              "endMs": 1010
+            },
+            {
+              "char": "能",
+              "startMs": 1010,
+              "endMs": 1190
+            },
+            {
+              "char": "这",
+              "startMs": 1190,
+              "endMs": 1300
+            },
+            {
+              "char": "样",
+              "startMs": 1300,
+              "endMs": 1480
+            },
+            {
+              "char": "就",
+              "startMs": 1480,
+              "endMs": 1610
+            },
+            {
+              "char": "好",
+              "startMs": 1610,
+              "endMs": 1780
+            },
+            {
+              "char": "了",
+              "startMs": 1780,
+              "endMs": 2030
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch08",
+      "key": "touch08",
+      "title": "再摸下去，我可要睡着啦。",
+      "text": "再摸下去，我可要睡着啦。",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch08.wav",
+          "durationMs": 2279.542,
+          "samples": 54709,
+          "syllables": [
+            {
+              "char": "再",
+              "startMs": 80,
+              "endMs": 330
+            },
+            {
+              "char": "摸",
+              "startMs": 330,
+              "endMs": 470
+            },
+            {
+              "char": "下",
+              "startMs": 470,
+              "endMs": 620
+            },
+            {
+              "char": "去",
+              "startMs": 620,
+              "endMs": 880
+            },
+            {
+              "char": "我",
+              "startMs": 1120,
+              "endMs": 1210
+            },
+            {
+              "char": "可",
+              "startMs": 1210,
+              "endMs": 1360
+            },
+            {
+              "char": "要",
+              "startMs": 1360,
+              "endMs": 1510
+            },
+            {
+              "char": "睡",
+              "startMs": 1510,
+              "endMs": 1680
+            },
+            {
+              "char": "着",
+              "startMs": 1680,
+              "endMs": 1900
+            },
+            {
+              "char": "啦",
+              "startMs": 1900,
+              "endMs": 2180
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch08.wav",
+          "durationMs": 2658.708,
+          "samples": 63809,
+          "syllables": [
+            {
+              "char": "再",
+              "startMs": 80,
+              "endMs": 340
+            },
+            {
+              "char": "摸",
+              "startMs": 340,
+              "endMs": 530
+            },
+            {
+              "char": "下",
+              "startMs": 530,
+              "endMs": 740
+            },
+            {
+              "char": "去",
+              "startMs": 740,
+              "endMs": 980
+            },
+            {
+              "char": "我",
+              "startMs": 1460,
+              "endMs": 1570
+            },
+            {
+              "char": "可",
+              "startMs": 1570,
+              "endMs": 1720
+            },
+            {
+              "char": "要",
+              "startMs": 1720,
+              "endMs": 1890
+            },
+            {
+              "char": "睡",
+              "startMs": 1890,
+              "endMs": 2080
+            },
+            {
+              "char": "着",
+              "startMs": 2080,
+              "endMs": 2250
+            },
+            {
+              "char": "啦",
+              "startMs": 2250,
+              "endMs": 2530
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch09",
+      "key": "touch09",
+      "title": "喵？！那里很敏感的！",
+      "text": "喵？！那里很敏感的！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch09.wav",
+          "durationMs": 1707.875,
+          "samples": 40989,
+          "syllables": [
+            {
+              "char": "喵",
+              "startMs": 70,
+              "endMs": 310
+            },
+            {
+              "char": "那",
+              "startMs": 610,
+              "endMs": 710
+            },
+            {
+              "char": "里",
+              "startMs": 710,
+              "endMs": 880
+            },
+            {
+              "char": "很",
+              "startMs": 880,
+              "endMs": 1120
+            },
+            {
+              "char": "敏",
+              "startMs": 1120,
+              "endMs": 1240
+            },
+            {
+              "char": "感",
+              "startMs": 1240,
+              "endMs": 1420
+            },
+            {
+              "char": "的",
+              "startMs": 1420,
+              "endMs": 1620
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch09.wav",
+          "durationMs": 2290.708,
+          "samples": 54977,
+          "syllables": [
+            {
+              "char": "喵",
+              "startMs": 80,
+              "endMs": 320
+            },
+            {
+              "char": "那",
+              "startMs": 930,
+              "endMs": 1060
+            },
+            {
+              "char": "里",
+              "startMs": 1060,
+              "endMs": 1260
+            },
+            {
+              "char": "很",
+              "startMs": 1260,
+              "endMs": 1540
+            },
+            {
+              "char": "敏",
+              "startMs": 1540,
+              "endMs": 1690
+            },
+            {
+              "char": "感",
+              "startMs": 1690,
+              "endMs": 1900
+            },
+            {
+              "char": "的",
+              "startMs": 1900,
+              "endMs": 2150
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch10",
+      "key": "touch10",
+      "title": "耳朵也是会害羞的呀。",
+      "text": "耳朵也是会害羞的呀。",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch10.wav",
+          "durationMs": 1457.167,
+          "samples": 34972,
+          "syllables": [
+            {
+              "char": "耳",
+              "startMs": 80,
+              "endMs": 220
+            },
+            {
+              "char": "朵",
+              "startMs": 220,
+              "endMs": 400
+            },
+            {
+              "char": "也",
+              "startMs": 400,
+              "endMs": 570
+            },
+            {
+              "char": "是",
+              "startMs": 570,
+              "endMs": 700
+            },
+            {
+              "char": "会",
+              "startMs": 700,
+              "endMs": 830
+            },
+            {
+              "char": "害",
+              "startMs": 830,
+              "endMs": 1000
+            },
+            {
+              "char": "羞",
+              "startMs": 1000,
+              "endMs": 1120
+            },
+            {
+              "char": "的",
+              "startMs": 1120,
+              "endMs": 1240
+            },
+            {
+              "char": "呀",
+              "startMs": 1240,
+              "endMs": 1430
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch10.wav",
+          "durationMs": 1920.708,
+          "samples": 46097,
+          "syllables": [
+            {
+              "char": "耳",
+              "startMs": 80,
+              "endMs": 290
+            },
+            {
+              "char": "朵",
+              "startMs": 290,
+              "endMs": 570
+            },
+            {
+              "char": "也",
+              "startMs": 570,
+              "endMs": 750
+            },
+            {
+              "char": "是",
+              "startMs": 750,
+              "endMs": 890
+            },
+            {
+              "char": "会",
+              "startMs": 890,
+              "endMs": 1060
+            },
+            {
+              "char": "害",
+              "startMs": 1060,
+              "endMs": 1250
+            },
+            {
+              "char": "羞",
+              "startMs": 1250,
+              "endMs": 1420
+            },
+            {
+              "char": "的",
+              "startMs": 1420,
+              "endMs": 1540
+            },
+            {
+              "char": "呀",
+              "startMs": 1540,
+              "endMs": 1780
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch11",
+      "key": "touch11",
+      "title": "你听，耳朵在说不可以！",
+      "text": "你听，耳朵在说不可以！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch11.wav",
+          "durationMs": 2101.417,
+          "samples": 50434,
+          "syllables": [
+            {
+              "char": "你",
+              "startMs": 70,
+              "endMs": 180
+            },
+            {
+              "char": "听",
+              "startMs": 180,
+              "endMs": 420
+            },
+            {
+              "char": "耳",
+              "startMs": 760,
+              "endMs": 890
+            },
+            {
+              "char": "朵",
+              "startMs": 890,
+              "endMs": 1030
+            },
+            {
+              "char": "在",
+              "startMs": 1030,
+              "endMs": 1180
+            },
+            {
+              "char": "说",
+              "startMs": 1180,
+              "endMs": 1410
+            },
+            {
+              "char": "不",
+              "startMs": 1410,
+              "endMs": 1540
+            },
+            {
+              "char": "可",
+              "startMs": 1540,
+              "endMs": 1720
+            },
+            {
+              "char": "以",
+              "startMs": 1720,
+              "endMs": 1990
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch11.wav",
+          "durationMs": 2345,
+          "samples": 56280,
+          "syllables": [
+            {
+              "char": "你",
+              "startMs": 80,
+              "endMs": 210
+            },
+            {
+              "char": "听",
+              "startMs": 210,
+              "endMs": 460
+            },
+            {
+              "char": "耳",
+              "startMs": 960,
+              "endMs": 1060
+            },
+            {
+              "char": "朵",
+              "startMs": 1060,
+              "endMs": 1260
+            },
+            {
+              "char": "在",
+              "startMs": 1260,
+              "endMs": 1420
+            },
+            {
+              "char": "说",
+              "startMs": 1420,
+              "endMs": 1610
+            },
+            {
+              "char": "不",
+              "startMs": 1610,
+              "endMs": 1770
+            },
+            {
+              "char": "可",
+              "startMs": 1770,
+              "endMs": 1960
+            },
+            {
+              "char": "以",
+              "startMs": 1960,
+              "endMs": 2200
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch12",
+      "key": "touch12",
+      "title": "左边摸完，右边也要！",
+      "text": "左边摸完，右边也要！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch12.wav",
+          "durationMs": 1894.042,
+          "samples": 45457,
+          "syllables": [
+            {
+              "char": "左",
+              "startMs": 70,
+              "endMs": 230
+            },
+            {
+              "char": "边",
+              "startMs": 230,
+              "endMs": 400
+            },
+            {
+              "char": "摸",
+              "startMs": 400,
+              "endMs": 580
+            },
+            {
+              "char": "完",
+              "startMs": 580,
+              "endMs": 850
+            },
+            {
+              "char": "右",
+              "startMs": 1050,
+              "endMs": 1180
+            },
+            {
+              "char": "边",
+              "startMs": 1180,
+              "endMs": 1360
+            },
+            {
+              "char": "也",
+              "startMs": 1360,
+              "endMs": 1540
+            },
+            {
+              "char": "要",
+              "startMs": 1540,
+              "endMs": 1790
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch12.wav",
+          "durationMs": 2087.042,
+          "samples": 50089,
+          "syllables": [
+            {
+              "char": "左",
+              "startMs": 80,
+              "endMs": 250
+            },
+            {
+              "char": "边",
+              "startMs": 250,
+              "endMs": 470
+            },
+            {
+              "char": "摸",
+              "startMs": 470,
+              "endMs": 580
+            },
+            {
+              "char": "完",
+              "startMs": 580,
+              "endMs": 830
+            },
+            {
+              "char": "右",
+              "startMs": 1140,
+              "endMs": 1310
+            },
+            {
+              "char": "边",
+              "startMs": 1310,
+              "endMs": 1480
+            },
+            {
+              "char": "也",
+              "startMs": 1480,
+              "endMs": 1660
+            },
+            {
+              "char": "要",
+              "startMs": 1660,
+              "endMs": 1930
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch13",
+      "key": "touch13",
+      "title": "不许把我揉成折耳猫！",
+      "text": "不许把我揉成折耳猫！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch13.wav",
+          "durationMs": 1617.583,
+          "samples": 38822,
+          "syllables": [
+            {
+              "char": "不",
+              "startMs": 60,
+              "endMs": 180
+            },
+            {
+              "char": "许",
+              "startMs": 180,
+              "endMs": 340
+            },
+            {
+              "char": "把",
+              "startMs": 340,
+              "endMs": 460
+            },
+            {
+              "char": "我",
+              "startMs": 460,
+              "endMs": 640
+            },
+            {
+              "char": "揉",
+              "startMs": 640,
+              "endMs": 820
+            },
+            {
+              "char": "成",
+              "startMs": 820,
+              "endMs": 1000
+            },
+            {
+              "char": "折",
+              "startMs": 1000,
+              "endMs": 1180
+            },
+            {
+              "char": "耳",
+              "startMs": 1180,
+              "endMs": 1300
+            },
+            {
+              "char": "猫",
+              "startMs": 1300,
+              "endMs": 1500
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch13.wav",
+          "durationMs": 1863.583,
+          "samples": 44726,
+          "syllables": [
+            {
+              "char": "不",
+              "startMs": 90,
+              "endMs": 170
+            },
+            {
+              "char": "许",
+              "startMs": 170,
+              "endMs": 410
+            },
+            {
+              "char": "把",
+              "startMs": 410,
+              "endMs": 530
+            },
+            {
+              "char": "我",
+              "startMs": 530,
+              "endMs": 760
+            },
+            {
+              "char": "揉",
+              "startMs": 760,
+              "endMs": 930
+            },
+            {
+              "char": "成",
+              "startMs": 930,
+              "endMs": 1170
+            },
+            {
+              "char": "折",
+              "startMs": 1170,
+              "endMs": 1360
+            },
+            {
+              "char": "耳",
+              "startMs": 1360,
+              "endMs": 1550
+            },
+            {
+              "char": "猫",
+              "startMs": 1550,
+              "endMs": 1730
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch14",
+      "key": "touch14",
+      "title": "嘘……我在听你说话呢。",
+      "text": "嘘……我在听你说话呢。",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch14.wav",
+          "durationMs": 2296.75,
+          "samples": 55122,
+          "syllables": [
+            {
+              "char": "嘘",
+              "startMs": 80,
+              "endMs": 340
+            },
+            {
+              "char": "我",
+              "startMs": 1040,
+              "endMs": 1130
+            },
+            {
+              "char": "在",
+              "startMs": 1130,
+              "endMs": 1260
+            },
+            {
+              "char": "听",
+              "startMs": 1260,
+              "endMs": 1420
+            },
+            {
+              "char": "你",
+              "startMs": 1420,
+              "endMs": 1590
+            },
+            {
+              "char": "说",
+              "startMs": 1590,
+              "endMs": 1760
+            },
+            {
+              "char": "话",
+              "startMs": 1760,
+              "endMs": 1970
+            },
+            {
+              "char": "呢",
+              "startMs": 1970,
+              "endMs": 2180
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch14.wav",
+          "durationMs": 2566.042,
+          "samples": 61585,
+          "syllables": [
+            {
+              "char": "嘘",
+              "startMs": 90,
+              "endMs": 450
+            },
+            {
+              "char": "我",
+              "startMs": 1140,
+              "endMs": 1280
+            },
+            {
+              "char": "在",
+              "startMs": 1280,
+              "endMs": 1440
+            },
+            {
+              "char": "听",
+              "startMs": 1440,
+              "endMs": 1600
+            },
+            {
+              "char": "你",
+              "startMs": 1600,
+              "endMs": 1790
+            },
+            {
+              "char": "说",
+              "startMs": 1790,
+              "endMs": 1970
+            },
+            {
+              "char": "话",
+              "startMs": 1970,
+              "endMs": 2200
+            },
+            {
+              "char": "呢",
+              "startMs": 2200,
+              "endMs": 2430
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch15",
+      "key": "touch15",
+      "title": "诶！我的天线！",
+      "text": "诶！我的天线！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch15.wav",
+          "durationMs": 1733.125,
+          "samples": 41595,
+          "syllables": [
+            {
+              "char": "诶",
+              "startMs": 90,
+              "endMs": 340
+            },
+            {
+              "char": "我",
+              "startMs": 820,
+              "endMs": 890
+            },
+            {
+              "char": "的",
+              "startMs": 890,
+              "endMs": 1090
+            },
+            {
+              "char": "天",
+              "startMs": 1090,
+              "endMs": 1300
+            },
+            {
+              "char": "线",
+              "startMs": 1300,
+              "endMs": 1600
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch15.wav",
+          "durationMs": 1802.75,
+          "samples": 43266,
+          "syllables": [
+            {
+              "char": "诶",
+              "startMs": 80,
+              "endMs": 290
+            },
+            {
+              "char": "我",
+              "startMs": 870,
+              "endMs": 950
+            },
+            {
+              "char": "的",
+              "startMs": 950,
+              "endMs": 1130
+            },
+            {
+              "char": "天",
+              "startMs": 1130,
+              "endMs": 1370
+            },
+            {
+              "char": "线",
+              "startMs": 1370,
+              "endMs": 1660
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch16",
+      "key": "touch16",
+      "title": "信号中断啦！",
+      "text": "信号中断啦！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch16.wav",
+          "durationMs": 1121.583,
+          "samples": 26918,
+          "syllables": [
+            {
+              "char": "信",
+              "startMs": 80,
+              "endMs": 280
+            },
+            {
+              "char": "号",
+              "startMs": 280,
+              "endMs": 510
+            },
+            {
+              "char": "中",
+              "startMs": 510,
+              "endMs": 640
+            },
+            {
+              "char": "断",
+              "startMs": 640,
+              "endMs": 840
+            },
+            {
+              "char": "啦",
+              "startMs": 840,
+              "endMs": 1050
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch16.wav",
+          "durationMs": 1271,
+          "samples": 30504,
+          "syllables": [
+            {
+              "char": "信",
+              "startMs": 100,
+              "endMs": 350
+            },
+            {
+              "char": "号",
+              "startMs": 350,
+              "endMs": 550
+            },
+            {
+              "char": "中",
+              "startMs": 550,
+              "endMs": 700
+            },
+            {
+              "char": "断",
+              "startMs": 700,
+              "endMs": 940
+            },
+            {
+              "char": "啦",
+              "startMs": 940,
+              "endMs": 1170
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch17",
+      "key": "touch17",
+      "title": "这个是用来接收小鱼干消息的！",
+      "text": "这个是用来接收小鱼干消息的！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch17.wav",
+          "durationMs": 2149.208,
+          "samples": 51581,
+          "syllables": [
+            {
+              "char": "这",
+              "startMs": 80,
+              "endMs": 190
+            },
+            {
+              "char": "个",
+              "startMs": 190,
+              "endMs": 280
+            },
+            {
+              "char": "是",
+              "startMs": 280,
+              "endMs": 460
+            },
+            {
+              "char": "用",
+              "startMs": 460,
+              "endMs": 580
+            },
+            {
+              "char": "来",
+              "startMs": 580,
+              "endMs": 710
+            },
+            {
+              "char": "接",
+              "startMs": 710,
+              "endMs": 830
+            },
+            {
+              "char": "收",
+              "startMs": 830,
+              "endMs": 1070
+            },
+            {
+              "char": "小",
+              "startMs": 1070,
+              "endMs": 1240
+            },
+            {
+              "char": "鱼",
+              "startMs": 1240,
+              "endMs": 1380
+            },
+            {
+              "char": "干",
+              "startMs": 1380,
+              "endMs": 1600
+            },
+            {
+              "char": "消",
+              "startMs": 1600,
+              "endMs": 1720
+            },
+            {
+              "char": "息",
+              "startMs": 1720,
+              "endMs": 1840
+            },
+            {
+              "char": "的",
+              "startMs": 1840,
+              "endMs": 2030
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch17.wav",
+          "durationMs": 2898.208,
+          "samples": 69557,
+          "syllables": [
+            {
+              "char": "这",
+              "startMs": 90,
+              "endMs": 310
+            },
+            {
+              "char": "个",
+              "startMs": 310,
+              "endMs": 580
+            },
+            {
+              "char": "是",
+              "startMs": 730,
+              "endMs": 860
+            },
+            {
+              "char": "用",
+              "startMs": 860,
+              "endMs": 1060
+            },
+            {
+              "char": "来",
+              "startMs": 1060,
+              "endMs": 1290
+            },
+            {
+              "char": "接",
+              "startMs": 1290,
+              "endMs": 1420
+            },
+            {
+              "char": "收",
+              "startMs": 1420,
+              "endMs": 1660
+            },
+            {
+              "char": "小",
+              "startMs": 1660,
+              "endMs": 1900
+            },
+            {
+              "char": "鱼",
+              "startMs": 1900,
+              "endMs": 2040
+            },
+            {
+              "char": "干",
+              "startMs": 2040,
+              "endMs": 2250
+            },
+            {
+              "char": "消",
+              "startMs": 2250,
+              "endMs": 2470
+            },
+            {
+              "char": "息",
+              "startMs": 2470,
+              "endMs": 2570
+            },
+            {
+              "char": "的",
+              "startMs": 2570,
+              "endMs": 2760
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch18",
+      "key": "touch18",
+      "title": "它自己会动哦～",
+      "text": "它自己会动哦～",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch18.wav",
+          "durationMs": 1128.958,
+          "samples": 27095,
+          "syllables": [
+            {
+              "char": "它",
+              "startMs": 80,
+              "endMs": 230
+            },
+            {
+              "char": "自",
+              "startMs": 230,
+              "endMs": 370
+            },
+            {
+              "char": "己",
+              "startMs": 370,
+              "endMs": 480
+            },
+            {
+              "char": "会",
+              "startMs": 480,
+              "endMs": 650
+            },
+            {
+              "char": "动",
+              "startMs": 650,
+              "endMs": 760
+            },
+            {
+              "char": "哦",
+              "startMs": 760,
+              "endMs": 1010
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch18.wav",
+          "durationMs": 1319.375,
+          "samples": 31665,
+          "syllables": [
+            {
+              "char": "它",
+              "startMs": 80,
+              "endMs": 230
+            },
+            {
+              "char": "自",
+              "startMs": 230,
+              "endMs": 350
+            },
+            {
+              "char": "己",
+              "startMs": 350,
+              "endMs": 530
+            },
+            {
+              "char": "会",
+              "startMs": 530,
+              "endMs": 720
+            },
+            {
+              "char": "动",
+              "startMs": 720,
+              "endMs": 890
+            },
+            {
+              "char": "哦",
+              "startMs": 890,
+              "endMs": 1190
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch19",
+      "key": "touch19",
+      "title": "压不下去的，放弃吧！",
+      "text": "压不下去的，放弃吧！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch19.wav",
+          "durationMs": 1982.583,
+          "samples": 47582,
+          "syllables": [
+            {
+              "char": "压",
+              "startMs": 60,
+              "endMs": 220
+            },
+            {
+              "char": "不",
+              "startMs": 220,
+              "endMs": 340
+            },
+            {
+              "char": "下",
+              "startMs": 340,
+              "endMs": 530
+            },
+            {
+              "char": "去",
+              "startMs": 530,
+              "endMs": 760
+            },
+            {
+              "char": "的",
+              "startMs": 760,
+              "endMs": 940
+            },
+            {
+              "char": "放",
+              "startMs": 1310,
+              "endMs": 1500
+            },
+            {
+              "char": "弃",
+              "startMs": 1500,
+              "endMs": 1680
+            },
+            {
+              "char": "吧",
+              "startMs": 1680,
+              "endMs": 1850
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch19.wav",
+          "durationMs": 2083.75,
+          "samples": 50010,
+          "syllables": [
+            {
+              "char": "压",
+              "startMs": 90,
+              "endMs": 230
+            },
+            {
+              "char": "不",
+              "startMs": 230,
+              "endMs": 340
+            },
+            {
+              "char": "下",
+              "startMs": 340,
+              "endMs": 530
+            },
+            {
+              "char": "去",
+              "startMs": 530,
+              "endMs": 760
+            },
+            {
+              "char": "的",
+              "startMs": 760,
+              "endMs": 920
+            },
+            {
+              "char": "放",
+              "startMs": 1400,
+              "endMs": 1550
+            },
+            {
+              "char": "弃",
+              "startMs": 1550,
+              "endMs": 1800
+            },
+            {
+              "char": "吧",
+              "startMs": 1800,
+              "endMs": 1940
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch20",
+      "key": "touch20",
+      "title": "糟糕，脑袋重启了……",
+      "text": "糟糕，脑袋重启了……",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch20.wav",
+          "durationMs": 2008.875,
+          "samples": 48213,
+          "syllables": [
+            {
+              "char": "糟",
+              "startMs": 80,
+              "endMs": 320
+            },
+            {
+              "char": "糕",
+              "startMs": 320,
+              "endMs": 410
+            },
+            {
+              "char": "脑",
+              "startMs": 900,
+              "endMs": 1070
+            },
+            {
+              "char": "袋",
+              "startMs": 1070,
+              "endMs": 1300
+            },
+            {
+              "char": "重",
+              "startMs": 1300,
+              "endMs": 1440
+            },
+            {
+              "char": "启",
+              "startMs": 1440,
+              "endMs": 1660
+            },
+            {
+              "char": "了",
+              "startMs": 1660,
+              "endMs": 1890
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch20.wav",
+          "durationMs": 2262.375,
+          "samples": 54297,
+          "syllables": [
+            {
+              "char": "糟",
+              "startMs": 80,
+              "endMs": 330
+            },
+            {
+              "char": "糕",
+              "startMs": 330,
+              "endMs": 600
+            },
+            {
+              "char": "脑",
+              "startMs": 1050,
+              "endMs": 1190
+            },
+            {
+              "char": "袋",
+              "startMs": 1190,
+              "endMs": 1470
+            },
+            {
+              "char": "重",
+              "startMs": 1470,
+              "endMs": 1640
+            },
+            {
+              "char": "启",
+              "startMs": 1640,
+              "endMs": 1900
+            },
+            {
+              "char": "了",
+              "startMs": 1900,
+              "endMs": 2130
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch21",
+      "key": "touch21",
+      "title": "唔……不许戳！",
+      "text": "唔……不许戳！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch21.wav",
+          "durationMs": 1138.458,
+          "samples": 27323,
+          "syllables": [
+            {
+              "char": "唔",
+              "startMs": 80,
+              "endMs": 230
+            },
+            {
+              "char": "不",
+              "startMs": 460,
+              "endMs": 530
+            },
+            {
+              "char": "许",
+              "startMs": 530,
+              "endMs": 750
+            },
+            {
+              "char": "戳",
+              "startMs": 750,
+              "endMs": 1000
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch21.wav",
+          "durationMs": 1306.208,
+          "samples": 31349,
+          "syllables": [
+            {
+              "char": "唔",
+              "startMs": 80,
+              "endMs": 270
+            },
+            {
+              "char": "不",
+              "startMs": 560,
+              "endMs": 680
+            },
+            {
+              "char": "许",
+              "startMs": 680,
+              "endMs": 880
+            },
+            {
+              "char": "戳",
+              "startMs": 880,
+              "endMs": 1170
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch22",
+      "key": "touch22",
+      "title": "弹性很好吧？",
+      "text": "弹性很好吧？",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch22.wav",
+          "durationMs": 1199.167,
+          "samples": 28780,
+          "syllables": [
+            {
+              "char": "弹",
+              "startMs": 60,
+              "endMs": 270
+            },
+            {
+              "char": "性",
+              "startMs": 270,
+              "endMs": 470
+            },
+            {
+              "char": "很",
+              "startMs": 470,
+              "endMs": 640
+            },
+            {
+              "char": "好",
+              "startMs": 640,
+              "endMs": 900
+            },
+            {
+              "char": "吧",
+              "startMs": 900,
+              "endMs": 1070
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch22.wav",
+          "durationMs": 1347.167,
+          "samples": 32332,
+          "syllables": [
+            {
+              "char": "弹",
+              "startMs": 80,
+              "endMs": 280
+            },
+            {
+              "char": "性",
+              "startMs": 280,
+              "endMs": 580
+            },
+            {
+              "char": "很",
+              "startMs": 580,
+              "endMs": 700
+            },
+            {
+              "char": "好",
+              "startMs": 700,
+              "endMs": 940
+            },
+            {
+              "char": "吧",
+              "startMs": 940,
+              "endMs": 1210
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch23",
+      "key": "touch23",
+      "title": "这边也要戳一下才对称！",
+      "text": "这边也要戳一下才对称！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch23.wav",
+          "durationMs": 1894.625,
+          "samples": 45471,
+          "syllables": [
+            {
+              "char": "这",
+              "startMs": 80,
+              "endMs": 220
+            },
+            {
+              "char": "边",
+              "startMs": 220,
+              "endMs": 400
+            },
+            {
+              "char": "也",
+              "startMs": 400,
+              "endMs": 520
+            },
+            {
+              "char": "要",
+              "startMs": 520,
+              "endMs": 720
+            },
+            {
+              "char": "戳",
+              "startMs": 720,
+              "endMs": 880
+            },
+            {
+              "char": "一",
+              "startMs": 880,
+              "endMs": 1020
+            },
+            {
+              "char": "下",
+              "startMs": 1020,
+              "endMs": 1190
+            },
+            {
+              "char": "才",
+              "startMs": 1190,
+              "endMs": 1360
+            },
+            {
+              "char": "对",
+              "startMs": 1360,
+              "endMs": 1510
+            },
+            {
+              "char": "称",
+              "startMs": 1510,
+              "endMs": 1770
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch23.wav",
+          "durationMs": 2248.167,
+          "samples": 53956,
+          "syllables": [
+            {
+              "char": "这",
+              "startMs": 90,
+              "endMs": 240
+            },
+            {
+              "char": "边",
+              "startMs": 240,
+              "endMs": 460
+            },
+            {
+              "char": "也",
+              "startMs": 460,
+              "endMs": 640
+            },
+            {
+              "char": "要",
+              "startMs": 640,
+              "endMs": 880
+            },
+            {
+              "char": "戳",
+              "startMs": 880,
+              "endMs": 1070
+            },
+            {
+              "char": "一",
+              "startMs": 1070,
+              "endMs": 1200
+            },
+            {
+              "char": "下",
+              "startMs": 1200,
+              "endMs": 1430
+            },
+            {
+              "char": "才",
+              "startMs": 1430,
+              "endMs": 1650
+            },
+            {
+              "char": "对",
+              "startMs": 1650,
+              "endMs": 1820
+            },
+            {
+              "char": "称",
+              "startMs": 1820,
+              "endMs": 2110
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch24",
+      "key": "touch24",
+      "title": "我的脸又不是糯米团子。",
+      "text": "我的脸又不是糯米团子。",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch24.wav",
+          "durationMs": 1789.25,
+          "samples": 42942,
+          "syllables": [
+            {
+              "char": "我",
+              "startMs": 70,
+              "endMs": 180
+            },
+            {
+              "char": "的",
+              "startMs": 180,
+              "endMs": 280
+            },
+            {
+              "char": "脸",
+              "startMs": 280,
+              "endMs": 460
+            },
+            {
+              "char": "又",
+              "startMs": 460,
+              "endMs": 650
+            },
+            {
+              "char": "不",
+              "startMs": 650,
+              "endMs": 760
+            },
+            {
+              "char": "是",
+              "startMs": 760,
+              "endMs": 930
+            },
+            {
+              "char": "糯",
+              "startMs": 930,
+              "endMs": 1060
+            },
+            {
+              "char": "米",
+              "startMs": 1060,
+              "endMs": 1290
+            },
+            {
+              "char": "团",
+              "startMs": 1290,
+              "endMs": 1420
+            },
+            {
+              "char": "子",
+              "startMs": 1420,
+              "endMs": 1670
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch24.wav",
+          "durationMs": 1905.542,
+          "samples": 45733,
+          "syllables": [
+            {
+              "char": "我",
+              "startMs": 90,
+              "endMs": 230
+            },
+            {
+              "char": "的",
+              "startMs": 230,
+              "endMs": 350
+            },
+            {
+              "char": "脸",
+              "startMs": 350,
+              "endMs": 580
+            },
+            {
+              "char": "又",
+              "startMs": 580,
+              "endMs": 760
+            },
+            {
+              "char": "不",
+              "startMs": 760,
+              "endMs": 880
+            },
+            {
+              "char": "是",
+              "startMs": 880,
+              "endMs": 1050
+            },
+            {
+              "char": "糯",
+              "startMs": 1050,
+              "endMs": 1180
+            },
+            {
+              "char": "米",
+              "startMs": 1180,
+              "endMs": 1420
+            },
+            {
+              "char": "团",
+              "startMs": 1420,
+              "endMs": 1540
+            },
+            {
+              "char": "子",
+              "startMs": 1540,
+              "endMs": 1800
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch25",
+      "key": "touch25",
+      "title": "再戳就漏气啦！",
+      "text": "再戳就漏气啦！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch25.wav",
+          "durationMs": 1672.667,
+          "samples": 40144,
+          "syllables": [
+            {
+              "char": "再",
+              "startMs": 90,
+              "endMs": 310
+            },
+            {
+              "char": "戳",
+              "startMs": 310,
+              "endMs": 630
+            },
+            {
+              "char": "就",
+              "startMs": 840,
+              "endMs": 950
+            },
+            {
+              "char": "漏",
+              "startMs": 950,
+              "endMs": 1140
+            },
+            {
+              "char": "气",
+              "startMs": 1140,
+              "endMs": 1360
+            },
+            {
+              "char": "啦",
+              "startMs": 1360,
+              "endMs": 1540
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch25.wav",
+          "durationMs": 1536.625,
+          "samples": 36879,
+          "syllables": [
+            {
+              "char": "再",
+              "startMs": 80,
+              "endMs": 360
+            },
+            {
+              "char": "戳",
+              "startMs": 360,
+              "endMs": 600
+            },
+            {
+              "char": "就",
+              "startMs": 600,
+              "endMs": 830
+            },
+            {
+              "char": "漏",
+              "startMs": 830,
+              "endMs": 980
+            },
+            {
+              "char": "气",
+              "startMs": 980,
+              "endMs": 1180
+            },
+            {
+              "char": "啦",
+              "startMs": 1180,
+              "endMs": 1390
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch26",
+      "key": "touch26",
+      "title": "哼，换我戳你！",
+      "text": "哼，换我戳你！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch26.wav",
+          "durationMs": 1486.542,
+          "samples": 35677,
+          "syllables": [
+            {
+              "char": "哼",
+              "startMs": 70,
+              "endMs": 220
+            },
+            {
+              "char": "换",
+              "startMs": 680,
+              "endMs": 880
+            },
+            {
+              "char": "我",
+              "startMs": 880,
+              "endMs": 1060
+            },
+            {
+              "char": "戳",
+              "startMs": 1060,
+              "endMs": 1200
+            },
+            {
+              "char": "你",
+              "startMs": 1200,
+              "endMs": 1370
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch26.wav",
+          "durationMs": 1447.292,
+          "samples": 34735,
+          "syllables": [
+            {
+              "char": "哼",
+              "startMs": 80,
+              "endMs": 240
+            },
+            {
+              "char": "换",
+              "startMs": 630,
+              "endMs": 820
+            },
+            {
+              "char": "我",
+              "startMs": 820,
+              "endMs": 1020
+            },
+            {
+              "char": "戳",
+              "startMs": 1020,
+              "endMs": 1180
+            },
+            {
+              "char": "你",
+              "startMs": 1180,
+              "endMs": 1390
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch27",
+      "key": "touch27",
+      "title": "喵嗷！偷袭！",
+      "text": "喵嗷！偷袭！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch27.wav",
+          "durationMs": 1415.333,
+          "samples": 33968,
+          "syllables": [
+            {
+              "char": "喵",
+              "startMs": 80,
+              "endMs": 330
+            },
+            {
+              "char": "嗷",
+              "startMs": 510,
+              "endMs": 700
+            },
+            {
+              "char": "偷",
+              "startMs": 990,
+              "endMs": 1120
+            },
+            {
+              "char": "袭",
+              "startMs": 1120,
+              "endMs": 1320
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch27.wav",
+          "durationMs": 2613.167,
+          "samples": 62716,
+          "syllables": [
+            {
+              "char": "喵",
+              "startMs": 90,
+              "endMs": 360
+            },
+            {
+              "char": "嗷",
+              "startMs": 1210,
+              "endMs": 1500
+            },
+            {
+              "char": "偷",
+              "startMs": 1920,
+              "endMs": 2150
+            },
+            {
+              "char": "袭",
+              "startMs": 2150,
+              "endMs": 2460
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch28",
+      "key": "touch28",
+      "title": "尾巴有自己的想法！",
+      "text": "尾巴有自己的想法！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch28.wav",
+          "durationMs": 1484.542,
+          "samples": 35629,
+          "syllables": [
+            {
+              "char": "尾",
+              "startMs": 80,
+              "endMs": 220
+            },
+            {
+              "char": "巴",
+              "startMs": 220,
+              "endMs": 510
+            },
+            {
+              "char": "有",
+              "startMs": 510,
+              "endMs": 630
+            },
+            {
+              "char": "自",
+              "startMs": 630,
+              "endMs": 780
+            },
+            {
+              "char": "己",
+              "startMs": 780,
+              "endMs": 880
+            },
+            {
+              "char": "的",
+              "startMs": 880,
+              "endMs": 1020
+            },
+            {
+              "char": "想",
+              "startMs": 1020,
+              "endMs": 1190
+            },
+            {
+              "char": "法",
+              "startMs": 1190,
+              "endMs": 1410
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch28.wav",
+          "durationMs": 1737.375,
+          "samples": 41697,
+          "syllables": [
+            {
+              "char": "尾",
+              "startMs": 80,
+              "endMs": 290
+            },
+            {
+              "char": "巴",
+              "startMs": 290,
+              "endMs": 520
+            },
+            {
+              "char": "有",
+              "startMs": 520,
+              "endMs": 700
+            },
+            {
+              "char": "自",
+              "startMs": 700,
+              "endMs": 830
+            },
+            {
+              "char": "己",
+              "startMs": 830,
+              "endMs": 1010
+            },
+            {
+              "char": "的",
+              "startMs": 1010,
+              "endMs": 1140
+            },
+            {
+              "char": "想",
+              "startMs": 1140,
+              "endMs": 1360
+            },
+            {
+              "char": "法",
+              "startMs": 1360,
+              "endMs": 1600
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch29",
+      "key": "touch29",
+      "title": "你怎么又盯上它了？",
+      "text": "你怎么又盯上它了？",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch29.wav",
+          "durationMs": 1435.417,
+          "samples": 34450,
+          "syllables": [
+            {
+              "char": "你",
+              "startMs": 80,
+              "endMs": 160
+            },
+            {
+              "char": "怎",
+              "startMs": 160,
+              "endMs": 260
+            },
+            {
+              "char": "么",
+              "startMs": 260,
+              "endMs": 400
+            },
+            {
+              "char": "又",
+              "startMs": 400,
+              "endMs": 640
+            },
+            {
+              "char": "盯",
+              "startMs": 640,
+              "endMs": 780
+            },
+            {
+              "char": "上",
+              "startMs": 780,
+              "endMs": 930
+            },
+            {
+              "char": "它",
+              "startMs": 930,
+              "endMs": 1120
+            },
+            {
+              "char": "了",
+              "startMs": 1120,
+              "endMs": 1310
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch29.wav",
+          "durationMs": 1499.542,
+          "samples": 35989,
+          "syllables": [
+            {
+              "char": "你",
+              "startMs": 80,
+              "endMs": 190
+            },
+            {
+              "char": "怎",
+              "startMs": 190,
+              "endMs": 330
+            },
+            {
+              "char": "么",
+              "startMs": 330,
+              "endMs": 410
+            },
+            {
+              "char": "又",
+              "startMs": 410,
+              "endMs": 640
+            },
+            {
+              "char": "盯",
+              "startMs": 640,
+              "endMs": 760
+            },
+            {
+              "char": "上",
+              "startMs": 760,
+              "endMs": 940
+            },
+            {
+              "char": "它",
+              "startMs": 940,
+              "endMs": 1110
+            },
+            {
+              "char": "了",
+              "startMs": 1110,
+              "endMs": 1360
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch30",
+      "key": "touch30",
+      "title": "不行不行，这里不行！",
+      "text": "不行不行，这里不行！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch30.wav",
+          "durationMs": 2018.542,
+          "samples": 48445,
+          "syllables": [
+            {
+              "char": "不",
+              "startMs": 70,
+              "endMs": 160
+            },
+            {
+              "char": "行",
+              "startMs": 160,
+              "endMs": 400
+            },
+            {
+              "char": "不",
+              "startMs": 400,
+              "endMs": 520
+            },
+            {
+              "char": "行",
+              "startMs": 520,
+              "endMs": 770
+            },
+            {
+              "char": "这",
+              "startMs": 1090,
+              "endMs": 1190
+            },
+            {
+              "char": "里",
+              "startMs": 1190,
+              "endMs": 1390
+            },
+            {
+              "char": "不",
+              "startMs": 1390,
+              "endMs": 1540
+            },
+            {
+              "char": "行",
+              "startMs": 1540,
+              "endMs": 1900
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch30.wav",
+          "durationMs": 2113.083,
+          "samples": 50714,
+          "syllables": [
+            {
+              "char": "不",
+              "startMs": 80,
+              "endMs": 220
+            },
+            {
+              "char": "行",
+              "startMs": 220,
+              "endMs": 400
+            },
+            {
+              "char": "不",
+              "startMs": 400,
+              "endMs": 520
+            },
+            {
+              "char": "行",
+              "startMs": 520,
+              "endMs": 790
+            },
+            {
+              "char": "这",
+              "startMs": 1160,
+              "endMs": 1300
+            },
+            {
+              "char": "里",
+              "startMs": 1300,
+              "endMs": 1480
+            },
+            {
+              "char": "不",
+              "startMs": 1480,
+              "endMs": 1600
+            },
+            {
+              "char": "行",
+              "startMs": 1600,
+              "endMs": 1980
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch31",
+      "key": "touch31",
+      "title": "尾巴，快藏起来！",
+      "text": "尾巴，快藏起来！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch31.wav",
+          "durationMs": 1519.292,
+          "samples": 36463,
+          "syllables": [
+            {
+              "char": "尾",
+              "startMs": 80,
+              "endMs": 220
+            },
+            {
+              "char": "巴",
+              "startMs": 220,
+              "endMs": 470
+            },
+            {
+              "char": "快",
+              "startMs": 650,
+              "endMs": 870
+            },
+            {
+              "char": "藏",
+              "startMs": 870,
+              "endMs": 1000
+            },
+            {
+              "char": "起",
+              "startMs": 1000,
+              "endMs": 1160
+            },
+            {
+              "char": "来",
+              "startMs": 1160,
+              "endMs": 1390
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch31.wav",
+          "durationMs": 1854.958,
+          "samples": 44519,
+          "syllables": [
+            {
+              "char": "尾",
+              "startMs": 80,
+              "endMs": 250
+            },
+            {
+              "char": "巴",
+              "startMs": 250,
+              "endMs": 440
+            },
+            {
+              "char": "快",
+              "startMs": 910,
+              "endMs": 1180
+            },
+            {
+              "char": "藏",
+              "startMs": 1180,
+              "endMs": 1360
+            },
+            {
+              "char": "起",
+              "startMs": 1360,
+              "endMs": 1540
+            },
+            {
+              "char": "来",
+              "startMs": 1540,
+              "endMs": 1720
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch32",
+      "key": "touch32",
+      "title": "好吧……只许摸一下哦。",
+      "text": "好吧……只许摸一下哦。",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch32.wav",
+          "durationMs": 1910.708,
+          "samples": 45857,
+          "syllables": [
+            {
+              "char": "好",
+              "startMs": 70,
+              "endMs": 220
+            },
+            {
+              "char": "吧",
+              "startMs": 220,
+              "endMs": 360
+            },
+            {
+              "char": "只",
+              "startMs": 760,
+              "endMs": 910
+            },
+            {
+              "char": "许",
+              "startMs": 910,
+              "endMs": 1120
+            },
+            {
+              "char": "摸",
+              "startMs": 1120,
+              "endMs": 1300
+            },
+            {
+              "char": "一",
+              "startMs": 1300,
+              "endMs": 1430
+            },
+            {
+              "char": "下",
+              "startMs": 1430,
+              "endMs": 1600
+            },
+            {
+              "char": "哦",
+              "startMs": 1600,
+              "endMs": 1780
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch32.wav",
+          "durationMs": 2209.958,
+          "samples": 53039,
+          "syllables": [
+            {
+              "char": "好",
+              "startMs": 80,
+              "endMs": 280
+            },
+            {
+              "char": "吧",
+              "startMs": 280,
+              "endMs": 530
+            },
+            {
+              "char": "只",
+              "startMs": 940,
+              "endMs": 1060
+            },
+            {
+              "char": "许",
+              "startMs": 1060,
+              "endMs": 1360
+            },
+            {
+              "char": "摸",
+              "startMs": 1360,
+              "endMs": 1530
+            },
+            {
+              "char": "一",
+              "startMs": 1530,
+              "endMs": 1620
+            },
+            {
+              "char": "下",
+              "startMs": 1620,
+              "endMs": 1840
+            },
+            {
+              "char": "哦",
+              "startMs": 1840,
+              "endMs": 2080
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch33",
+      "key": "touch33",
+      "title": "呜……脑袋要被敲笨啦。",
+      "text": "呜……脑袋要被敲笨啦。",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch33.wav",
+          "durationMs": 2128.542,
+          "samples": 51085,
+          "syllables": [
+            {
+              "char": "呜",
+              "startMs": 80,
+              "endMs": 340
+            },
+            {
+              "char": "脑",
+              "startMs": 740,
+              "endMs": 960
+            },
+            {
+              "char": "袋",
+              "startMs": 960,
+              "endMs": 1060
+            },
+            {
+              "char": "要",
+              "startMs": 1060,
+              "endMs": 1230
+            },
+            {
+              "char": "被",
+              "startMs": 1230,
+              "endMs": 1420
+            },
+            {
+              "char": "敲",
+              "startMs": 1420,
+              "endMs": 1560
+            },
+            {
+              "char": "笨",
+              "startMs": 1560,
+              "endMs": 1720
+            },
+            {
+              "char": "啦",
+              "startMs": 1720,
+              "endMs": 2000
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch33.wav",
+          "durationMs": 2648.292,
+          "samples": 63559,
+          "syllables": [
+            {
+              "char": "呜",
+              "startMs": 80,
+              "endMs": 560
+            },
+            {
+              "char": "脑",
+              "startMs": 1020,
+              "endMs": 1260
+            },
+            {
+              "char": "袋",
+              "startMs": 1260,
+              "endMs": 1420
+            },
+            {
+              "char": "要",
+              "startMs": 1420,
+              "endMs": 1570
+            },
+            {
+              "char": "被",
+              "startMs": 1570,
+              "endMs": 1780
+            },
+            {
+              "char": "敲",
+              "startMs": 1780,
+              "endMs": 1950
+            },
+            {
+              "char": "笨",
+              "startMs": 1950,
+              "endMs": 2200
+            },
+            {
+              "char": "啦",
+              "startMs": 2200,
+              "endMs": 2510
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch34",
+      "key": "touch34",
+      "title": "本来就不太聪明了嘛……",
+      "text": "本来就不太聪明了嘛……",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch34.wav",
+          "durationMs": 1427.958,
+          "samples": 34271,
+          "syllables": [
+            {
+              "char": "本",
+              "startMs": 80,
+              "endMs": 220
+            },
+            {
+              "char": "来",
+              "startMs": 220,
+              "endMs": 340
+            },
+            {
+              "char": "就",
+              "startMs": 340,
+              "endMs": 430
+            },
+            {
+              "char": "不",
+              "startMs": 430,
+              "endMs": 600
+            },
+            {
+              "char": "太",
+              "startMs": 600,
+              "endMs": 750
+            },
+            {
+              "char": "聪",
+              "startMs": 750,
+              "endMs": 890
+            },
+            {
+              "char": "明",
+              "startMs": 890,
+              "endMs": 1000
+            },
+            {
+              "char": "了",
+              "startMs": 1000,
+              "endMs": 1110
+            },
+            {
+              "char": "嘛",
+              "startMs": 1110,
+              "endMs": 1310
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch34.wav",
+          "durationMs": 1771.333,
+          "samples": 42512,
+          "syllables": [
+            {
+              "char": "本",
+              "startMs": 80,
+              "endMs": 220
+            },
+            {
+              "char": "来",
+              "startMs": 220,
+              "endMs": 440
+            },
+            {
+              "char": "就",
+              "startMs": 440,
+              "endMs": 530
+            },
+            {
+              "char": "不",
+              "startMs": 530,
+              "endMs": 670
+            },
+            {
+              "char": "太",
+              "startMs": 670,
+              "endMs": 870
+            },
+            {
+              "char": "聪",
+              "startMs": 870,
+              "endMs": 1060
+            },
+            {
+              "char": "明",
+              "startMs": 1060,
+              "endMs": 1230
+            },
+            {
+              "char": "了",
+              "startMs": 1230,
+              "endMs": 1360
+            },
+            {
+              "char": "嘛",
+              "startMs": 1360,
+              "endMs": 1660
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch35",
+      "key": "touch35",
+      "title": "你敲，我也敲！",
+      "text": "你敲，我也敲！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch35.wav",
+          "durationMs": 1414.083,
+          "samples": 33938,
+          "syllables": [
+            {
+              "char": "你",
+              "startMs": 80,
+              "endMs": 290
+            },
+            {
+              "char": "敲",
+              "startMs": 290,
+              "endMs": 590
+            },
+            {
+              "char": "我",
+              "startMs": 590,
+              "endMs": 820
+            },
+            {
+              "char": "也",
+              "startMs": 820,
+              "endMs": 1010
+            },
+            {
+              "char": "敲",
+              "startMs": 1010,
+              "endMs": 1290
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch35.wav",
+          "durationMs": 1596.792,
+          "samples": 38323,
+          "syllables": [
+            {
+              "char": "你",
+              "startMs": 90,
+              "endMs": 270
+            },
+            {
+              "char": "敲",
+              "startMs": 270,
+              "endMs": 570
+            },
+            {
+              "char": "我",
+              "startMs": 800,
+              "endMs": 950
+            },
+            {
+              "char": "也",
+              "startMs": 950,
+              "endMs": 1140
+            },
+            {
+              "char": "敲",
+              "startMs": 1140,
+              "endMs": 1460
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch36",
+      "key": "touch36",
+      "title": "阿、阿……阿嚏！",
+      "text": "阿、阿……阿嚏！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch36.wav",
+          "durationMs": 1329.958,
+          "samples": 31919,
+          "syllables": [
+            {
+              "char": "阿",
+              "startMs": 80,
+              "endMs": 250
+            },
+            {
+              "char": "阿",
+              "startMs": 610,
+              "endMs": 750
+            },
+            {
+              "char": "阿",
+              "startMs": 870,
+              "endMs": 1000
+            },
+            {
+              "char": "嚏",
+              "startMs": 1000,
+              "endMs": 1210
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch36.wav",
+          "durationMs": 1909.333,
+          "samples": 45824,
+          "syllables": [
+            {
+              "char": "阿",
+              "startMs": 90,
+              "endMs": 210
+            },
+            {
+              "char": "阿",
+              "startMs": 690,
+              "endMs": 890
+            },
+            {
+              "char": "阿",
+              "startMs": 1380,
+              "endMs": 1540
+            },
+            {
+              "char": "嚏",
+              "startMs": 1540,
+              "endMs": 1770
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch37",
+      "key": "touch37",
+      "title": "鼻子痒痒的！",
+      "text": "鼻子痒痒的！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch37.wav",
+          "durationMs": 1042.375,
+          "samples": 25017,
+          "syllables": [
+            {
+              "char": "鼻",
+              "startMs": 80,
+              "endMs": 180
+            },
+            {
+              "char": "子",
+              "startMs": 180,
+              "endMs": 390
+            },
+            {
+              "char": "痒",
+              "startMs": 390,
+              "endMs": 570
+            },
+            {
+              "char": "痒",
+              "startMs": 570,
+              "endMs": 700
+            },
+            {
+              "char": "的",
+              "startMs": 700,
+              "endMs": 920
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch37.wav",
+          "durationMs": 1167.917,
+          "samples": 28030,
+          "syllables": [
+            {
+              "char": "鼻",
+              "startMs": 80,
+              "endMs": 230
+            },
+            {
+              "char": "子",
+              "startMs": 230,
+              "endMs": 410
+            },
+            {
+              "char": "痒",
+              "startMs": 410,
+              "endMs": 640
+            },
+            {
+              "char": "痒",
+              "startMs": 640,
+              "endMs": 820
+            },
+            {
+              "char": "的",
+              "startMs": 820,
+              "endMs": 1030
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch38",
+      "key": "touch38",
+      "title": "你是不是偷偷带了好吃的？",
+      "text": "你是不是偷偷带了好吃的？",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch38.wav",
+          "durationMs": 1720.167,
+          "samples": 41284,
+          "syllables": [
+            {
+              "char": "你",
+              "startMs": 70,
+              "endMs": 170
+            },
+            {
+              "char": "是",
+              "startMs": 170,
+              "endMs": 350
+            },
+            {
+              "char": "不",
+              "startMs": 350,
+              "endMs": 460
+            },
+            {
+              "char": "是",
+              "startMs": 460,
+              "endMs": 580
+            },
+            {
+              "char": "偷",
+              "startMs": 580,
+              "endMs": 740
+            },
+            {
+              "char": "偷",
+              "startMs": 740,
+              "endMs": 880
+            },
+            {
+              "char": "带",
+              "startMs": 880,
+              "endMs": 1010
+            },
+            {
+              "char": "了",
+              "startMs": 1010,
+              "endMs": 1170
+            },
+            {
+              "char": "好",
+              "startMs": 1170,
+              "endMs": 1290
+            },
+            {
+              "char": "吃",
+              "startMs": 1290,
+              "endMs": 1430
+            },
+            {
+              "char": "的",
+              "startMs": 1430,
+              "endMs": 1600
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch38.wav",
+          "durationMs": 1959.792,
+          "samples": 47035,
+          "syllables": [
+            {
+              "char": "你",
+              "startMs": 80,
+              "endMs": 170
+            },
+            {
+              "char": "是",
+              "startMs": 170,
+              "endMs": 350
+            },
+            {
+              "char": "不",
+              "startMs": 350,
+              "endMs": 460
+            },
+            {
+              "char": "是",
+              "startMs": 460,
+              "endMs": 630
+            },
+            {
+              "char": "偷",
+              "startMs": 630,
+              "endMs": 810
+            },
+            {
+              "char": "偷",
+              "startMs": 810,
+              "endMs": 980
+            },
+            {
+              "char": "带",
+              "startMs": 980,
+              "endMs": 1120
+            },
+            {
+              "char": "了",
+              "startMs": 1120,
+              "endMs": 1290
+            },
+            {
+              "char": "好",
+              "startMs": 1290,
+              "endMs": 1450
+            },
+            {
+              "char": "吃",
+              "startMs": 1450,
+              "endMs": 1590
+            },
+            {
+              "char": "的",
+              "startMs": 1590,
+              "endMs": 1820
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch39",
+      "key": "touch39",
+      "title": "嗯～～下巴这里最舒服了。",
+      "text": "嗯～～下巴这里最舒服了。",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch39.wav",
+          "durationMs": 1617.333,
+          "samples": 38816,
+          "syllables": [
+            {
+              "char": "嗯",
+              "startMs": 70,
+              "endMs": 290
+            },
+            {
+              "char": "下",
+              "startMs": 290,
+              "endMs": 460
+            },
+            {
+              "char": "巴",
+              "startMs": 460,
+              "endMs": 630
+            },
+            {
+              "char": "这",
+              "startMs": 630,
+              "endMs": 760
+            },
+            {
+              "char": "里",
+              "startMs": 760,
+              "endMs": 880
+            },
+            {
+              "char": "最",
+              "startMs": 880,
+              "endMs": 1060
+            },
+            {
+              "char": "舒",
+              "startMs": 1060,
+              "endMs": 1250
+            },
+            {
+              "char": "服",
+              "startMs": 1250,
+              "endMs": 1360
+            },
+            {
+              "char": "了",
+              "startMs": 1360,
+              "endMs": 1500
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch39.wav",
+          "durationMs": 2013.333,
+          "samples": 48320,
+          "syllables": [
+            {
+              "char": "嗯",
+              "startMs": 80,
+              "endMs": 340
+            },
+            {
+              "char": "下",
+              "startMs": 340,
+              "endMs": 640
+            },
+            {
+              "char": "巴",
+              "startMs": 640,
+              "endMs": 880
+            },
+            {
+              "char": "这",
+              "startMs": 880,
+              "endMs": 1000
+            },
+            {
+              "char": "里",
+              "startMs": 1000,
+              "endMs": 1170
+            },
+            {
+              "char": "最",
+              "startMs": 1170,
+              "endMs": 1360
+            },
+            {
+              "char": "舒",
+              "startMs": 1360,
+              "endMs": 1540
+            },
+            {
+              "char": "服",
+              "startMs": 1540,
+              "endMs": 1650
+            },
+            {
+              "char": "了",
+              "startMs": 1650,
+              "endMs": 1870
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch40",
+      "key": "touch40",
+      "title": "呼噜……呼噜……诶，被听见了？",
+      "text": "呼噜……呼噜……诶，被听见了？",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch40.wav",
+          "durationMs": 2476.625,
+          "samples": 59439,
+          "syllables": [
+            {
+              "char": "呼",
+              "startMs": 60,
+              "endMs": 210
+            },
+            {
+              "char": "噜",
+              "startMs": 210,
+              "endMs": 460
+            },
+            {
+              "char": "呼",
+              "startMs": 460,
+              "endMs": 580
+            },
+            {
+              "char": "噜",
+              "startMs": 580,
+              "endMs": 710
+            },
+            {
+              "char": "诶",
+              "startMs": 1050,
+              "endMs": 1220
+            },
+            {
+              "char": "被",
+              "startMs": 1630,
+              "endMs": 1760
+            },
+            {
+              "char": "听",
+              "startMs": 1760,
+              "endMs": 1960
+            },
+            {
+              "char": "见",
+              "startMs": 1960,
+              "endMs": 2140
+            },
+            {
+              "char": "了",
+              "startMs": 2140,
+              "endMs": 2350
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch40.wav",
+          "durationMs": 2410.708,
+          "samples": 57857,
+          "syllables": [
+            {
+              "char": "呼",
+              "startMs": 70,
+              "endMs": 270
+            },
+            {
+              "char": "噜",
+              "startMs": 270,
+              "endMs": 440
+            },
+            {
+              "char": "呼",
+              "startMs": 440,
+              "endMs": 630
+            },
+            {
+              "char": "噜",
+              "startMs": 630,
+              "endMs": 750
+            },
+            {
+              "char": "诶",
+              "startMs": 930,
+              "endMs": 1090
+            },
+            {
+              "char": "被",
+              "startMs": 1430,
+              "endMs": 1580
+            },
+            {
+              "char": "听",
+              "startMs": 1580,
+              "endMs": 1780
+            },
+            {
+              "char": "见",
+              "startMs": 1780,
+              "endMs": 2020
+            },
+            {
+              "char": "了",
+              "startMs": 2020,
+              "endMs": 2260
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch41",
+      "key": "touch41",
+      "title": "今天的头发好看吗？",
+      "text": "今天的头发好看吗？",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch41.wav",
+          "durationMs": 1434.625,
+          "samples": 34431,
+          "syllables": [
+            {
+              "char": "今",
+              "startMs": 80,
+              "endMs": 220
+            },
+            {
+              "char": "天",
+              "startMs": 220,
+              "endMs": 340
+            },
+            {
+              "char": "的",
+              "startMs": 340,
+              "endMs": 460
+            },
+            {
+              "char": "头",
+              "startMs": 460,
+              "endMs": 610
+            },
+            {
+              "char": "发",
+              "startMs": 610,
+              "endMs": 770
+            },
+            {
+              "char": "好",
+              "startMs": 770,
+              "endMs": 890
+            },
+            {
+              "char": "看",
+              "startMs": 890,
+              "endMs": 1070
+            },
+            {
+              "char": "吗",
+              "startMs": 1070,
+              "endMs": 1310
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch41.wav",
+          "durationMs": 1596.958,
+          "samples": 38327,
+          "syllables": [
+            {
+              "char": "今",
+              "startMs": 90,
+              "endMs": 220
+            },
+            {
+              "char": "天",
+              "startMs": 220,
+              "endMs": 380
+            },
+            {
+              "char": "的",
+              "startMs": 380,
+              "endMs": 510
+            },
+            {
+              "char": "头",
+              "startMs": 510,
+              "endMs": 640
+            },
+            {
+              "char": "发",
+              "startMs": 640,
+              "endMs": 870
+            },
+            {
+              "char": "好",
+              "startMs": 870,
+              "endMs": 1010
+            },
+            {
+              "char": "看",
+              "startMs": 1010,
+              "endMs": 1240
+            },
+            {
+              "char": "吗",
+              "startMs": 1240,
+              "endMs": 1460
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch42",
+      "key": "touch42",
+      "title": "我可是梳了好久的！",
+      "text": "我可是梳了好久的！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch42.wav",
+          "durationMs": 1501.625,
+          "samples": 36039,
+          "syllables": [
+            {
+              "char": "我",
+              "startMs": 80,
+              "endMs": 240
+            },
+            {
+              "char": "可",
+              "startMs": 240,
+              "endMs": 400
+            },
+            {
+              "char": "是",
+              "startMs": 400,
+              "endMs": 520
+            },
+            {
+              "char": "梳",
+              "startMs": 520,
+              "endMs": 700
+            },
+            {
+              "char": "了",
+              "startMs": 700,
+              "endMs": 820
+            },
+            {
+              "char": "好",
+              "startMs": 820,
+              "endMs": 1040
+            },
+            {
+              "char": "久",
+              "startMs": 1040,
+              "endMs": 1180
+            },
+            {
+              "char": "的",
+              "startMs": 1180,
+              "endMs": 1390
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch42.wav",
+          "durationMs": 1661.667,
+          "samples": 39880,
+          "syllables": [
+            {
+              "char": "我",
+              "startMs": 80,
+              "endMs": 220
+            },
+            {
+              "char": "可",
+              "startMs": 220,
+              "endMs": 340
+            },
+            {
+              "char": "是",
+              "startMs": 340,
+              "endMs": 520
+            },
+            {
+              "char": "梳",
+              "startMs": 520,
+              "endMs": 700
+            },
+            {
+              "char": "了",
+              "startMs": 700,
+              "endMs": 880
+            },
+            {
+              "char": "好",
+              "startMs": 880,
+              "endMs": 1100
+            },
+            {
+              "char": "久",
+              "startMs": 1100,
+              "endMs": 1320
+            },
+            {
+              "char": "的",
+              "startMs": 1320,
+              "endMs": 1550
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch43",
+      "key": "touch43",
+      "title": "乱掉啦，帮我整理一下！",
+      "text": "乱掉啦，帮我整理一下！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch43.wav",
+          "durationMs": 2052.833,
+          "samples": 49268,
+          "syllables": [
+            {
+              "char": "乱",
+              "startMs": 90,
+              "endMs": 300
+            },
+            {
+              "char": "掉",
+              "startMs": 300,
+              "endMs": 460
+            },
+            {
+              "char": "啦",
+              "startMs": 460,
+              "endMs": 700
+            },
+            {
+              "char": "帮",
+              "startMs": 1060,
+              "endMs": 1130
+            },
+            {
+              "char": "我",
+              "startMs": 1130,
+              "endMs": 1350
+            },
+            {
+              "char": "整",
+              "startMs": 1350,
+              "endMs": 1480
+            },
+            {
+              "char": "理",
+              "startMs": 1480,
+              "endMs": 1590
+            },
+            {
+              "char": "一",
+              "startMs": 1590,
+              "endMs": 1670
+            },
+            {
+              "char": "下",
+              "startMs": 1670,
+              "endMs": 1930
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch43.wav",
+          "durationMs": 2339.958,
+          "samples": 56159,
+          "syllables": [
+            {
+              "char": "乱",
+              "startMs": 90,
+              "endMs": 300
+            },
+            {
+              "char": "掉",
+              "startMs": 300,
+              "endMs": 460
+            },
+            {
+              "char": "啦",
+              "startMs": 460,
+              "endMs": 700
+            },
+            {
+              "char": "帮",
+              "startMs": 1240,
+              "endMs": 1320
+            },
+            {
+              "char": "我",
+              "startMs": 1320,
+              "endMs": 1530
+            },
+            {
+              "char": "整",
+              "startMs": 1530,
+              "endMs": 1660
+            },
+            {
+              "char": "理",
+              "startMs": 1660,
+              "endMs": 1840
+            },
+            {
+              "char": "一",
+              "startMs": 1840,
+              "endMs": 1960
+            },
+            {
+              "char": "下",
+              "startMs": 1960,
+              "endMs": 2230
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch44",
+      "key": "touch44",
+      "title": "看！星星会发光哦！",
+      "text": "看！星星会发光哦！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch44.wav",
+          "durationMs": 1511.25,
+          "samples": 36270,
+          "syllables": [
+            {
+              "char": "看",
+              "startMs": 80,
+              "endMs": 340
+            },
+            {
+              "char": "星",
+              "startMs": 340,
+              "endMs": 470
+            },
+            {
+              "char": "星",
+              "startMs": 470,
+              "endMs": 690
+            },
+            {
+              "char": "会",
+              "startMs": 690,
+              "endMs": 820
+            },
+            {
+              "char": "发",
+              "startMs": 820,
+              "endMs": 990
+            },
+            {
+              "char": "光",
+              "startMs": 990,
+              "endMs": 1120
+            },
+            {
+              "char": "哦",
+              "startMs": 1120,
+              "endMs": 1380
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch44.wav",
+          "durationMs": 1736.167,
+          "samples": 41668,
+          "syllables": [
+            {
+              "char": "看",
+              "startMs": 80,
+              "endMs": 330
+            },
+            {
+              "char": "星",
+              "startMs": 330,
+              "endMs": 520
+            },
+            {
+              "char": "星",
+              "startMs": 520,
+              "endMs": 760
+            },
+            {
+              "char": "会",
+              "startMs": 760,
+              "endMs": 940
+            },
+            {
+              "char": "发",
+              "startMs": 940,
+              "endMs": 1130
+            },
+            {
+              "char": "光",
+              "startMs": 1130,
+              "endMs": 1360
+            },
+            {
+              "char": "哦",
+              "startMs": 1360,
+              "endMs": 1610
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch45",
+      "key": "touch45",
+      "title": "这可是我最喜欢的发夹。",
+      "text": "这可是我最喜欢的发夹。",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch45.wav",
+          "durationMs": 1806.458,
+          "samples": 43355,
+          "syllables": [
+            {
+              "char": "这",
+              "startMs": 80,
+              "endMs": 200
+            },
+            {
+              "char": "可",
+              "startMs": 200,
+              "endMs": 340
+            },
+            {
+              "char": "是",
+              "startMs": 340,
+              "endMs": 440
+            },
+            {
+              "char": "我",
+              "startMs": 440,
+              "endMs": 670
+            },
+            {
+              "char": "最",
+              "startMs": 670,
+              "endMs": 820
+            },
+            {
+              "char": "喜",
+              "startMs": 820,
+              "endMs": 930
+            },
+            {
+              "char": "欢",
+              "startMs": 930,
+              "endMs": 1040
+            },
+            {
+              "char": "的",
+              "startMs": 1040,
+              "endMs": 1240
+            },
+            {
+              "char": "发",
+              "startMs": 1240,
+              "endMs": 1410
+            },
+            {
+              "char": "夹",
+              "startMs": 1410,
+              "endMs": 1670
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch45.wav",
+          "durationMs": 2090.958,
+          "samples": 50183,
+          "syllables": [
+            {
+              "char": "这",
+              "startMs": 80,
+              "endMs": 250
+            },
+            {
+              "char": "可",
+              "startMs": 250,
+              "endMs": 400
+            },
+            {
+              "char": "是",
+              "startMs": 400,
+              "endMs": 500
+            },
+            {
+              "char": "我",
+              "startMs": 500,
+              "endMs": 720
+            },
+            {
+              "char": "最",
+              "startMs": 720,
+              "endMs": 960
+            },
+            {
+              "char": "喜",
+              "startMs": 960,
+              "endMs": 1140
+            },
+            {
+              "char": "欢",
+              "startMs": 1140,
+              "endMs": 1300
+            },
+            {
+              "char": "的",
+              "startMs": 1300,
+              "endMs": 1420
+            },
+            {
+              "char": "发",
+              "startMs": 1420,
+              "endMs": 1610
+            },
+            {
+              "char": "夹",
+              "startMs": 1610,
+              "endMs": 1960
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch46",
+      "key": "touch46",
+      "title": "送你一颗小星星！",
+      "text": "送你一颗小星星！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch46.wav",
+          "durationMs": 1426.458,
+          "samples": 34235,
+          "syllables": [
+            {
+              "char": "送",
+              "startMs": 80,
+              "endMs": 270
+            },
+            {
+              "char": "你",
+              "startMs": 270,
+              "endMs": 400
+            },
+            {
+              "char": "一",
+              "startMs": 400,
+              "endMs": 520
+            },
+            {
+              "char": "颗",
+              "startMs": 520,
+              "endMs": 710
+            },
+            {
+              "char": "小",
+              "startMs": 710,
+              "endMs": 870
+            },
+            {
+              "char": "星",
+              "startMs": 870,
+              "endMs": 1080
+            },
+            {
+              "char": "星",
+              "startMs": 1080,
+              "endMs": 1310
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch46.wav",
+          "durationMs": 1733.292,
+          "samples": 41599,
+          "syllables": [
+            {
+              "char": "送",
+              "startMs": 80,
+              "endMs": 340
+            },
+            {
+              "char": "你",
+              "startMs": 340,
+              "endMs": 520
+            },
+            {
+              "char": "一",
+              "startMs": 520,
+              "endMs": 690
+            },
+            {
+              "char": "颗",
+              "startMs": 690,
+              "endMs": 880
+            },
+            {
+              "char": "小",
+              "startMs": 880,
+              "endMs": 1100
+            },
+            {
+              "char": "星",
+              "startMs": 1100,
+              "endMs": 1300
+            },
+            {
+              "char": "星",
+              "startMs": 1300,
+              "endMs": 1590
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch47",
+      "key": "touch47",
+      "title": "来，击个掌！",
+      "text": "来，击个掌！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch47.wav",
+          "durationMs": 1223.5,
+          "samples": 29364,
+          "syllables": [
+            {
+              "char": "来",
+              "startMs": 90,
+              "endMs": 280
+            },
+            {
+              "char": "击",
+              "startMs": 580,
+              "endMs": 720
+            },
+            {
+              "char": "个",
+              "startMs": 720,
+              "endMs": 860
+            },
+            {
+              "char": "掌",
+              "startMs": 860,
+              "endMs": 1100
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch47.wav",
+          "durationMs": 1420.208,
+          "samples": 34085,
+          "syllables": [
+            {
+              "char": "来",
+              "startMs": 90,
+              "endMs": 330
+            },
+            {
+              "char": "击",
+              "startMs": 680,
+              "endMs": 860
+            },
+            {
+              "char": "个",
+              "startMs": 860,
+              "endMs": 980
+            },
+            {
+              "char": "掌",
+              "startMs": 980,
+              "endMs": 1320
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch48",
+      "key": "touch48",
+      "title": "喵喵拳！",
+      "text": "喵喵拳！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch48.wav",
+          "durationMs": 1097.125,
+          "samples": 26331,
+          "syllables": [
+            {
+              "char": "喵",
+              "startMs": 80,
+              "endMs": 300
+            },
+            {
+              "char": "喵",
+              "startMs": 460,
+              "endMs": 660
+            },
+            {
+              "char": "拳",
+              "startMs": 660,
+              "endMs": 980
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch48.wav",
+          "durationMs": 1051.292,
+          "samples": 25231,
+          "syllables": [
+            {
+              "char": "喵",
+              "startMs": 90,
+              "endMs": 290
+            },
+            {
+              "char": "喵",
+              "startMs": 290,
+              "endMs": 520
+            },
+            {
+              "char": "拳",
+              "startMs": 520,
+              "endMs": 910
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch49",
+      "key": "touch49",
+      "title": "拉钩，不许反悔哦！",
+      "text": "拉钩，不许反悔哦！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch49.wav",
+          "durationMs": 1687.333,
+          "samples": 40496,
+          "syllables": [
+            {
+              "char": "拉",
+              "startMs": 80,
+              "endMs": 300
+            },
+            {
+              "char": "钩",
+              "startMs": 300,
+              "endMs": 500
+            },
+            {
+              "char": "不",
+              "startMs": 740,
+              "endMs": 810
+            },
+            {
+              "char": "许",
+              "startMs": 810,
+              "endMs": 990
+            },
+            {
+              "char": "反",
+              "startMs": 990,
+              "endMs": 1180
+            },
+            {
+              "char": "悔",
+              "startMs": 1180,
+              "endMs": 1360
+            },
+            {
+              "char": "哦",
+              "startMs": 1360,
+              "endMs": 1560
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch49.wav",
+          "durationMs": 2047.625,
+          "samples": 49143,
+          "syllables": [
+            {
+              "char": "拉",
+              "startMs": 90,
+              "endMs": 330
+            },
+            {
+              "char": "钩",
+              "startMs": 330,
+              "endMs": 520
+            },
+            {
+              "char": "不",
+              "startMs": 950,
+              "endMs": 1090
+            },
+            {
+              "char": "许",
+              "startMs": 1090,
+              "endMs": 1300
+            },
+            {
+              "char": "反",
+              "startMs": 1300,
+              "endMs": 1510
+            },
+            {
+              "char": "悔",
+              "startMs": 1510,
+              "endMs": 1660
+            },
+            {
+              "char": "哦",
+              "startMs": 1660,
+              "endMs": 1900
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch50",
+      "key": "touch50",
+      "title": "谁呀谁呀？",
+      "text": "谁呀谁呀？",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch50.wav",
+          "durationMs": 1298.708,
+          "samples": 31169,
+          "syllables": [
+            {
+              "char": "谁",
+              "startMs": 60,
+              "endMs": 340
+            },
+            {
+              "char": "呀",
+              "startMs": 340,
+              "endMs": 570
+            },
+            {
+              "char": "谁",
+              "startMs": 650,
+              "endMs": 950
+            },
+            {
+              "char": "呀",
+              "startMs": 950,
+              "endMs": 1180
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch50.wav",
+          "durationMs": 1167.042,
+          "samples": 28009,
+          "syllables": [
+            {
+              "char": "谁",
+              "startMs": 80,
+              "endMs": 340
+            },
+            {
+              "char": "呀",
+              "startMs": 340,
+              "endMs": 560
+            },
+            {
+              "char": "谁",
+              "startMs": 560,
+              "endMs": 760
+            },
+            {
+              "char": "呀",
+              "startMs": 760,
+              "endMs": 1050
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch51",
+      "key": "touch51",
+      "title": "有什么事情要拜托我吗？",
+      "text": "有什么事情要拜托我吗？",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch51.wav",
+          "durationMs": 1715.583,
+          "samples": 41174,
+          "syllables": [
+            {
+              "char": "有",
+              "startMs": 80,
+              "endMs": 200
+            },
+            {
+              "char": "什",
+              "startMs": 200,
+              "endMs": 280
+            },
+            {
+              "char": "么",
+              "startMs": 280,
+              "endMs": 400
+            },
+            {
+              "char": "事",
+              "startMs": 400,
+              "endMs": 550
+            },
+            {
+              "char": "情",
+              "startMs": 550,
+              "endMs": 770
+            },
+            {
+              "char": "要",
+              "startMs": 900,
+              "endMs": 1020
+            },
+            {
+              "char": "拜",
+              "startMs": 1020,
+              "endMs": 1140
+            },
+            {
+              "char": "托",
+              "startMs": 1140,
+              "endMs": 1300
+            },
+            {
+              "char": "我",
+              "startMs": 1300,
+              "endMs": 1480
+            },
+            {
+              "char": "吗",
+              "startMs": 1480,
+              "endMs": 1650
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch51.wav",
+          "durationMs": 1878.917,
+          "samples": 45094,
+          "syllables": [
+            {
+              "char": "有",
+              "startMs": 80,
+              "endMs": 240
+            },
+            {
+              "char": "什",
+              "startMs": 240,
+              "endMs": 350
+            },
+            {
+              "char": "么",
+              "startMs": 350,
+              "endMs": 470
+            },
+            {
+              "char": "事",
+              "startMs": 470,
+              "endMs": 650
+            },
+            {
+              "char": "情",
+              "startMs": 650,
+              "endMs": 820
+            },
+            {
+              "char": "要",
+              "startMs": 820,
+              "endMs": 1000
+            },
+            {
+              "char": "拜",
+              "startMs": 1000,
+              "endMs": 1120
+            },
+            {
+              "char": "托",
+              "startMs": 1120,
+              "endMs": 1370
+            },
+            {
+              "char": "我",
+              "startMs": 1370,
+              "endMs": 1540
+            },
+            {
+              "char": "吗",
+              "startMs": 1540,
+              "endMs": 1770
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch52",
+      "key": "touch52",
+      "title": "袖子里藏着什么呢？",
+      "text": "袖子里藏着什么呢？",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch52.wav",
+          "durationMs": 1615.875,
+          "samples": 38781,
+          "syllables": [
+            {
+              "char": "袖",
+              "startMs": 80,
+              "endMs": 350
+            },
+            {
+              "char": "子",
+              "startMs": 350,
+              "endMs": 450
+            },
+            {
+              "char": "里",
+              "startMs": 450,
+              "endMs": 740
+            },
+            {
+              "char": "藏",
+              "startMs": 740,
+              "endMs": 880
+            },
+            {
+              "char": "着",
+              "startMs": 880,
+              "endMs": 1060
+            },
+            {
+              "char": "什",
+              "startMs": 1060,
+              "endMs": 1180
+            },
+            {
+              "char": "么",
+              "startMs": 1180,
+              "endMs": 1300
+            },
+            {
+              "char": "呢",
+              "startMs": 1300,
+              "endMs": 1490
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch52.wav",
+          "durationMs": 1551.458,
+          "samples": 37235,
+          "syllables": [
+            {
+              "char": "袖",
+              "startMs": 80,
+              "endMs": 340
+            },
+            {
+              "char": "子",
+              "startMs": 340,
+              "endMs": 470
+            },
+            {
+              "char": "里",
+              "startMs": 470,
+              "endMs": 700
+            },
+            {
+              "char": "藏",
+              "startMs": 700,
+              "endMs": 880
+            },
+            {
+              "char": "着",
+              "startMs": 880,
+              "endMs": 1000
+            },
+            {
+              "char": "什",
+              "startMs": 1000,
+              "endMs": 1180
+            },
+            {
+              "char": "么",
+              "startMs": 1180,
+              "endMs": 1300
+            },
+            {
+              "char": "呢",
+              "startMs": 1300,
+              "endMs": 1470
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch53",
+      "key": "touch53",
+      "title": "好痒好痒！",
+      "text": "好痒好痒！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch53.wav",
+          "durationMs": 1099.208,
+          "samples": 26381,
+          "syllables": [
+            {
+              "char": "好",
+              "startMs": 70,
+              "endMs": 290
+            },
+            {
+              "char": "痒",
+              "startMs": 290,
+              "endMs": 580
+            },
+            {
+              "char": "好",
+              "startMs": 580,
+              "endMs": 700
+            },
+            {
+              "char": "痒",
+              "startMs": 700,
+              "endMs": 980
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch53.wav",
+          "durationMs": 1415.542,
+          "samples": 33973,
+          "syllables": [
+            {
+              "char": "好",
+              "startMs": 70,
+              "endMs": 340
+            },
+            {
+              "char": "痒",
+              "startMs": 340,
+              "endMs": 770
+            },
+            {
+              "char": "好",
+              "startMs": 770,
+              "endMs": 950
+            },
+            {
+              "char": "痒",
+              "startMs": 950,
+              "endMs": 1330
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch54",
+      "key": "touch54",
+      "title": "要一起出去散步吗？",
+      "text": "要一起出去散步吗？",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch54.wav",
+          "durationMs": 1498.25,
+          "samples": 35958,
+          "syllables": [
+            {
+              "char": "要",
+              "startMs": 80,
+              "endMs": 220
+            },
+            {
+              "char": "一",
+              "startMs": 220,
+              "endMs": 330
+            },
+            {
+              "char": "起",
+              "startMs": 330,
+              "endMs": 540
+            },
+            {
+              "char": "出",
+              "startMs": 540,
+              "endMs": 620
+            },
+            {
+              "char": "去",
+              "startMs": 620,
+              "endMs": 810
+            },
+            {
+              "char": "散",
+              "startMs": 810,
+              "endMs": 930
+            },
+            {
+              "char": "步",
+              "startMs": 930,
+              "endMs": 1140
+            },
+            {
+              "char": "吗",
+              "startMs": 1140,
+              "endMs": 1370
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch54.wav",
+          "durationMs": 1449.375,
+          "samples": 34785,
+          "syllables": [
+            {
+              "char": "要",
+              "startMs": 80,
+              "endMs": 220
+            },
+            {
+              "char": "一",
+              "startMs": 220,
+              "endMs": 370
+            },
+            {
+              "char": "起",
+              "startMs": 370,
+              "endMs": 530
+            },
+            {
+              "char": "出",
+              "startMs": 530,
+              "endMs": 610
+            },
+            {
+              "char": "去",
+              "startMs": 610,
+              "endMs": 810
+            },
+            {
+              "char": "散",
+              "startMs": 810,
+              "endMs": 960
+            },
+            {
+              "char": "步",
+              "startMs": 960,
+              "endMs": 1180
+            },
+            {
+              "char": "吗",
+              "startMs": 1180,
+              "endMs": 1390
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch55",
+      "key": "touch55",
+      "title": "等一下等一下！",
+      "text": "等一下等一下！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch55.wav",
+          "durationMs": 981,
+          "samples": 23544,
+          "syllables": [
+            {
+              "char": "等",
+              "startMs": 80,
+              "endMs": 160
+            },
+            {
+              "char": "一",
+              "startMs": 160,
+              "endMs": 270
+            },
+            {
+              "char": "下",
+              "startMs": 270,
+              "endMs": 450
+            },
+            {
+              "char": "等",
+              "startMs": 450,
+              "endMs": 570
+            },
+            {
+              "char": "一",
+              "startMs": 570,
+              "endMs": 650
+            },
+            {
+              "char": "下",
+              "startMs": 650,
+              "endMs": 860
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch55.wav",
+          "durationMs": 1159.917,
+          "samples": 27838,
+          "syllables": [
+            {
+              "char": "等",
+              "startMs": 80,
+              "endMs": 170
+            },
+            {
+              "char": "一",
+              "startMs": 170,
+              "endMs": 310
+            },
+            {
+              "char": "下",
+              "startMs": 310,
+              "endMs": 520
+            },
+            {
+              "char": "等",
+              "startMs": 520,
+              "endMs": 640
+            },
+            {
+              "char": "一",
+              "startMs": 640,
+              "endMs": 770
+            },
+            {
+              "char": "下",
+              "startMs": 770,
+              "endMs": 1020
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch56",
+      "key": "touch56",
+      "title": "你今天怎么这么闲呀？",
+      "text": "你今天怎么这么闲呀？",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch56.wav",
+          "durationMs": 1548.708,
+          "samples": 37169,
+          "syllables": [
+            {
+              "char": "你",
+              "startMs": 70,
+              "endMs": 180
+            },
+            {
+              "char": "今",
+              "startMs": 180,
+              "endMs": 290
+            },
+            {
+              "char": "天",
+              "startMs": 290,
+              "endMs": 470
+            },
+            {
+              "char": "怎",
+              "startMs": 470,
+              "endMs": 550
+            },
+            {
+              "char": "么",
+              "startMs": 550,
+              "endMs": 740
+            },
+            {
+              "char": "这",
+              "startMs": 740,
+              "endMs": 870
+            },
+            {
+              "char": "么",
+              "startMs": 870,
+              "endMs": 950
+            },
+            {
+              "char": "闲",
+              "startMs": 950,
+              "endMs": 1180
+            },
+            {
+              "char": "呀",
+              "startMs": 1180,
+              "endMs": 1430
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch56.wav",
+          "durationMs": 1730.792,
+          "samples": 41539,
+          "syllables": [
+            {
+              "char": "你",
+              "startMs": 90,
+              "endMs": 210
+            },
+            {
+              "char": "今",
+              "startMs": 210,
+              "endMs": 340
+            },
+            {
+              "char": "天",
+              "startMs": 340,
+              "endMs": 540
+            },
+            {
+              "char": "怎",
+              "startMs": 540,
+              "endMs": 640
+            },
+            {
+              "char": "么",
+              "startMs": 640,
+              "endMs": 770
+            },
+            {
+              "char": "这",
+              "startMs": 770,
+              "endMs": 940
+            },
+            {
+              "char": "么",
+              "startMs": 940,
+              "endMs": 1070
+            },
+            {
+              "char": "闲",
+              "startMs": 1070,
+              "endMs": 1300
+            },
+            {
+              "char": "呀",
+              "startMs": 1300,
+              "endMs": 1590
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch57",
+      "key": "touch57",
+      "title": "我可是会反击的哦！",
+      "text": "我可是会反击的哦！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch57.wav",
+          "durationMs": 1436.625,
+          "samples": 34479,
+          "syllables": [
+            {
+              "char": "我",
+              "startMs": 70,
+              "endMs": 230
+            },
+            {
+              "char": "可",
+              "startMs": 230,
+              "endMs": 350
+            },
+            {
+              "char": "是",
+              "startMs": 350,
+              "endMs": 470
+            },
+            {
+              "char": "会",
+              "startMs": 470,
+              "endMs": 600
+            },
+            {
+              "char": "反",
+              "startMs": 600,
+              "endMs": 820
+            },
+            {
+              "char": "击",
+              "startMs": 820,
+              "endMs": 1000
+            },
+            {
+              "char": "的",
+              "startMs": 1000,
+              "endMs": 1120
+            },
+            {
+              "char": "哦",
+              "startMs": 1120,
+              "endMs": 1310
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch57.wav",
+          "durationMs": 1575.792,
+          "samples": 37819,
+          "syllables": [
+            {
+              "char": "我",
+              "startMs": 80,
+              "endMs": 220
+            },
+            {
+              "char": "可",
+              "startMs": 220,
+              "endMs": 400
+            },
+            {
+              "char": "是",
+              "startMs": 400,
+              "endMs": 550
+            },
+            {
+              "char": "会",
+              "startMs": 550,
+              "endMs": 760
+            },
+            {
+              "char": "反",
+              "startMs": 760,
+              "endMs": 970
+            },
+            {
+              "char": "击",
+              "startMs": 970,
+              "endMs": 1130
+            },
+            {
+              "char": "的",
+              "startMs": 1130,
+              "endMs": 1240
+            },
+            {
+              "char": "哦",
+              "startMs": 1240,
+              "endMs": 1440
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch58",
+      "key": "touch58",
+      "title": "哼，不理你了！",
+      "text": "哼，不理你了！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch58.wav",
+          "durationMs": 1350.083,
+          "samples": 32402,
+          "syllables": [
+            {
+              "char": "哼",
+              "startMs": 80,
+              "endMs": 200
+            },
+            {
+              "char": "不",
+              "startMs": 740,
+              "endMs": 820
+            },
+            {
+              "char": "理",
+              "startMs": 820,
+              "endMs": 940
+            },
+            {
+              "char": "你",
+              "startMs": 940,
+              "endMs": 1120
+            },
+            {
+              "char": "了",
+              "startMs": 1120,
+              "endMs": 1290
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch58.wav",
+          "durationMs": 1767.75,
+          "samples": 42426,
+          "syllables": [
+            {
+              "char": "哼",
+              "startMs": 90,
+              "endMs": 220
+            },
+            {
+              "char": "不",
+              "startMs": 980,
+              "endMs": 1070
+            },
+            {
+              "char": "理",
+              "startMs": 1070,
+              "endMs": 1240
+            },
+            {
+              "char": "你",
+              "startMs": 1240,
+              "endMs": 1420
+            },
+            {
+              "char": "了",
+              "startMs": 1420,
+              "endMs": 1630
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch59",
+      "key": "touch59",
+      "title": "说好最后一次的！",
+      "text": "说好最后一次的！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch59.wav",
+          "durationMs": 1324.333,
+          "samples": 31784,
+          "syllables": [
+            {
+              "char": "说",
+              "startMs": 80,
+              "endMs": 290
+            },
+            {
+              "char": "好",
+              "startMs": 290,
+              "endMs": 510
+            },
+            {
+              "char": "最",
+              "startMs": 510,
+              "endMs": 650
+            },
+            {
+              "char": "后",
+              "startMs": 650,
+              "endMs": 810
+            },
+            {
+              "char": "一",
+              "startMs": 810,
+              "endMs": 910
+            },
+            {
+              "char": "次",
+              "startMs": 910,
+              "endMs": 1000
+            },
+            {
+              "char": "的",
+              "startMs": 1000,
+              "endMs": 1200
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch59.wav",
+          "durationMs": 1485.917,
+          "samples": 35662,
+          "syllables": [
+            {
+              "char": "说",
+              "startMs": 90,
+              "endMs": 290
+            },
+            {
+              "char": "好",
+              "startMs": 290,
+              "endMs": 520
+            },
+            {
+              "char": "最",
+              "startMs": 520,
+              "endMs": 650
+            },
+            {
+              "char": "后",
+              "startMs": 650,
+              "endMs": 830
+            },
+            {
+              "char": "一",
+              "startMs": 830,
+              "endMs": 960
+            },
+            {
+              "char": "次",
+              "startMs": 960,
+              "endMs": 1180
+            },
+            {
+              "char": "的",
+              "startMs": 1180,
+              "endMs": 1350
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch60",
+      "key": "touch60",
+      "title": "你是不是故意的？",
+      "text": "你是不是故意的？",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch60.wav",
+          "durationMs": 1127.458,
+          "samples": 27059,
+          "syllables": [
+            {
+              "char": "你",
+              "startMs": 80,
+              "endMs": 190
+            },
+            {
+              "char": "是",
+              "startMs": 190,
+              "endMs": 290
+            },
+            {
+              "char": "不",
+              "startMs": 290,
+              "endMs": 410
+            },
+            {
+              "char": "是",
+              "startMs": 410,
+              "endMs": 550
+            },
+            {
+              "char": "故",
+              "startMs": 550,
+              "endMs": 700
+            },
+            {
+              "char": "意",
+              "startMs": 700,
+              "endMs": 830
+            },
+            {
+              "char": "的",
+              "startMs": 830,
+              "endMs": 1000
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch60.wav",
+          "durationMs": 1213.792,
+          "samples": 29131,
+          "syllables": [
+            {
+              "char": "你",
+              "startMs": 80,
+              "endMs": 170
+            },
+            {
+              "char": "是",
+              "startMs": 170,
+              "endMs": 340
+            },
+            {
+              "char": "不",
+              "startMs": 340,
+              "endMs": 430
+            },
+            {
+              "char": "是",
+              "startMs": 430,
+              "endMs": 580
+            },
+            {
+              "char": "故",
+              "startMs": 580,
+              "endMs": 700
+            },
+            {
+              "char": "意",
+              "startMs": 700,
+              "endMs": 890
+            },
+            {
+              "char": "的",
+              "startMs": 890,
+              "endMs": 1090
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch61",
+      "key": "touch61",
+      "title": "我要收摸摸费了！",
+      "text": "我要收摸摸费了！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch61.wav",
+          "durationMs": 1392.792,
+          "samples": 33427,
+          "syllables": [
+            {
+              "char": "我",
+              "startMs": 80,
+              "endMs": 170
+            },
+            {
+              "char": "要",
+              "startMs": 170,
+              "endMs": 330
+            },
+            {
+              "char": "收",
+              "startMs": 330,
+              "endMs": 520
+            },
+            {
+              "char": "摸",
+              "startMs": 520,
+              "endMs": 690
+            },
+            {
+              "char": "摸",
+              "startMs": 690,
+              "endMs": 870
+            },
+            {
+              "char": "费",
+              "startMs": 870,
+              "endMs": 1060
+            },
+            {
+              "char": "了",
+              "startMs": 1060,
+              "endMs": 1270
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch61.wav",
+          "durationMs": 1442.542,
+          "samples": 34621,
+          "syllables": [
+            {
+              "char": "我",
+              "startMs": 90,
+              "endMs": 170
+            },
+            {
+              "char": "要",
+              "startMs": 170,
+              "endMs": 360
+            },
+            {
+              "char": "收",
+              "startMs": 360,
+              "endMs": 580
+            },
+            {
+              "char": "摸",
+              "startMs": 580,
+              "endMs": 760
+            },
+            {
+              "char": "摸",
+              "startMs": 760,
+              "endMs": 920
+            },
+            {
+              "char": "费",
+              "startMs": 920,
+              "endMs": 1060
+            },
+            {
+              "char": "了",
+              "startMs": 1060,
+              "endMs": 1300
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch62",
+      "key": "touch62",
+      "title": "一次一条小鱼干！",
+      "text": "一次一条小鱼干！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch62.wav",
+          "durationMs": 1357.083,
+          "samples": 32570,
+          "syllables": [
+            {
+              "char": "一",
+              "startMs": 80,
+              "endMs": 210
+            },
+            {
+              "char": "次",
+              "startMs": 210,
+              "endMs": 400
+            },
+            {
+              "char": "一",
+              "startMs": 400,
+              "endMs": 530
+            },
+            {
+              "char": "条",
+              "startMs": 530,
+              "endMs": 700
+            },
+            {
+              "char": "小",
+              "startMs": 700,
+              "endMs": 880
+            },
+            {
+              "char": "鱼",
+              "startMs": 880,
+              "endMs": 1020
+            },
+            {
+              "char": "干",
+              "startMs": 1020,
+              "endMs": 1220
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch62.wav",
+          "durationMs": 1614,
+          "samples": 38736,
+          "syllables": [
+            {
+              "char": "一",
+              "startMs": 90,
+              "endMs": 230
+            },
+            {
+              "char": "次",
+              "startMs": 230,
+              "endMs": 460
+            },
+            {
+              "char": "一",
+              "startMs": 460,
+              "endMs": 640
+            },
+            {
+              "char": "条",
+              "startMs": 640,
+              "endMs": 810
+            },
+            {
+              "char": "小",
+              "startMs": 810,
+              "endMs": 1060
+            },
+            {
+              "char": "鱼",
+              "startMs": 1060,
+              "endMs": 1240
+            },
+            {
+              "char": "干",
+              "startMs": 1240,
+              "endMs": 1470
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch63",
+      "key": "touch63",
+      "title": "我生气了！真的生气了！",
+      "text": "我生气了！真的生气了！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch63.wav",
+          "durationMs": 1934.125,
+          "samples": 46419,
+          "syllables": [
+            {
+              "char": "我",
+              "startMs": 90,
+              "endMs": 230
+            },
+            {
+              "char": "生",
+              "startMs": 230,
+              "endMs": 360
+            },
+            {
+              "char": "气",
+              "startMs": 360,
+              "endMs": 500
+            },
+            {
+              "char": "了",
+              "startMs": 500,
+              "endMs": 730
+            },
+            {
+              "char": "真",
+              "startMs": 1050,
+              "endMs": 1170
+            },
+            {
+              "char": "的",
+              "startMs": 1170,
+              "endMs": 1300
+            },
+            {
+              "char": "生",
+              "startMs": 1300,
+              "endMs": 1430
+            },
+            {
+              "char": "气",
+              "startMs": 1430,
+              "endMs": 1600
+            },
+            {
+              "char": "了",
+              "startMs": 1600,
+              "endMs": 1820
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch63.wav",
+          "durationMs": 2319.625,
+          "samples": 55671,
+          "syllables": [
+            {
+              "char": "我",
+              "startMs": 80,
+              "endMs": 220
+            },
+            {
+              "char": "生",
+              "startMs": 220,
+              "endMs": 430
+            },
+            {
+              "char": "气",
+              "startMs": 430,
+              "endMs": 640
+            },
+            {
+              "char": "了",
+              "startMs": 640,
+              "endMs": 850
+            },
+            {
+              "char": "真",
+              "startMs": 1280,
+              "endMs": 1410
+            },
+            {
+              "char": "的",
+              "startMs": 1410,
+              "endMs": 1600
+            },
+            {
+              "char": "生",
+              "startMs": 1600,
+              "endMs": 1820
+            },
+            {
+              "char": "气",
+              "startMs": 1820,
+              "endMs": 1940
+            },
+            {
+              "char": "了",
+              "startMs": 1940,
+              "endMs": 2180
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch64",
+      "key": "touch64",
+      "title": "……好啦，原谅你一次。",
+      "text": "……好啦，原谅你一次。",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch64.wav",
+          "durationMs": 1651.667,
+          "samples": 39640,
+          "syllables": [
+            {
+              "char": "好",
+              "startMs": 80,
+              "endMs": 220
+            },
+            {
+              "char": "啦",
+              "startMs": 220,
+              "endMs": 420
+            },
+            {
+              "char": "原",
+              "startMs": 740,
+              "endMs": 880
+            },
+            {
+              "char": "谅",
+              "startMs": 880,
+              "endMs": 1060
+            },
+            {
+              "char": "你",
+              "startMs": 1060,
+              "endMs": 1180
+            },
+            {
+              "char": "一",
+              "startMs": 1180,
+              "endMs": 1290
+            },
+            {
+              "char": "次",
+              "startMs": 1290,
+              "endMs": 1520
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch64.wav",
+          "durationMs": 1742.167,
+          "samples": 41812,
+          "syllables": [
+            {
+              "char": "好",
+              "startMs": 80,
+              "endMs": 270
+            },
+            {
+              "char": "啦",
+              "startMs": 270,
+              "endMs": 440
+            },
+            {
+              "char": "原",
+              "startMs": 710,
+              "endMs": 830
+            },
+            {
+              "char": "谅",
+              "startMs": 830,
+              "endMs": 1050
+            },
+            {
+              "char": "你",
+              "startMs": 1050,
+              "endMs": 1180
+            },
+            {
+              "char": "一",
+              "startMs": 1180,
+              "endMs": 1330
+            },
+            {
+              "char": "次",
+              "startMs": 1330,
+              "endMs": 1610
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch65",
+      "key": "touch65",
+      "title": "你在忙什么呀？",
+      "text": "你在忙什么呀？",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch65.wav",
+          "durationMs": 957.5,
+          "samples": 22980,
+          "syllables": [
+            {
+              "char": "你",
+              "startMs": 80,
+              "endMs": 170
+            },
+            {
+              "char": "在",
+              "startMs": 170,
+              "endMs": 280
+            },
+            {
+              "char": "忙",
+              "startMs": 280,
+              "endMs": 450
+            },
+            {
+              "char": "什",
+              "startMs": 450,
+              "endMs": 560
+            },
+            {
+              "char": "么",
+              "startMs": 560,
+              "endMs": 650
+            },
+            {
+              "char": "呀",
+              "startMs": 650,
+              "endMs": 830
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch65.wav",
+          "durationMs": 1151.292,
+          "samples": 27631,
+          "syllables": [
+            {
+              "char": "你",
+              "startMs": 80,
+              "endMs": 180
+            },
+            {
+              "char": "在",
+              "startMs": 180,
+              "endMs": 330
+            },
+            {
+              "char": "忙",
+              "startMs": 330,
+              "endMs": 540
+            },
+            {
+              "char": "什",
+              "startMs": 540,
+              "endMs": 690
+            },
+            {
+              "char": "么",
+              "startMs": 690,
+              "endMs": 820
+            },
+            {
+              "char": "呀",
+              "startMs": 820,
+              "endMs": 1010
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch66",
+      "key": "touch66",
+      "title": "偷偷看你一下。",
+      "text": "偷偷看你一下。",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch66.wav",
+          "durationMs": 1260.958,
+          "samples": 30263,
+          "syllables": [
+            {
+              "char": "偷",
+              "startMs": 80,
+              "endMs": 280
+            },
+            {
+              "char": "偷",
+              "startMs": 280,
+              "endMs": 440
+            },
+            {
+              "char": "看",
+              "startMs": 440,
+              "endMs": 640
+            },
+            {
+              "char": "你",
+              "startMs": 640,
+              "endMs": 760
+            },
+            {
+              "char": "一",
+              "startMs": 760,
+              "endMs": 880
+            },
+            {
+              "char": "下",
+              "startMs": 880,
+              "endMs": 1140
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch66.wav",
+          "durationMs": 1355.5,
+          "samples": 32532,
+          "syllables": [
+            {
+              "char": "偷",
+              "startMs": 90,
+              "endMs": 310
+            },
+            {
+              "char": "偷",
+              "startMs": 310,
+              "endMs": 460
+            },
+            {
+              "char": "看",
+              "startMs": 460,
+              "endMs": 640
+            },
+            {
+              "char": "你",
+              "startMs": 640,
+              "endMs": 820
+            },
+            {
+              "char": "一",
+              "startMs": 820,
+              "endMs": 960
+            },
+            {
+              "char": "下",
+              "startMs": 960,
+              "endMs": 1210
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch67",
+      "key": "touch67",
+      "title": "今天也要加油哦！",
+      "text": "今天也要加油哦！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch67.wav",
+          "durationMs": 1424.917,
+          "samples": 34198,
+          "syllables": [
+            {
+              "char": "今",
+              "startMs": 80,
+              "endMs": 220
+            },
+            {
+              "char": "天",
+              "startMs": 220,
+              "endMs": 460
+            },
+            {
+              "char": "也",
+              "startMs": 460,
+              "endMs": 650
+            },
+            {
+              "char": "要",
+              "startMs": 650,
+              "endMs": 800
+            },
+            {
+              "char": "加",
+              "startMs": 800,
+              "endMs": 950
+            },
+            {
+              "char": "油",
+              "startMs": 950,
+              "endMs": 1120
+            },
+            {
+              "char": "哦",
+              "startMs": 1120,
+              "endMs": 1320
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch67.wav",
+          "durationMs": 1736.25,
+          "samples": 41670,
+          "syllables": [
+            {
+              "char": "今",
+              "startMs": 80,
+              "endMs": 280
+            },
+            {
+              "char": "天",
+              "startMs": 280,
+              "endMs": 590
+            },
+            {
+              "char": "也",
+              "startMs": 590,
+              "endMs": 760
+            },
+            {
+              "char": "要",
+              "startMs": 760,
+              "endMs": 940
+            },
+            {
+              "char": "加",
+              "startMs": 940,
+              "endMs": 1130
+            },
+            {
+              "char": "油",
+              "startMs": 1130,
+              "endMs": 1360
+            },
+            {
+              "char": "哦",
+              "startMs": 1360,
+              "endMs": 1610
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch68",
+      "key": "touch68",
+      "title": "要不要休息一会儿？",
+      "text": "要不要休息一会儿？",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch68.wav",
+          "durationMs": 1247.542,
+          "samples": 29941,
+          "syllables": [
+            {
+              "char": "要",
+              "startMs": 70,
+              "endMs": 240
+            },
+            {
+              "char": "不",
+              "startMs": 240,
+              "endMs": 340
+            },
+            {
+              "char": "要",
+              "startMs": 340,
+              "endMs": 470
+            },
+            {
+              "char": "休",
+              "startMs": 470,
+              "endMs": 640
+            },
+            {
+              "char": "息",
+              "startMs": 640,
+              "endMs": 760
+            },
+            {
+              "char": "一",
+              "startMs": 760,
+              "endMs": 830
+            },
+            {
+              "char": "会",
+              "startMs": 830,
+              "endMs": 1010
+            },
+            {
+              "char": "儿",
+              "startMs": 1010,
+              "endMs": 1130
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch68.wav",
+          "durationMs": 1494.042,
+          "samples": 35857,
+          "syllables": [
+            {
+              "char": "要",
+              "startMs": 80,
+              "endMs": 230
+            },
+            {
+              "char": "不",
+              "startMs": 230,
+              "endMs": 340
+            },
+            {
+              "char": "要",
+              "startMs": 340,
+              "endMs": 590
+            },
+            {
+              "char": "休",
+              "startMs": 590,
+              "endMs": 780
+            },
+            {
+              "char": "息",
+              "startMs": 780,
+              "endMs": 910
+            },
+            {
+              "char": "一",
+              "startMs": 910,
+              "endMs": 1060
+            },
+            {
+              "char": "会",
+              "startMs": 1060,
+              "endMs": 1180
+            },
+            {
+              "char": "儿",
+              "startMs": 1180,
+              "endMs": 1360
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch69",
+      "key": "touch69",
+      "title": "我刚才是不是特别可爱？",
+      "text": "我刚才是不是特别可爱？",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch69.wav",
+          "durationMs": 1710.75,
+          "samples": 41058,
+          "syllables": [
+            {
+              "char": "我",
+              "startMs": 70,
+              "endMs": 170
+            },
+            {
+              "char": "刚",
+              "startMs": 170,
+              "endMs": 320
+            },
+            {
+              "char": "才",
+              "startMs": 320,
+              "endMs": 520
+            },
+            {
+              "char": "是",
+              "startMs": 520,
+              "endMs": 640
+            },
+            {
+              "char": "不",
+              "startMs": 640,
+              "endMs": 780
+            },
+            {
+              "char": "是",
+              "startMs": 780,
+              "endMs": 920
+            },
+            {
+              "char": "特",
+              "startMs": 920,
+              "endMs": 1070
+            },
+            {
+              "char": "别",
+              "startMs": 1070,
+              "endMs": 1230
+            },
+            {
+              "char": "可",
+              "startMs": 1230,
+              "endMs": 1360
+            },
+            {
+              "char": "爱",
+              "startMs": 1360,
+              "endMs": 1590
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch69.wav",
+          "durationMs": 1918.125,
+          "samples": 46035,
+          "syllables": [
+            {
+              "char": "我",
+              "startMs": 80,
+              "endMs": 210
+            },
+            {
+              "char": "刚",
+              "startMs": 210,
+              "endMs": 350
+            },
+            {
+              "char": "才",
+              "startMs": 350,
+              "endMs": 600
+            },
+            {
+              "char": "是",
+              "startMs": 600,
+              "endMs": 680
+            },
+            {
+              "char": "不",
+              "startMs": 680,
+              "endMs": 820
+            },
+            {
+              "char": "是",
+              "startMs": 820,
+              "endMs": 1000
+            },
+            {
+              "char": "特",
+              "startMs": 1000,
+              "endMs": 1200
+            },
+            {
+              "char": "别",
+              "startMs": 1200,
+              "endMs": 1420
+            },
+            {
+              "char": "可",
+              "startMs": 1420,
+              "endMs": 1540
+            },
+            {
+              "char": "爱",
+              "startMs": 1540,
+              "endMs": 1790
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch70",
+      "key": "touch70",
+      "title": "夸夸我嘛！",
+      "text": "夸夸我嘛！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch70.wav",
+          "durationMs": 852.042,
+          "samples": 20449,
+          "syllables": [
+            {
+              "char": "夸",
+              "startMs": 80,
+              "endMs": 260
+            },
+            {
+              "char": "夸",
+              "startMs": 260,
+              "endMs": 400
+            },
+            {
+              "char": "我",
+              "startMs": 400,
+              "endMs": 530
+            },
+            {
+              "char": "嘛",
+              "startMs": 530,
+              "endMs": 740
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch70.wav",
+          "durationMs": 901.375,
+          "samples": 21633,
+          "syllables": [
+            {
+              "char": "夸",
+              "startMs": 80,
+              "endMs": 270
+            },
+            {
+              "char": "夸",
+              "startMs": 270,
+              "endMs": 450
+            },
+            {
+              "char": "我",
+              "startMs": 450,
+              "endMs": 600
+            },
+            {
+              "char": "嘛",
+              "startMs": 600,
+              "endMs": 810
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch71",
+      "key": "touch71",
+      "title": "小鱼干……嘿嘿……",
+      "text": "小鱼干……嘿嘿……",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch71.wav",
+          "durationMs": 1459.958,
+          "samples": 35039,
+          "syllables": [
+            {
+              "char": "小",
+              "startMs": 90,
+              "endMs": 340
+            },
+            {
+              "char": "鱼",
+              "startMs": 340,
+              "endMs": 480
+            },
+            {
+              "char": "干",
+              "startMs": 480,
+              "endMs": 730
+            },
+            {
+              "char": "嘿",
+              "startMs": 1020,
+              "endMs": 1170
+            },
+            {
+              "char": "嘿",
+              "startMs": 1170,
+              "endMs": 1340
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch71.wav",
+          "durationMs": 1686.917,
+          "samples": 40486,
+          "syllables": [
+            {
+              "char": "小",
+              "startMs": 80,
+              "endMs": 340
+            },
+            {
+              "char": "鱼",
+              "startMs": 340,
+              "endMs": 520
+            },
+            {
+              "char": "干",
+              "startMs": 520,
+              "endMs": 770
+            },
+            {
+              "char": "嘿",
+              "startMs": 1240,
+              "endMs": 1410
+            },
+            {
+              "char": "嘿",
+              "startMs": 1410,
+              "endMs": 1550
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch72",
+      "key": "touch72",
+      "title": "我突然有一个绝妙的想法！",
+      "text": "我突然有一个绝妙的想法！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch72.wav",
+          "durationMs": 2021.708,
+          "samples": 48521,
+          "syllables": [
+            {
+              "char": "我",
+              "startMs": 80,
+              "endMs": 180
+            },
+            {
+              "char": "突",
+              "startMs": 180,
+              "endMs": 340
+            },
+            {
+              "char": "然",
+              "startMs": 340,
+              "endMs": 460
+            },
+            {
+              "char": "有",
+              "startMs": 460,
+              "endMs": 580
+            },
+            {
+              "char": "一",
+              "startMs": 580,
+              "endMs": 710
+            },
+            {
+              "char": "个",
+              "startMs": 710,
+              "endMs": 930
+            },
+            {
+              "char": "绝",
+              "startMs": 930,
+              "endMs": 1060
+            },
+            {
+              "char": "妙",
+              "startMs": 1060,
+              "endMs": 1320
+            },
+            {
+              "char": "的",
+              "startMs": 1320,
+              "endMs": 1430
+            },
+            {
+              "char": "想",
+              "startMs": 1430,
+              "endMs": 1600
+            },
+            {
+              "char": "法",
+              "startMs": 1600,
+              "endMs": 1900
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch72.wav",
+          "durationMs": 2159.875,
+          "samples": 51837,
+          "syllables": [
+            {
+              "char": "我",
+              "startMs": 90,
+              "endMs": 220
+            },
+            {
+              "char": "突",
+              "startMs": 220,
+              "endMs": 400
+            },
+            {
+              "char": "然",
+              "startMs": 400,
+              "endMs": 520
+            },
+            {
+              "char": "有",
+              "startMs": 520,
+              "endMs": 700
+            },
+            {
+              "char": "一",
+              "startMs": 700,
+              "endMs": 810
+            },
+            {
+              "char": "个",
+              "startMs": 810,
+              "endMs": 1060
+            },
+            {
+              "char": "绝",
+              "startMs": 1060,
+              "endMs": 1180
+            },
+            {
+              "char": "妙",
+              "startMs": 1180,
+              "endMs": 1420
+            },
+            {
+              "char": "的",
+              "startMs": 1420,
+              "endMs": 1560
+            },
+            {
+              "char": "想",
+              "startMs": 1560,
+              "endMs": 1790
+            },
+            {
+              "char": "法",
+              "startMs": 1790,
+              "endMs": 2030
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch73",
+      "key": "touch73",
+      "title": "……算了，忘记了。",
+      "text": "……算了，忘记了。",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch73.wav",
+          "durationMs": 1231.833,
+          "samples": 29564,
+          "syllables": [
+            {
+              "char": "算",
+              "startMs": 130,
+              "endMs": 280
+            },
+            {
+              "char": "了",
+              "startMs": 280,
+              "endMs": 450
+            },
+            {
+              "char": "忘",
+              "startMs": 670,
+              "endMs": 820
+            },
+            {
+              "char": "记",
+              "startMs": 820,
+              "endMs": 920
+            },
+            {
+              "char": "了",
+              "startMs": 920,
+              "endMs": 1130
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch73.wav",
+          "durationMs": 1332.667,
+          "samples": 31984,
+          "syllables": [
+            {
+              "char": "算",
+              "startMs": 90,
+              "endMs": 210
+            },
+            {
+              "char": "了",
+              "startMs": 210,
+              "endMs": 380
+            },
+            {
+              "char": "忘",
+              "startMs": 700,
+              "endMs": 830
+            },
+            {
+              "char": "记",
+              "startMs": 830,
+              "endMs": 940
+            },
+            {
+              "char": "了",
+              "startMs": 940,
+              "endMs": 1190
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch74",
+      "key": "touch74",
+      "title": "你有没有在听我说话呀？",
+      "text": "你有没有在听我说话呀？",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch74.wav",
+          "durationMs": 1811.292,
+          "samples": 43471,
+          "syllables": [
+            {
+              "char": "你",
+              "startMs": 80,
+              "endMs": 220
+            },
+            {
+              "char": "有",
+              "startMs": 220,
+              "endMs": 340
+            },
+            {
+              "char": "没",
+              "startMs": 340,
+              "endMs": 460
+            },
+            {
+              "char": "有",
+              "startMs": 460,
+              "endMs": 600
+            },
+            {
+              "char": "在",
+              "startMs": 600,
+              "endMs": 740
+            },
+            {
+              "char": "听",
+              "startMs": 740,
+              "endMs": 880
+            },
+            {
+              "char": "我",
+              "startMs": 880,
+              "endMs": 1070
+            },
+            {
+              "char": "说",
+              "startMs": 1070,
+              "endMs": 1260
+            },
+            {
+              "char": "话",
+              "startMs": 1260,
+              "endMs": 1420
+            },
+            {
+              "char": "呀",
+              "startMs": 1420,
+              "endMs": 1680
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch74.wav",
+          "durationMs": 1898.75,
+          "samples": 45570,
+          "syllables": [
+            {
+              "char": "你",
+              "startMs": 80,
+              "endMs": 220
+            },
+            {
+              "char": "有",
+              "startMs": 220,
+              "endMs": 400
+            },
+            {
+              "char": "没",
+              "startMs": 400,
+              "endMs": 520
+            },
+            {
+              "char": "有",
+              "startMs": 520,
+              "endMs": 660
+            },
+            {
+              "char": "在",
+              "startMs": 660,
+              "endMs": 830
+            },
+            {
+              "char": "听",
+              "startMs": 830,
+              "endMs": 990
+            },
+            {
+              "char": "我",
+              "startMs": 990,
+              "endMs": 1120
+            },
+            {
+              "char": "说",
+              "startMs": 1120,
+              "endMs": 1320
+            },
+            {
+              "char": "话",
+              "startMs": 1320,
+              "endMs": 1540
+            },
+            {
+              "char": "呀",
+              "startMs": 1540,
+              "endMs": 1770
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch75",
+      "key": "touch75",
+      "title": "好安静哦……",
+      "text": "好安静哦……",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch75.wav",
+          "durationMs": 1046.917,
+          "samples": 25126,
+          "syllables": [
+            {
+              "char": "好",
+              "startMs": 70,
+              "endMs": 340
+            },
+            {
+              "char": "安",
+              "startMs": 340,
+              "endMs": 460
+            },
+            {
+              "char": "静",
+              "startMs": 460,
+              "endMs": 700
+            },
+            {
+              "char": "哦",
+              "startMs": 700,
+              "endMs": 920
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch75.wav",
+          "durationMs": 1209.625,
+          "samples": 29031,
+          "syllables": [
+            {
+              "char": "好",
+              "startMs": 90,
+              "endMs": 340
+            },
+            {
+              "char": "安",
+              "startMs": 340,
+              "endMs": 520
+            },
+            {
+              "char": "静",
+              "startMs": 520,
+              "endMs": 760
+            },
+            {
+              "char": "哦",
+              "startMs": 760,
+              "endMs": 1070
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch76",
+      "key": "touch76",
+      "title": "我陪着你呢。",
+      "text": "我陪着你呢。",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch76.wav",
+          "durationMs": 859.167,
+          "samples": 20620,
+          "syllables": [
+            {
+              "char": "我",
+              "startMs": 80,
+              "endMs": 210
+            },
+            {
+              "char": "陪",
+              "startMs": 210,
+              "endMs": 340
+            },
+            {
+              "char": "着",
+              "startMs": 340,
+              "endMs": 460
+            },
+            {
+              "char": "你",
+              "startMs": 460,
+              "endMs": 580
+            },
+            {
+              "char": "呢",
+              "startMs": 580,
+              "endMs": 770
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch76.wav",
+          "durationMs": 1117.208,
+          "samples": 26813,
+          "syllables": [
+            {
+              "char": "我",
+              "startMs": 90,
+              "endMs": 260
+            },
+            {
+              "char": "陪",
+              "startMs": 260,
+              "endMs": 400
+            },
+            {
+              "char": "着",
+              "startMs": 400,
+              "endMs": 580
+            },
+            {
+              "char": "你",
+              "startMs": 580,
+              "endMs": 700
+            },
+            {
+              "char": "呢",
+              "startMs": 700,
+              "endMs": 980
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch77",
+      "key": "touch77",
+      "title": "你不在的时候，我有乖乖的哦。",
+      "text": "你不在的时候，我有乖乖的哦。",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch77.wav",
+          "durationMs": 2234.708,
+          "samples": 53633,
+          "syllables": [
+            {
+              "char": "你",
+              "startMs": 70,
+              "endMs": 190
+            },
+            {
+              "char": "不",
+              "startMs": 190,
+              "endMs": 280
+            },
+            {
+              "char": "在",
+              "startMs": 280,
+              "endMs": 460
+            },
+            {
+              "char": "的",
+              "startMs": 460,
+              "endMs": 570
+            },
+            {
+              "char": "时",
+              "startMs": 570,
+              "endMs": 670
+            },
+            {
+              "char": "候",
+              "startMs": 670,
+              "endMs": 980
+            },
+            {
+              "char": "我",
+              "startMs": 1180,
+              "endMs": 1260
+            },
+            {
+              "char": "有",
+              "startMs": 1260,
+              "endMs": 1440
+            },
+            {
+              "char": "乖",
+              "startMs": 1440,
+              "endMs": 1630
+            },
+            {
+              "char": "乖",
+              "startMs": 1630,
+              "endMs": 1840
+            },
+            {
+              "char": "的",
+              "startMs": 1840,
+              "endMs": 1960
+            },
+            {
+              "char": "哦",
+              "startMs": 1960,
+              "endMs": 2150
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch77.wav",
+          "durationMs": 2565.958,
+          "samples": 61583,
+          "syllables": [
+            {
+              "char": "你",
+              "startMs": 80,
+              "endMs": 230
+            },
+            {
+              "char": "不",
+              "startMs": 230,
+              "endMs": 350
+            },
+            {
+              "char": "在",
+              "startMs": 350,
+              "endMs": 480
+            },
+            {
+              "char": "的",
+              "startMs": 480,
+              "endMs": 640
+            },
+            {
+              "char": "时",
+              "startMs": 640,
+              "endMs": 760
+            },
+            {
+              "char": "候",
+              "startMs": 760,
+              "endMs": 1100
+            },
+            {
+              "char": "我",
+              "startMs": 1400,
+              "endMs": 1490
+            },
+            {
+              "char": "有",
+              "startMs": 1490,
+              "endMs": 1710
+            },
+            {
+              "char": "乖",
+              "startMs": 1710,
+              "endMs": 1940
+            },
+            {
+              "char": "乖",
+              "startMs": 1940,
+              "endMs": 2110
+            },
+            {
+              "char": "的",
+              "startMs": 2110,
+              "endMs": 2260
+            },
+            {
+              "char": "哦",
+              "startMs": 2260,
+              "endMs": 2440
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch78",
+      "key": "touch78",
+      "title": "今天也辛苦啦！",
+      "text": "今天也辛苦啦！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch78.wav",
+          "durationMs": 1210,
+          "samples": 29040,
+          "syllables": [
+            {
+              "char": "今",
+              "startMs": 70,
+              "endMs": 230
+            },
+            {
+              "char": "天",
+              "startMs": 230,
+              "endMs": 350
+            },
+            {
+              "char": "也",
+              "startMs": 350,
+              "endMs": 540
+            },
+            {
+              "char": "辛",
+              "startMs": 540,
+              "endMs": 700
+            },
+            {
+              "char": "苦",
+              "startMs": 700,
+              "endMs": 820
+            },
+            {
+              "char": "啦",
+              "startMs": 820,
+              "endMs": 1080
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch78.wav",
+          "durationMs": 1397.125,
+          "samples": 33531,
+          "syllables": [
+            {
+              "char": "今",
+              "startMs": 80,
+              "endMs": 300
+            },
+            {
+              "char": "天",
+              "startMs": 300,
+              "endMs": 460
+            },
+            {
+              "char": "也",
+              "startMs": 460,
+              "endMs": 630
+            },
+            {
+              "char": "辛",
+              "startMs": 630,
+              "endMs": 820
+            },
+            {
+              "char": "苦",
+              "startMs": 820,
+              "endMs": 1050
+            },
+            {
+              "char": "啦",
+              "startMs": 1050,
+              "endMs": 1260
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch79",
+      "key": "touch79",
+      "title": "要是能一直陪着你就好了。",
+      "text": "要是能一直陪着你就好了。",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch79.wav",
+          "durationMs": 1940.708,
+          "samples": 46577,
+          "syllables": [
+            {
+              "char": "要",
+              "startMs": 70,
+              "endMs": 290
+            },
+            {
+              "char": "是",
+              "startMs": 290,
+              "endMs": 410
+            },
+            {
+              "char": "能",
+              "startMs": 410,
+              "endMs": 580
+            },
+            {
+              "char": "一",
+              "startMs": 580,
+              "endMs": 740
+            },
+            {
+              "char": "直",
+              "startMs": 740,
+              "endMs": 940
+            },
+            {
+              "char": "陪",
+              "startMs": 940,
+              "endMs": 1080
+            },
+            {
+              "char": "着",
+              "startMs": 1080,
+              "endMs": 1190
+            },
+            {
+              "char": "你",
+              "startMs": 1190,
+              "endMs": 1350
+            },
+            {
+              "char": "就",
+              "startMs": 1350,
+              "endMs": 1480
+            },
+            {
+              "char": "好",
+              "startMs": 1480,
+              "endMs": 1600
+            },
+            {
+              "char": "了",
+              "startMs": 1600,
+              "endMs": 1830
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch79.wav",
+          "durationMs": 2155.458,
+          "samples": 51731,
+          "syllables": [
+            {
+              "char": "要",
+              "startMs": 90,
+              "endMs": 290
+            },
+            {
+              "char": "是",
+              "startMs": 290,
+              "endMs": 460
+            },
+            {
+              "char": "能",
+              "startMs": 460,
+              "endMs": 650
+            },
+            {
+              "char": "一",
+              "startMs": 650,
+              "endMs": 780
+            },
+            {
+              "char": "直",
+              "startMs": 780,
+              "endMs": 1010
+            },
+            {
+              "char": "陪",
+              "startMs": 1010,
+              "endMs": 1190
+            },
+            {
+              "char": "着",
+              "startMs": 1190,
+              "endMs": 1360
+            },
+            {
+              "char": "你",
+              "startMs": 1360,
+              "endMs": 1490
+            },
+            {
+              "char": "就",
+              "startMs": 1490,
+              "endMs": 1610
+            },
+            {
+              "char": "好",
+              "startMs": 1610,
+              "endMs": 1780
+            },
+            {
+              "char": "了",
+              "startMs": 1780,
+              "endMs": 2030
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "touch80",
+      "key": "touch80",
+      "title": "喵～被你发现我在偷看啦！",
+      "text": "喵～被你发现我在偷看啦！",
+      "clips": [
+        {
+          "style": "活泼",
+          "file": "交互升级/活泼/touch80.wav",
+          "durationMs": 2131.542,
+          "samples": 51157,
+          "syllables": [
+            {
+              "char": "喵",
+              "startMs": 70,
+              "endMs": 380
+            },
+            {
+              "char": "被",
+              "startMs": 380,
+              "endMs": 520
+            },
+            {
+              "char": "你",
+              "startMs": 520,
+              "endMs": 640
+            },
+            {
+              "char": "发",
+              "startMs": 640,
+              "endMs": 780
+            },
+            {
+              "char": "现",
+              "startMs": 780,
+              "endMs": 1030
+            },
+            {
+              "char": "我",
+              "startMs": 1250,
+              "endMs": 1330
+            },
+            {
+              "char": "在",
+              "startMs": 1330,
+              "endMs": 1480
+            },
+            {
+              "char": "偷",
+              "startMs": 1480,
+              "endMs": 1630
+            },
+            {
+              "char": "看",
+              "startMs": 1630,
+              "endMs": 1780
+            },
+            {
+              "char": "啦",
+              "startMs": 1780,
+              "endMs": 2060
+            }
+          ]
+        },
+        {
+          "style": "软糯",
+          "file": "交互升级/软糯/touch80.wav",
+          "durationMs": 3111.292,
+          "samples": 74671,
+          "syllables": [
+            {
+              "char": "喵",
+              "startMs": 80,
+              "endMs": 480
+            },
+            {
+              "char": "被",
+              "startMs": 890,
+              "endMs": 1010
+            },
+            {
+              "char": "你",
+              "startMs": 1010,
+              "endMs": 1190
+            },
+            {
+              "char": "发",
+              "startMs": 1190,
+              "endMs": 1390
+            },
+            {
+              "char": "现",
+              "startMs": 1390,
+              "endMs": 1740
+            },
+            {
+              "char": "我",
+              "startMs": 1960,
+              "endMs": 2100
+            },
+            {
+              "char": "在",
+              "startMs": 2100,
+              "endMs": 2260
+            },
+            {
+              "char": "偷",
+              "startMs": 2260,
+              "endMs": 2490
+            },
+            {
+              "char": "看",
+              "startMs": 2490,
+              "endMs": 2680
+            },
+            {
+              "char": "啦",
+              "startMs": 2680,
+              "endMs": 2970
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

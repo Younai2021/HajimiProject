@@ -1,0 +1,182 @@
+{
+  "sampleRateHz": 24000,
+  "lines": [],
+  "effects": [
+    {
+      "id": "mew",
+      "file": "触摸音效/短喵.wav",
+      "style": "猫声",
+      "samples": 8389,
+      "durationMs": 349.542,
+      "syllables": []
+    },
+    {
+      "id": "long",
+      "file": "触摸音效/长喵.wav",
+      "style": "猫声",
+      "samples": 29429,
+      "durationMs": 1226.208,
+      "syllables": []
+    },
+    {
+      "id": "question",
+      "file": "触摸音效/疑问喵.wav",
+      "style": "猫声",
+      "samples": 10032,
+      "durationMs": 418,
+      "syllables": []
+    },
+    {
+      "id": "sweet",
+      "file": "触摸音效/撒娇喵.wav",
+      "style": "猫声",
+      "samples": 15323,
+      "durationMs": 638.458,
+      "syllables": []
+    },
+    {
+      "id": "startled",
+      "file": "触摸音效/惊吓喵.wav",
+      "style": "猫声",
+      "samples": 10045,
+      "durationMs": 418.542,
+      "syllables": []
+    },
+    {
+      "id": "protest",
+      "file": "触摸音效/抗议喵.wav",
+      "style": "猫声",
+      "samples": 14926,
+      "durationMs": 621.917,
+      "syllables": []
+    },
+    {
+      "id": "whine",
+      "file": "触摸音效/委屈喵.wav",
+      "style": "猫声",
+      "samples": 21251,
+      "durationMs": 885.458,
+      "syllables": []
+    },
+    {
+      "id": "proud",
+      "file": "触摸音效/得意喵.wav",
+      "style": "猫声",
+      "samples": 12752,
+      "durationMs": 531.333,
+      "syllables": []
+    },
+    {
+      "id": "giggle",
+      "file": "触摸音效/偷笑.wav",
+      "style": "气声",
+      "samples": 11222,
+      "durationMs": 467.583,
+      "syllables": []
+    },
+    {
+      "id": "hum",
+      "file": "触摸音效/轻哼.wav",
+      "style": "气声",
+      "samples": 8815,
+      "durationMs": 367.292,
+      "syllables": []
+    },
+    {
+      "id": "sigh",
+      "file": "触摸音效/叹气.wav",
+      "style": "气声",
+      "samples": 19350,
+      "durationMs": 806.25,
+      "syllables": []
+    },
+    {
+      "id": "inhale",
+      "file": "触摸音效/吸气.wav",
+      "style": "气声",
+      "samples": 10320,
+      "durationMs": 430,
+      "syllables": []
+    },
+    {
+      "id": "sneeze",
+      "file": "触摸音效/打喷嚏.wav",
+      "style": "气声",
+      "samples": 22440,
+      "durationMs": 935,
+      "syllables": []
+    },
+    {
+      "id": "rumble",
+      "file": "触摸音效/满足呼噜.wav",
+      "style": "猫声",
+      "samples": 35182,
+      "durationMs": 1465.917,
+      "syllables": []
+    },
+    {
+      "id": "squish",
+      "file": "触摸音效/脸颊啵唧.wav",
+      "style": "音效",
+      "samples": 5208,
+      "durationMs": 217,
+      "syllables": []
+    },
+    {
+      "id": "boing",
+      "file": "触摸音效/呆毛弹簧.wav",
+      "style": "音效",
+      "samples": 11568,
+      "durationMs": 482,
+      "syllables": []
+    },
+    {
+      "id": "knock",
+      "file": "触摸音效/额头轻敲.wav",
+      "style": "音效",
+      "samples": 4968,
+      "durationMs": 207,
+      "syllables": []
+    },
+    {
+      "id": "pad",
+      "file": "触摸音效/肉垫拍击.wav",
+      "style": "音效",
+      "samples": 4968,
+      "durationMs": 207,
+      "syllables": []
+    },
+    {
+      "id": "chime",
+      "file": "触摸音效/星星叮铃.wav",
+      "style": "音效",
+      "samples": 18528,
+      "durationMs": 772,
+      "syllables": []
+    },
+    {
+      "id": "silk",
+      "file": "触摸音效/发丝沙沙.wav",
+      "style": "音效",
+      "samples": 12912,
+      "durationMs": 538,
+      "syllables": []
+    },
+    {
+      "id": "cloth",
+      "file": "触摸音效/衣袖摩擦.wav",
+      "style": "音效",
+      "samples": 10872,
+      "durationMs": 453,
+      "syllables": []
+    },
+    {
+      "id": "step",
+      "file": "触摸音效/鞋子哒哒.wav",
+      "style": "音效",
+      "samples": 9120,
+      "durationMs": 380,
+      "syllables": []
+    }
+  ]
+}
