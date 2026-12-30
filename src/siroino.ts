@@ -264,7 +264,7 @@ export function pcSurface(seams?:Uint16Array){
       readBone('Head',head);readBone('Hips',hips)
       // A heel-to-toe change can leave both interpolated soles briefly in
       // the air. Translate the whole pose, preserving the head attachment.
-      const jump=id==='Backflip'||id==='Male_Run2Flip'
+      const jump=id==='Backflip'||id==='Male_Run2Flip'||!!frame?.body?.gesture?.air
       if(frame||tracked?.body?.size||a>0&&!jump){
         let floor=Infinity
         for(let k=1;k<coords.length;k+=3)floor=Math.min(floor,coords[k])
@@ -309,6 +309,9 @@ export function pcCharacter(model:T.Group,seams?:Uint16Array,fitTail?:(hips:T.Ma
     return {node,rest,motion}
   })
   const extra=new T.Matrix4()
+  // The portrait rotates on its own neck pivot after the PC pose is
+  // sampled. Share that local rotation with face-directed hand targets.
+  const portrait={pivot:new T.Vector3().setFromMatrixPosition(links[0].rest),rotation:links[0].node.quaternion}
   function restore(){
     for(const {node} of links){
       if(node.matrixAutoUpdate)continue
@@ -317,7 +320,7 @@ export function pcCharacter(model:T.Group,seams?:Uint16Array,fitTail?:(hips:T.Ma
     }
   }
   function apply(id:string,seconds:number,track=false,idle?:IdlePose,stance=0,tracked?:TrackedBody,frame?:MotionFrame){
-    surface.sample(id,seconds,idle,stance,tracked,frame)
+    surface.sample(id,seconds,idle,stance,tracked,track&&frame?.body?.gesture?{...frame,portrait}:frame)
     model.updateWorldMatrix(true,false)
     for(const {node,motion,rest} of links){
       const parent=node.parent!

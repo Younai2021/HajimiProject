@@ -13,7 +13,7 @@ const require=createRequire(import.meta.url)
 const data=require('../src/generated/siroino.json')
 const catalog=require('../assets/Shapeweld/catalog.json')
 const bundle=await build({
-  stdin:{contents:"export * from './src/siroino'; export * from './src/companion'; export {libraryExpression} from './src/libraryExpression'; export {characterTouch} from './src/characterTouch'; export {emotionRig} from './src/emotion'; export {forelock} from './src/forelock'; export {meshParts} from './src/parts'; export {decodeVrma} from './src/vrmaClip'; export * from './src/pcAvatar'; export {tailGesture,durations} from './src/tailGesture'; export {skinSeams} from './src/pcSkin'",resolveDir:process.cwd()},
+  stdin:{contents:"export * from './src/siroino'; export * from './src/companion'; export {gestures as touchGestures} from './src/gesturesList'; export {interactionBody} from './src/interactionBody'; export {libraryExpression} from './src/libraryExpression'; export {characterTouch} from './src/characterTouch'; export {emotionRig} from './src/emotion'; export {forelock} from './src/forelock'; export {meshParts} from './src/parts'; export {decodeVrma} from './src/vrmaClip'; export * from './src/pcAvatar'; export {tailGesture,durations} from './src/tailGesture'; export {skinSeams} from './src/pcSkin'",resolveDir:process.cwd()},
   bundle:true,platform:'node',format:'cjs',write:false,external:['three','@pixiv/three-vrm-materials-mtoon'],
   plugins:[pcScene,{name:'project-scenes',setup(ctx){
     ctx.onLoad({filter:/generated\/(hajimi|siroino)\.json$/},({path})=>({contents:'module.exports=require('+JSON.stringify(path)+')',loader:'js'}))
@@ -445,7 +445,7 @@ test('PC tail idle and panel gestures settle on the original curved mesh',()=>{
     if(mode!=='idle')control.play(mode)
     let motion=0,flex=0,rise=0,left=0,right=0,hairs
     maxStep=drift=0
-    const frames=mode==='idle'?411:Math.ceil(durations[mode]*60)
+    const frames=mode==='idle'?408:Math.ceil(durations[mode]*60)
     for(let f=0;f<frames;f++){
       const tip=frame()
       left=Math.max(left,tip.x)
@@ -477,7 +477,8 @@ test('PC tail idle and panel gestures settle on the original curved mesh',()=>{
     assert.equal(control.active,false)
     assert.deepEqual(p.array,rest,mode+' did not settle on the original sculpt')
     for(let f=0;f<12;f++)frame()
-    assert.deepEqual(p.array,rest)
+    if(mode==='idle')assert.notDeepEqual(p.array,rest,'the next idle cycle should already be moving')
+    else assert.deepEqual(p.array,rest)
   }
   for(const mode of ['slow','flick','lift','puff','natural']){
     const before=p.array.slice()
@@ -493,6 +494,49 @@ test('PC tail idle and panel gestures settle on the original curved mesh',()=>{
   }
   assert.deepEqual(p.array,rest)
   assert.equal(coat.visible,false)
+})
+
+test('Idle tail carries motion along the curve and across the cycle boundary',()=>{
+  const {control,p,step,center}=tailFixture(),rest=p.array.slice()
+  const peaks=[60,120,240].map(ring=>({ring,x:-Infinity,frame:0}))
+  // Measure the heading of the last sections independently. Translating
+  // a rigid hook can delay its position peak without rolling the bend.
+  const troughs=[148,172,196,220].map(ring=>({ring,yaw:Infinity,frame:0}))
+  let before,at,after
+  for(let i=1;i<=409;i++){
+    step(i/60,1/60)
+    for(const entry of peaks){
+      const x=center(entry.ring).x
+      if(x>entry.x){entry.x=x;entry.frame=i}
+    }
+    if(i>=90&&i<=201)for(const entry of troughs){
+      const dir=center(Math.min(entry.ring+24,236)).sub(center(entry.ring))
+      const yaw=Math.atan2(dir.x,-dir.y)
+      if(yaw<entry.yaw){entry.yaw=yaw;entry.frame=i}
+    }
+    if(i===407)before=center(240)
+    if(i===408){at=center(240);assert.deepEqual(p.array,rest)}
+    if(i===409)after=center(240)
+  }
+  assert.ok(peaks[0].frame+8<peaks[1].frame&&peaks[1].frame+8<peaks[2].frame)
+  for(let i=1;i<troughs.length;i++){
+    assert.ok(troughs[i].frame>troughs[i-1].frame+4,'bend stalled before the tip')
+    assert.ok(troughs[i].yaw<-.45,'distal section did not join the sweep')
+  }
+  const incoming=at.clone().sub(before),outgoing=after.clone().sub(at)
+  assert.ok(incoming.length()>.001&&outgoing.length()>.001)
+  assert.ok(incoming.distanceTo(outgoing)<.002,'velocity changed at the seam')
+  // Identical elapsed time, including substeps and a pause in mid-swing.
+  function sample(fps){
+    control.reset()
+    for(let i=1;i<=fps*2;i++)step(i/fps,1/fps)
+    const held=p.array.slice()
+    step(2,0)
+    assert.deepEqual(p.array,held)
+    return center(240)
+  }
+  const at30=sample(30)
+  for(const fps of [60,120,144])assert.ok(sample(fps).distanceTo(at30)<.0001)
 })
 
 test('PC tail clears the shins during a fast tuck',()=>{
@@ -538,6 +582,53 @@ test('The PC tail clears the ground through the full sit and seated idle',()=>{
       for(let i=0;i<tail.geometry.attributes.position.count;i++)
         floor=Math.min(floor,tail.getVertexPosition(i,v).applyMatrix4(tail.matrixWorld).y)
       assert.ok(floor>=-10.6001,id+' frame '+f+' / '+floor)
+    }
+  }
+})
+
+test('Dressed idle retains a rounded shoulder cap and a low, broad block heel',()=>{
+  globalThis.document={createElement:()=>createCanvas(1,1)}
+  globalThis.Path2D=Path2D
+  const {pc,root,dress,display}=pcAvatar()
+  pc.stand();dress()
+  const {coords,faces}=pc.binding
+  // Intersect the posed skin with two vertical planes, independent of
+  // tessellation. This samples the exposed cap, not the collar or sleeve.
+  function top(x){
+    let y=-Infinity
+    for(let i=0;i<faces.length;i+=3)for(let e=0;e<3;e++){
+      const a=3*faces[i+e],b=3*faces[i+(e+1)%3]
+      if(coords[a]<=x&&coords[b]>x){
+        const t=(x-coords[a])/(coords[b]-coords[a])
+        y=Math.max(y,coords[a+1]+(coords[b+1]-coords[a+1])*t)
+      }
+    }
+    return y
+  }
+  for(const s of [1,-1]){
+    const slope=(top(s*90/140)-top(s*120/140))*140/30
+    const angle=Math.atan(slope)*180/Math.PI
+    assert.ok(angle>13&&angle<19,'shoulder slope: '+angle)
+  }
+  for(const socks of [true,false]){
+    display(false,{outfit:{sleeves:true,shoes:true,socks}})
+    for(const side of ['L','R']){
+      const p=root.getObjectByName('星辉厚底鞋与蝴蝶结.'+side).geometry.attributes.position
+      let back=Infinity,front=-Infinity
+      for(let i=0;i<p.count;i++)if(p.getY(i)<-10.35){
+        back=Math.min(back,p.getZ(i));front=Math.max(front,p.getZ(i))
+      }
+      const length=front-back
+      let heel=0,arch=Infinity,cap=0
+      for(let i=0;i<p.count;i++){
+        const u=(p.getZ(i)-back)/length,h=(p.getY(i)+10.96)/length
+        if(u<.4&&h<.05)heel=Math.max(heel,u)
+        if(u>.36&&u<.4)arch=Math.min(arch,h)
+        if(u>.88)cap=Math.max(cap,h)
+      }
+      assert.ok(heel>.27&&heel<.34,'heel span: '+heel)
+      assert.ok(arch>.12&&arch<.22,'arch clearance: '+arch)
+      assert.ok(cap>.30&&cap<.39,'toe height: '+cap)
     }
   }
 })
@@ -1041,15 +1132,103 @@ test('Companion wrist reaches preserve both arm lengths, planted soles and retur
   }
 })
 
+test('All interaction gestures keep rig lengths, unique body poses and real sole heights',()=>{
+  const {touchGestures,interactionBody}=lib.exports
+  assert.equal(touchGestures.length,37)
+  const pc=pcSurface(),joints=require('../src/pcJoints.json'),time=pc.duration('Apose')
+  const point=name=>new Vector3(...joints[name].slice(1)).applyMatrix4(matrixFor(pc,name))
+  const idle={shift:0,arm:0,tilt:0,wrist:0},dt=1/60
+  function sample(kind,t,side=1,gain=1){
+    const behavior={kind,t,side,count:1,gain}
+    const body=interactionBody(()=>.43).step(dt,'活泼好动',idle,behavior)
+    const emotion={behavior,lean:0,sway:0}
+    pc.sample('Apose',time,undefined,1,undefined,{id:'Apose',time,dt,cut:true,stance:1,body,emotion,shoes:false})
+    assert.ok(pc.binding.palette.every(Number.isFinite),kind+' at '+t)
+    const chain=[]
+    for(const side of ['L','R'])for(const [a,b,c] of [['UpperArm','LowerArm','Hand'],['UpperLeg','LowerLeg','Foot']]){
+      const [root,mid,end]=[a,b,c].map(name=>point(name+'_'+side))
+      chain.push(root.distanceTo(mid),mid.distanceTo(end))
+    }
+    const sole=[Infinity,Infinity]
+    for(let i=0;i<pc.binding.coords.length;i+=3){
+      const k=Number(pc.binding.base[i]<0)
+      sole[k]=Math.min(sole[k],pc.binding.coords[i+1]+10.6)
+    }
+    return {action:body.gesture,chain,sole}
+  }
+  const rest=sample('张望',0,1,0)
+  const distinct=new Set()
+  for(const kind of touchGestures){
+    for(const side of [-1,1]){
+      const {action,chain,sole}=sample(kind,.84,side)
+      assert.ok(action,kind)
+      for(const [i,len] of chain.entries())assert.ok(Math.abs(len-rest.chain[i])<1e-4,kind+' segment '+i)
+      if(kind==='开心小跳'||kind==='横跳躲避')assert.ok(Math.min(...sole)>.54,kind)
+      else if(kind==='跺脚'||kind==='缩脚'){
+        assert.ok(sole[Number(side<0)]>.18&&Math.abs(sole[Number(side>0)])<.003,kind+' support '+side)
+      }else assert.ok(sole.every(h=>Math.abs(h)<.005),kind+' sole '+sole)
+      if(side===1)distinct.add(['Hips','Chest','Hand_L','Hand_R'].flatMap(name=>point(name).toArray().map(v=>v.toFixed(3))).join('/'))
+    }
+  }
+  assert.equal(distinct.size,touchGestures.length)
+  for(const kind of ['开心小跳','横跳躲避','生闷气']){
+    for(const t of [.44,2.7]){
+      const {sole,action}=sample(kind,t)
+      assert.ok(Math.abs(action.travel)+Math.abs(action.spin)<1e-6,kind)
+      assert.ok(sole.every(h=>Math.abs(h)<.005),kind+' landing')
+    }
+  }
+  sample('蹲下发呆',1)
+  const crouch=point('Hips').y
+  sample('生闷气',1)
+  assert.ok(point('Hips').y>crouch+1.1)
+  assert.ok(matrixFor(pc,'Hips').elements[0]<-.5)
+  sample('横跳躲避',1.25)
+  assert.ok(point('Hips').x<-.51)
+  for(const kind of ['横跳躲避','生闷气']){
+    // During an interrupted hold the local clock stands still as gain fades.
+    const {sole}=sample(kind,1.25,1,.5)
+    assert.ok(Math.min(...sole)>.24,kind+' slid through the return')
+  }
+})
+
+test('Tail guard, bristling and cradling give the tip distinct paths, then restore the rest curve',()=>{
+  const {model,tick,pc}=animatedRig()
+  const rig=lib.exports.emotionRig(()=>.4),tail=lib.exports.meshParts(model).get('Tail')
+  const coat=tail.getObjectByName('尾巴短毛'),p=tail.geometry.attributes.position
+  function sample(kind,t){
+    const e=rig.step(.05,false,false)
+    if(kind)lib.exports.accompany(e,{kind,t,side:-1,count:1,gain:1,emotion:kind==='猫爪威吓'?'炸毛':undefined})
+    pc.restore()
+    tick(t,.05,0,0,0,'微笑',0,false,0,0,0,0,0,0,0,false,0,0,undefined,undefined,undefined,0,e)
+    pc.animate({id:'Apose',time:pc.duration('Apose'),dt:.05,cut:true,stance:1,emotion:e})
+    return new Vector3().fromBufferAttribute(p,p.count-1)
+  }
+  sample('',0)
+  const rest=p.array.slice()
+  sample('护尾',.45)
+  assert.equal(coat.visible,true)
+  const hidden=sample('护尾',1.72)
+  assert.ok(hidden.z<-.8&&Math.abs(hidden.x)<1.65)
+  const hugged=sample('抱尾巴',1.72)
+  assert.ok(hugged.z>1&&hugged.x<-1&&hugged.y>hidden.y+1)
+  assert.deepEqual(p.array.slice(0,3*64*33),rest.slice(0,3*64*33))
+  sample('猫爪威吓',.68)
+  assert.equal(coat.visible,true)
+  sample('',0)
+  assert.equal(coat.visible,false)
+  assert.deepEqual(p.array,rest)
+})
+
 test('Ray picking resolves the actual PC surface, ear side, tuft vertex range and visible tail',()=>{
   const {pc,model,dress}=animatedRig(),camera=new OrthographicCamera(-7,7,2,-12,.1,65)
   pc.stand();dress()
   camera.position.z=12;camera.updateMatrixWorld()
   const parts=lib.exports.meshParts(model),tuft=lib.exports.forelock(parts.get('Crown').geometry.attributes.position)
-  const pick=lib.exports.characterTouch(model,tuft.contains)
-  function hit(x,y){
+  const pick=lib.exports.characterTouch(model,tuft.contains,pc.binding)
+  function hit(x,y,wholeCharacter=false){
     const p=new Vector3(x,y,0).applyMatrix4(model.matrixWorld).project(camera)
-    return pick(camera,p.x,p.y)
+    return pick(camera,p.x,p.y,wholeCharacter)
   }
   model.updateMatrixWorld(true)
   assert.equal(hit(-5,0),undefined)
@@ -1063,11 +1242,22 @@ test('Ray picking resolves the actual PC surface, ear side, tuft vertex range an
   assert.equal(hit(tuftPoint.x,tuftPoint.y-.02)?.region,'碰呆毛')
   assert.equal(hit(0,.58)?.region,'摸头')
   assert.equal(hit(.33,-.4)?.region,'戳脸颊')
+  for(const [x,y,region] of [
+    [0,.24,'敲额头'],[0,-.4,'点鼻尖'],[0,-.7,'挠下巴'],[.74,.45,'点发夹'],[-.8,-.6,'拨长发'],
+    [.72,-1.48,'拍肩膀'],[1.17,-2.2,'拉衣袖'],[2.02,-4.32,'碰手掌'],[.55,-10.4,'碰鞋子']
+  ]){
+    const picked=hit(x,y,true)
+    assert.equal(picked?.region,region)
+    if(x)assert.equal(picked.side,Math.sign(x),region)
+  }
+  assert.equal(hit(.55,-10.4),undefined)
   for(const s of [-1,1])assert.deepEqual(hit(.87*s,1.01),{region:'摸耳朵',side:s})
   model.rotation.y=Math.PI;model.updateMatrixWorld(true)
   assert.equal(hit(.27,-4.42)?.region,'碰尾巴')
   parts.get('Tail').visible=false
   assert.equal(hit(.27,-4.42),undefined)
+  assert.equal(hit(.27,-4.42,true)?.region,'其他部位')
+  assert.equal(hit(-5,0,true),undefined)
 })
 
 
@@ -1103,4 +1293,96 @@ test('Paused library scrubs restore the eyes, ears, forelock and tail without ed
   const again=seek('Surprised',1.14)
   assert.ok(again.raised&&again.tip.distanceTo(a.tip)<1e-6&&again.ear.angleTo(a.ear)<1e-6)
   assert.equal(again.round,a.round)
+})
+
+test('Interaction moves each free foot, plants the support sole and preserves limb lengths',()=>{
+  const pc=pcSurface(),joints=require('../src/pcJoints.json')
+  const body=lib.exports.interactionBody(()=>.51),dt=1/30
+  const idle={shift:0,arm:0,tilt:0,wrist:0}
+  const frame={id:'Apose',time:pc.duration('Apose'),stance:1,dt}
+  const apply=motion=>pc.sample(frame.id,frame.time,undefined,1,undefined,{...frame,body:motion})
+  const at=name=>new Vector3(...joints[name].slice(1)).applyMatrix4(matrixFor(pc,name))
+  apply()
+  const rest=pc.binding.coords.slice()
+  const pads=()=>pc.soles.map(i=>new Vector3().fromArray(pc.binding.coords,3*i))
+  const initial=pads(),lifted=new Set(),landed=new Set()
+  let before=initial
+  const length=name=>at(name).distanceTo(at(joints[name][0]))
+  const links=['L','R'].flatMap(s=>['LowerLeg','Foot','LowerArm','Hand'].map(n=>n+'_'+s))
+  const sizes=links.map(length),hips=[],arms=[]
+  let previous=at('Hips')
+  // Two deliberate transfers separated by a long, quiet stance.
+  for(let i=0;i<850;i++){
+    idle.shift=i<85?1:i>750?-1:0
+    const motion=body.step(dt,'活泼好动',idle)
+    apply(motion)
+    const current=at('Hips')
+    assert.ok(previous.distanceTo(current)<.068,'hip jumped on a change of support')
+    previous=current
+    hips.push(current.x)
+    arms.push(at('Hand_R').sub(at('UpperArm_R')).z)
+    const soles=pads()
+    let planted=0
+    // Heel and forefoot together distinguish a weight-bearing foot from
+    // a heel roll, and detect sliding even after a new landing position.
+    for(const [j,foot] of [[0,motion.feet.right],[2,motion.feet.left]]){
+      const fixed=soles[j].distanceTo(before[j])<1e-5&&soles[j+1].distanceTo(before[j+1])<1e-5
+      if(fixed)planted++
+      if(foot.lift>.1){
+        assert.ok(!fixed&&Math.min(soles[j].y,soles[j+1].y)>-10.51)
+        assert.ok((j===0?1:-1)*motion.feet.support>.95)
+        lifted.add(j)
+      }
+      if(fixed&&lifted.has(j)&&soles[j].distanceTo(initial[j])>.2&&soles[j].y< -10.58)landed.add(j)
+    }
+    assert.ok(planted>=1,'both feet moving at frame '+i)
+    before=soles
+    links.forEach((name,j)=>assert.ok(Math.abs(length(name)-sizes[j])<1e-5,name))
+  }
+  assert.ok(Math.max(...hips)-Math.min(...hips)>.32)
+  assert.equal(lifted.size,2)
+  assert.equal(landed.size,2)
+  assert.ok(Math.max(...arms)-Math.min(...arms)>.45)
+  for(let i=0;i<16;i++)apply(body.step(dt,undefined,idle))
+  assert.deepEqual(pc.binding.coords,rest)
+  body.reset()
+  apply(body.step(dt,undefined,idle))
+  assert.deepEqual(pc.binding.coords,rest)
+})
+
+test('An interaction step rolls onto the actual platform or bare toes before lifting',()=>{
+  const {pc,dress,display,root,model}=animatedRig(),dt=1/30
+  const boots=root.children.filter(m=>m.name.startsWith('星辉厚底鞋'))
+  const body=lib.exports.interactionBody(()=>.51),idle={shift:0,arm:0,tilt:0,wrist:0}
+  function sole(sign,shoes){
+    const a=shoes?boots[sign>0?0:1].geometry.attributes.position.array:pc.binding.coords
+    let low=Infinity,heel=Infinity
+    for(let i=0;i<a.length;i+=3){
+      if(!shoes&&a[i]*sign<=0)continue
+      const h=a[i+1]+model.position.y+10.6
+      if(a[i+2]<-.08)heel=Math.min(heel,h)
+      low=Math.min(low,h)
+    }
+    return {low,heel}
+  }
+  let heel=false,roll=false,swing=false
+  for(let i=0;i<600;i++){
+    idle.shift=i<85?1:0
+    const motion=body.step(dt,'活泼好动',idle)
+    const step=motion.feet.right
+    if(!heel&&step.pitch>.075&&!step.lift&&step.z>.2)heel=true
+    else if(!roll&&step.pitch>.075&&!step.lift)roll=true
+    else if(!swing&&step.lift>.12)swing=true
+    else continue
+    for(const shoes of [true,false]){
+      display(false,{outfit:{sleeves:true,shoes,socks:shoes}})
+      pc.animate({id:'Apose',time:pc.duration('Apose'),stance:1,body:motion,shoes,dt,cut:true})
+      dress()
+      const free=sole(-1,shoes)
+      assert.ok(Math.abs(sole(1,shoes).low)<.002)
+      assert.ok(Math.abs(free.low-step.lift)<.002)
+      assert.ok(free.heel>.045)
+    }
+  }
+  assert.ok(heel&&roll&&swing)
 })
