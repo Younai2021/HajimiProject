@@ -67,6 +67,7 @@
 
 ## 📰 News
 
+- **2026-12-30** · **In development (main, unreleased)** · [Interaction mode](docs/交互模式升级清单.md) now supports 14 touch regions and 50 gestures. This update adds 80 lines recorded in two styles each and 22 touch sound effects. Open Settings to preview gestures, play sounds, or read the character profile. The model also has updated hair, hands, clothing, and tail motion.
 - **2026-12-29** · [**v0.20.0**](docs/releases/v0.20.0.md) · The first [macOS preview](desktop/README.md) pairs the offline viewer with a desktop companion and focus timer. Try five companion modes, blendable emotions, voiced reactions, VRMA import and local face and body tracking (Beta).
 
 - **`2026-12-28` · `v0.12.1`** Online viewer, offline HTML downloads and automated release checks. Production files are kept separate from the public source tree.
