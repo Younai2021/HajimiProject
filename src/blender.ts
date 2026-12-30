@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { colors, decode } from './buffers'
 import { makeFace } from './face'
+import { refHair } from './refHair'
 import { hairSpring } from './hairSpring'
 import {renderStyle,type RenderStyle} from './renderStyle'
 import { paint } from './hairPaint'
@@ -37,10 +38,11 @@ function offsets(layer:Surface,name:string,size:number){
 
 // The hair shader consumes lock coordinates. Adjust its rest surface only
 // during a change of pose, independently of the moving highlights and tips.
-function hairKeys(layer:Surface,geo:T.BufferGeometry){
+function hairKeys(layer:Surface,geo:T.BufferGeometry,refit?:ReturnType<typeof refHair>){
   const p=geo.getAttribute('position') as T.BufferAttribute
   const rest=p.array.slice(),n=rest.length
-  const low=offsets(layer,'Down',n),high=offsets(layer,'Up',n),star=offsets(layer,'指星',n)
+  const key=(name:string)=>refit?refit(name,layer.shapes![name]!):offsets(layer,name,n)
+  const low=key('Down'),high=key('Up'),star=key('指星')
   let lastDown=0,lastUp=0,lastPose=0
   p.setUsage(T.DynamicDrawUsage)
   return (down:number,up:number,pose:number)=>{
@@ -125,7 +127,8 @@ export function blenderCharacter(iris?:T.Texture,asset:SceneData=catalog,native=
       const surface=native&&layer.id==='Tail'?{...layer,shapes:undefined}:layer
       const mesh=restMesh(surface,clothing.has(layer.id)?material.clone():material,style)
       if(mesh instanceof T.SkinnedMesh)skins.set(mesh,layer.bones!)
-      if(layer.id==='Hair')correct=hairKeys(layer,mesh.geometry)
+      const refit=native&&(layer.id==='Hair'||layer.id==='Crown')?refHair(layer.id,mesh.geometry):undefined
+      if(layer.id==='Hair')correct=hairKeys(layer,mesh.geometry,refit)
       obj=mesh
       layers.delete(node.part)
     }else obj=node.bone?new T.Bone():new T.Group()

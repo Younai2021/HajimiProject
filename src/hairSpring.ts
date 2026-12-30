@@ -64,7 +64,7 @@ function chain(points:V[],frequency:number,limit:number,carry:number,damping=1.1
   }}
 }
 
-function guides(side:number){
+function guides(side:number,fitted:boolean){
   const point=(x:number,y:number,z:number)=>new V(x*side,y,z)
   const rear=(width:number,depth:number,speed:number,reach:number)=>
     chain(Array.from({length:6},(_,i)=>{
@@ -75,7 +75,11 @@ function guides(side:number){
     rear(1.45,.63,13.6,.63),
     rear(2.58,1.05,11.8,.84),
     rear(3.16,1.94,10.6,1.02),
-    chain([point(.7,-.52,.28),point(.64,-1.2,.62),point(.48,-1.9,.79),point(.81,-2.7,.58)],18,.27,.58),
+    // Follow the contact arc through the collarbone and chest. The lighter
+    // hook may swing independently without lifting the broad upper lock.
+    fitted?chain([point(.71,-.52,.14),point(.48,-1.33,.49),
+      point(.63,-2.14,1.03),point(.64,-2.95,.91)],22,.16,.49,1.30):
+      chain([point(.7,-.52,.28),point(.64,-1.2,.62),point(.48,-1.9,.79),point(.81,-2.7,.58)],18,.27,.58),
     chain([point(.71,.48,.31),point(.78,-.06,.43),point(.74,-.61,.4)],26,.06,.45)
   ]
 }
@@ -89,6 +93,7 @@ function weights(mesh:Mesh,fringe:boolean,chains:ReturnType<typeof chain>[]){
   const values=chains.flatMap(chain=>chain.nodes.map(node=>node.offset))
   const first=chains.map(c=>values.indexOf(c.nodes[0].offset))
   const indices=new Uint8Array(n*2),blend=new Float32Array(n*4)
+  const curlLength=mesh.geometry.userData.refitHair?2.43:2.18
   const front=new Uint8Array(n),moving:number[]=[]
   const cheek=fringe?new Float32Array(n):undefined
   for(let i=0;i<n;i++){
@@ -108,7 +113,7 @@ function weights(mesh:Mesh,fringe:boolean,chains:ReturnType<typeof chain>[]){
     const layer=fringe?(centre?smoothstep(a,.045,.32):smoothstep(a,.32,.7)):depth-near
     const left=fringe?(centre?10:panel):side+(curl?3:near)
     const right=fringe?(centre?panel:side+4):curl?left:left+1
-    const t=fringe?clamp((.76-y)/.86,0,1)*2:curl?clamp((-.52-y)/2.18,0,1)*3:clamp((-.52-y)/4.68,0,1)*5
+    const t=fringe?clamp((.76-y)/.86,0,1)*2:curl?clamp((-.52-y)/curlLength,0,1)*3:clamp((-.52-y)/4.68,0,1)*5
     const s=fringe&&!centre?clamp((.48-y)/1.09,0,1)*2:t
     const bind=(slot:number,id:number,u:number,w:number)=>{
       const j=Math.min(Math.floor(u),chains[id].nodes.length-2)
@@ -193,7 +198,8 @@ export function hairSpring(model:Group){
   const centre=chain([new V(0,.76,.69),new V(0,.38,.82),new V(0,-.1,.84)],30,.032,.38)
   const panels=[-1,1].map(s=>chain([new V(.23*s,.76,.67),new V(.33*s,.36,.72),
     new V(.39*s,-.1,.71)],24,.047,.51,1.26))
-  const chains=[...guides(-1),...guides(1),centre,...panels]
+  const fitted=!!hair.geometry.userData.refitHair
+  const chains=[...guides(-1,fitted),...guides(1,fitted),centre,...panels]
   const long=weights(hair,false,chains),bangs=weights(fringe,true,chains)
   const face=model.getObjectByName(FACE) as Mesh|undefined
   const cheek=face?.morphTargetDictionary?.['鼓颊']

@@ -226,6 +226,14 @@ export function paint(flow:boolean,veiled=false,style:RenderStyle=renderStyle())
           vec3 low=mix(vec3(.214,.242,.764),vec3(.758,.236,.904),tips);
           c=mix(c,low,.19*freeLock*toon.w*weight);
           c=mix(c,vec3(.575,.869,1.),min(1.,(.48*flash+.45*silk)*weight*toon.w*freeLock));
+          // A broken, view-dependent glint tracks the bend of the front
+          // locks. Keep the face-framing roots and the back layers quiet.
+          float front=smoothstep(.22,.59,local.z)*smoothstep(.74,1.31,-y);
+          float bendLight=y+1.85-.15*flow+.11*axis.y+.055*cos(6.*w);
+          float ribbon=stroke(abs(bendLight),.163)*(.4+.6*catchLight);
+          float thread=stroke(abs(strand+.385),.044)*smoothstep(.44,.97,turn);
+          float bright=front*weight*toon.w*(.31*ribbon+.33*thread);
+          c=mix(c,mix(vec3(.59,.85,1.),vec3(1.,.71,1.),smoothstep(1.89,2.92,-y)),bright);
           vec2 coord=vec2(local.x+.35*local.z+.109*y,y-.106*local.x)*3.46;
           float stars=dust(coord,length(fwidth(coord)));
           float sky=freeLock*smoothstep(.44,1.69,-y)*(1.-.64*cover);

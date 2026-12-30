@@ -45,6 +45,67 @@ function surface(limit:number,decay=12){
     }}
 }
 
+// The chest strands have a different rest clearance at each height.
+// Sample the front panels separately from the sleeves. A waist ornament
+// must not push an entire curl forward when only its hooked tip touches.
+function frontPanels(parts:Map<string,Mesh>,hair:SkinnedMesh,front:Uint8Array){
+  const cloth=['Bodice','Skirt'].map(id=>{
+    const mesh=parts.get(id)!
+    const points=mesh.geometry.getAttribute('position')
+    const ids=probes(mesh,.032,-.93,-3.5).filter(i=>
+      Math.abs(points.getX(i))<1.45&&points.getZ(i)>-.2)
+    return {mesh,ids}
+  })
+  const p=hair.geometry.getAttribute('position')
+  const strands=probes(hair,.028,-.93,-3.3).filter(i=>front[i])
+  const gap=new Float32Array(64),memory=gap.slice()
+  const field=new Float32Array(96*96),transform=new Matrix4(),v=new Vector3()
+  function cell(x:number,y:number){
+    const a=Math.round(26*x)+48,b=Math.round(-26*y)
+    return a<1||b<1||a>94||b>94?0:b*96+a
+  }
+  return {
+    sample(toChest:Matrix4){
+      field.fill(-8)
+      gap.fill(0)
+      for(const {mesh,ids} of cloth){
+        if(!mesh.visible)continue
+        transform.multiplyMatrices(toChest,mesh.matrixWorld)
+        for(const i of ids){
+          mesh.getVertexPosition(i,v).applyMatrix4(transform)
+          const c=cell(v.x,v.y)
+          if(c)field[c]=Math.max(field[c],v.z)
+        }
+      }
+    },
+    strands,
+    block(i:number,x:number,y:number,z:number){
+      const c=cell(x,y)
+      if(!c)return
+      // Use the local panel first. Discount more distant samples at a
+      // sloping seam rather than taking the deepest cell in a wide box.
+      let depth=field[c]
+      for(let j=c-96;j<=c+96;j+=96)
+        depth=Math.max(depth,field[j-1]-.03,field[j]-.024,field[j+1]-.03)
+      const d=depth+.024-z
+      if(d<=0)return
+      const k=MathUtils.clamp(Math.floor(-p.getY(i)*9),0,30)+(p.getX(i)>0?32:0)
+      gap[k]=Math.max(gap[k],d)
+      gap[k+1]=Math.max(gap[k+1],d)
+    },
+    resolve(dt:number,reset:boolean){
+      const decay=reset?0:Math.exp(-18*dt)
+      for(let i=1;i<64;i++)if(i!==32)gap[i]=Math.max(gap[i],gap[i-1]-.064)
+      for(let i=62;i>=0;i--)if(i!==31)gap[i]=Math.max(gap[i],gap[i+1]-.064)
+      for(let i=0;i<64;i++)memory[i]=Math.min(.39,Math.max(gap[i],memory[i]*decay))
+    },
+    offset(i:number){
+      const t=MathUtils.clamp(-p.getY(i)*9,0,30)+(p.getX(i)>0?32:0),j=Math.floor(t)
+      return memory[j]+(memory[j+1]-memory[j])*(t-j)
+    }
+  }
+}
+
 type Binding={spring:BufferAttribute,ids:Uint32Array,front:Uint8Array}
 export function hairContacts(parts:Map<string,Mesh>,{spring,ids,front}:Binding){
   const hair=parts.get('Hair') as SkinnedMesh
@@ -87,6 +148,13 @@ export function hairContacts(parts:Map<string,Mesh>,{spring,ids,front}:Binding){
   // The shoulder curls start on the head and settle over the PC collar.
   // Blend their lower lengths into the moving chest frame before measuring
   // contacts, so a raised arm cannot pull the root across the cheek.
+  // The transferred locks already follow the PC chest at rest. The legacy
+  // shoulder ribbons still require their extra static depth correction.
+  const fitted=!!hair.geometry.userData.refitHair
+  const panels=fitted?frontPanels(parts,hair,front):undefined
+  const collarLift=fitted?0:.31
+  const sleeveDepth=fitted?1.34:pcFrame?1.12:.98
+  const crossing=[0,0]
   const locks=pcFrame?ids.filter(i=>front[i]&&p.getY(i)<-.57):[]
   const lateral=new Vector3(),guide=new Vector3()
   function layOverCollar(pose:number){
@@ -95,7 +163,7 @@ export function hairContacts(parts:Map<string,Mesh>,{spring,ids,front}:Binding){
       const w=MathUtils.smoothstep(depth,.57,1.97)*.93
       hair.getVertexPosition(i,q).applyMatrix4(transform)
       guide.fromBufferAttribute(p,i)
-      guide.z+=.31*MathUtils.smoothstep(depth,.81,1.85)
+      guide.z+=collarLift*MathUtils.smoothstep(depth,.81,1.85)
       // The right cuff rises to the cheek in Point. Give the loose tip
       // room on the inside of the elbow, leaving its root on the temple.
       if(guide.x<0)guide.x+=.37*pose*MathUtils.smoothstep(depth,1.22,2.4)
@@ -119,6 +187,9 @@ export function hairContacts(parts:Map<string,Mesh>,{spring,ids,front}:Binding){
     toChest.invert()
     curl.clear();back.clear()
     for(const side of inside)side.clear()
+    const release=reset?0:Math.exp(-12*dt)
+    crossing[0]*=release
+    crossing[1]*=release
     for(const {mesh,indices,id,arm} of body){
       if(!mesh.visible||!(mesh.material as Material).visible)continue
       transform.multiplyMatrices(toChest,mesh.matrixWorld)
@@ -129,7 +200,15 @@ export function hairContacts(parts:Map<string,Mesh>,{spring,ids,front}:Binding){
         if(-q.z>back.depth[c])back.depth[c]=-q.z
         // On the front, a passing sleeve guides the curls inwards. The
         // hand can cross the chest in front of them without pulling them.
-        if(arm&&Math.abs(q.x)>.4&&Math.abs(q.x)<1.55&&q.z<(pcFrame?1.12:.98)){
+        // When the forearm crosses the tip, the side-only field can no
+        // longer pass it outside the cuff. Detect the narrow gap between
+        // the sleeve and centre panel, one side at a time in chest space.
+        if(fitted&&arm&&q.y< -2.05&&q.y> -3.25&&q.z>1.04&&q.z<1.68){
+          const side=Number(id==='Arm.L')
+          const compression=1-MathUtils.smoothstep(Math.abs(q.x),.2,.58)
+          crossing[side]=Math.max(crossing[side],compression)
+        }
+        if(arm&&Math.abs(q.x)>.4&&Math.abs(q.x)<1.55&&q.z<sleeveDepth){
           const d=inside[Number(q.x>0)].depth,j=cell(q.z,q.y)
           d[j]=Math.max(d[j],-Math.abs(q.x))
         }
@@ -148,7 +227,7 @@ export function hairContacts(parts:Map<string,Mesh>,{spring,ids,front}:Binding){
         const side=inside[Number(p.getX(i)>0)]
         const inward=block(side,i,q.z,q.y,Math.abs(q.x)+.056)
         q.x-=Math.sign(q.x)*inward
-        block(curl,i,q.x,q.y,-q.z+(pcFrame?.075:.036))
+        if(!panels)block(curl,i,q.x,q.y,-q.z+(pcFrame?.075:.036))
       }else block(back,i,q.x,q.y,q.z+.075)
     }
     back.resolve(dt,reset);curl.resolve(dt,reset)
@@ -159,14 +238,43 @@ export function hairContacts(parts:Map<string,Mesh>,{spring,ids,front}:Binding){
       if(q.y< -2.45)block(inside[Number(p.getX(i)>0)],i,q.z+lookup(curl.push,i),q.y,Math.abs(q.x)+.065)
     }
     for(const side of inside)side.resolve(dt,reset)
+    if(panels){
+      panels.sample(toChest)
+      // Use the final lateral adjustment. A sleeve sweeping the hair
+      // over the chest changes the panel under the strand.
+      for(const i of panels.strands){
+        hair.getVertexPosition(i,q).add(offset.fromBufferAttribute(spring,i)).applyMatrix4(transform)
+        const side=Number(p.getX(i)>0)
+        const dx=Math.min(lookup(inside[side].push,i),.36*MathUtils.smoothstep(-p.getY(i),.82,1.65))
+        panels.block(i,q.x+(side?-dx:dx),q.y,q.z)
+      }
+      panels.resolve(dt,reset)
+    }
     const out=spring.array
     for(let k=0;k<ids.length;k++){
       const i=ids[k]
       let d=lookup(front[i]?curl.push:back.push,i)*(front[i]?1:-1)*(pcFrame?1:1-pose)
-      if(pcFrame&&front[i])d=Math.min(d,.37*MathUtils.smoothstep(-p.getY(i),.8,1.75))
+      if(panels&&front[i])d=panels.offset(i)
+      else if(pcFrame&&front[i])d=Math.min(d,.37*MathUtils.smoothstep(-p.getY(i),.8,1.75))
       const right=p.getX(i)>0
       const slide=front[i]?lookup(inside[Number(right)].push,i):0
-      const dx=(right?-1:1)*(pcFrame?Math.min(slide,.21*MathUtils.smoothstep(-p.getY(i),.91,1.82)):slide*(1-pose))
+      const limit=fitted?.36*MathUtils.smoothstep(-p.getY(i),.82,1.65):
+        .21*MathUtils.smoothstep(-p.getY(i),.91,1.82)
+      let dx=(right?-1:1)*(pcFrame?Math.min(slide,limit):slide*(1-pose))
+      const crossingTip=front[i]&&crossing[Number(right)]
+      if(crossingTip&&p.getY(i)< -1.26){
+        const w=crossingTip*MathUtils.smoothstep(-p.getY(i),1.26,1.70)
+        hair.getVertexPosition(i,q).add(offset.fromBufferAttribute(spring,i)).applyMatrix4(transform)
+        const tip=MathUtils.smoothstep(-p.getY(i),2.38,2.72)
+        // A single raised wrist leaves space near the shoulder. When both
+        // forearms close, settle the hair behind them against the collar.
+        const shoulder=1-MathUtils.smoothstep(-p.getY(i),1.78,2.08)
+        const opening=shoulder*(1-crossing[Number(!right)])
+        const centre=(right?1:-1)*(.123+.20*opening+(.22+.19*tip)*(Math.abs(p.getX(i))-.60))
+        const depth=1.073+.22*(p.getZ(i)-.95)+.19*tip-.38*(1-MathUtils.smoothstep(-p.getY(i),1.29,1.77))
+        dx+=(centre-q.x-dx)*w
+        d+=(depth-q.z-d)*w
+      }
       out[3*i]+=d*axis.x+dx*lateral.x
       out[3*i+1]+=d*axis.y+dx*lateral.y
       out[3*i+2]+=d*axis.z+dx*lateral.z
