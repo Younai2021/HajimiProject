@@ -46,7 +46,7 @@ function clock(){
     const $=s=>document.querySelector(s)
     const checked=(s,key='pressed')=>$(s)?.getAttribute('aria-'+key)==='true'
     if(document.body.matches('.inspecting,.archive')||!$('#body-tools').hidden||checked('#body-preview')||
-       checked('#body-mode')||checked('#idle-voice')||!$('#voice-audio').paused||
+       checked('#body-mode')||checked('#interaction-mode')||!$('#voice-audio').paused||
        ['#body-mode','#body-preview','#body-tools'].some(s=>$(s).getClientRects().length)||
        document.body.innerText.includes('素体')||!$('#gallery').hidden||$('#scene').getContext('webgl2').isContextLost())
       throw Error('Unsafe viewer state')

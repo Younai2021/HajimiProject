@@ -11,7 +11,7 @@ const libraries=['three','fflate','@pixiv/three-vrm-materials-mtoon']
 const voices={
   name:'offline-voices',
   setup(builder){
-    builder.onLoad({filter:/哈基米配音[\\/](?:manifest|互动|动作库)\.json$/},async({path})=>{
+    builder.onLoad({filter:/哈基米配音[\\/](?:manifest|互动|动作库|交互升级|触摸音效)\.json$/},async({path})=>{
       const bank=JSON.parse(await read(path))
       const clips=bank.lines.flatMap(line=>line.clips).concat(bank.effects??[])
       for(const clip of clips){
@@ -26,7 +26,7 @@ const voices={
   }
 }
 const [{outputFiles,metafile},source,style,licenses]=await Promise.all([
-  build({entryPoints:['src/main.ts'],plugins:[voices,pcScene],platform:'browser',write:false,bundle:true,metafile:true,target:'es2021',minify:true,legalComments:'inline'}),
+  build({entryPoints:['src/main.ts'],plugins:[voices,pcScene],loader:{'.md':'text'},platform:'browser',write:false,bundle:true,metafile:true,target:'es2021',minify:true,legalComments:'inline'}),
   read('index.html'),read('src/style.css'),
   Promise.all(libraries.map(async name=>name+'\n'+await read('node_modules/'+name+'/LICENSE')))
 ])
@@ -36,6 +36,7 @@ for(const id of Object.keys(metafile.inputs)){
 }
 const tracking=await trackingAssets(source)
 licenses.push(await read('assets/mediapipe/NOTICE.txt'))
+licenses.push(await read('node_modules/marked/LICENSE.md'))
 const script='/*! '+licenses.join('\n')+'*/\n'+outputFiles[0].text
 const illustrations=new Set(source.match(/\.\/hajimi card\/[^"]+\.jpg/g))
 export const viewer={source:tracking.site,tracking:tracking.files,style,script,illustrations}

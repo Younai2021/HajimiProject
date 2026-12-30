@@ -1,4 +1,6 @@
-import {companion,accompany,modes,previews,type CompanionMode,type Preview} from './companion'
+import {giftStar} from './giftStar'
+import {characterCard} from './characterCard'
+import {companion,accompany,previews,originalPreviews,type CompanionMode,type Preview} from './companion'
 import {characterTouch} from './characterTouch'
 import {meshParts} from './parts'
 import {forelock,type ForelockMode} from './forelock'
@@ -8,6 +10,7 @@ import {type HandMode,type Side} from './handGesture'
 import type { EarMode } from './earGesture'
 import { tailGesture,type TailMode } from './tailGesture'
 import { inkPass } from './ink'
+import { settingsPanel } from './settings'
 import { renderPanel } from './renderPanel'
 import { renderRatio } from './renderStyle'
 import { stage } from './stage'
@@ -20,8 +23,9 @@ import {emotionRig} from './emotion'
 import { pcAvatar } from './pcAvatar'
 import {fullOutfit,type Outfit} from './outfit'
 import { speechPlayer,interactionVoice } from './speech'
-import { voiceExpression,type Tone } from './interactionAudio'
+import { voiceExpression,touchEffects } from './interactionAudio'
 import { naturalIdle } from './naturalIdle'
+import { interactionBody } from './interactionBody'
 import { shapeweld } from './shapeweld'
 import {libraryExpression} from './libraryExpression'
 import { clamp,closest,wrap,turnAxis,gestures,cameraBounds,cameraLens,overhead,type Shot } from './controls'
@@ -55,26 +59,56 @@ const ground=stage()
 const outfitMenu=$('#outfit-panel')
 let render:ReturnType<typeof inkPass>
 const spin=new T.Group()
-world.add(spin)
+const gift=giftStar()
+world.add(spin,gift.root)
 let closeup=false,shot:Shot='head',offsetX=0,offsetY=0,topInset=0,bottomInset=0
 let zoom=100,scale=100,angle=0,pitch=0,yawTarget=0,pitchTarget=0,follow=true,rotating=false
 const orbit=turnAxis(),elevation=turnAxis()
 const speech=speechPlayer(notify,idleVoiceFailed)
 const idle=naturalIdle(speech.idle)
-const sound=$('#interaction-sound'),tone=$<HTMLSelectElement>('#interaction-tone')
-const volume=$<HTMLInputElement>('#interaction-volume')
+const bodyMotion=interactionBody()
 const feedback=interactionVoice(
   ()=>!document.hidden&&gallery.hidden&&!tracking&&!paused&&!speech.playing&&available(),
-  feedbackFailed
+  feedbackFailed,true
 )
 const partner=companion(Math.random,(cue,automatic)=>{
-  void feedback.react(cue,partner.mode,tone.value as Tone,automatic,liveTime)
+  // In interaction mode there is one automatic speech timer. Touch, the
+  // greeting and an explicit preview remain immediate.
+  if(interactive&&automatic&&cue.kind!=='打瞌睡'){
+    if(!feedback.enabled||settings.prefs.tone!=='自动'||!idle.claimVoice())return
+  }
+  void feedback.react(cue,partner.mode,settings.prefs.tone,automatic&&!interactive,liveTime)
 })
-const modeSelect=$<HTMLSelectElement>('#companion-mode'),cueSelect=$<HTMLSelectElement>('#companion-cue')
+const cueSelect=$<HTMLSelectElement>('#companion-cue')
 const companionState=$('#companion-state')
 const playCue=$<HTMLButtonElement>('#companion-play')
-for(const mode of modes)modeSelect.add(new Option(mode,mode))
-for(const cue of previews)cueSelect.add(new Option(cue,cue))
+const fullBodyCues=new Set<string>(previews.slice(originalPreviews.length))
+const groups=['原有动作','撒娇','调皮','抗议','日常','部位专属']
+for(const [i,label] of groups.entries()){
+  const group=document.createElement('optgroup')
+  group.label=label
+  const start=i===0?0:originalPreviews.length+(i-1)*8
+  for(const cue of previews.slice(start,start+(i===0?originalPreviews.length:8)))group.append(new Option(cue,cue))
+  cueSelect.append(group)
+}
+const effectChoice=$<HTMLSelectElement>('#effect-choice')
+for(const take of touchEffects)effectChoice.add(new Option(take.clip.file.split('/').at(-1)!.slice(0,-4),take.id))
+on('#effect-play',()=>{
+  if(!settings.prefs.replies){notify('请先开启动作与触摸声音');return}
+  if(!available()||paused||speech.open){notify('请先回到站立姿势并继续播放');return}
+  idle.interrupt()
+  void feedback.audition(touchEffects[effectChoice.selectedIndex])
+})
+let interactive=false
+const settings=settingsPanel(key=>{
+  const prefs=settings.prefs
+  if(key==='replies')setFeedback(prefs.replies)
+  if(key==='tone')feedback.stop()
+  if(key==='volume'||key==='effects')updateVolume()
+  if(!interactive)return
+  if(key==='mode')partner.select(prefs.mode)
+  if(key==='mode'||key==='voice'||key==='interval'||key==='tone')configureIdle(true,prefs.voice)
+},setLook)
 const quiet=()=>idle.enabled&&partner.mode==='完全静止'
 function interrupt(){
   feedback.stop()
@@ -83,37 +117,22 @@ function interrupt(){
 }
 
 function feedbackFailed(){
-  feedback.disable()
-  pressed(sound,false)
-  notify('互动声音未能播放，请重新开启。')
+  notify('本次声音播放失败，下次互动时会重试')
 }
-sound.onclick=()=>{
-  if(feedback.enabled)feedback.disable()
+function setFeedback(enabled:boolean){
+  if(!enabled)feedback.disable()
   else if(!feedback.enable()){feedbackFailed();return}
-  else if(motion.matches||quiet())notify('静止或减少动态效果时，互动声音也会暂停')
-  else notify('回到待机，轻触头发试试吧')
-  pressed(sound,feedback.enabled)
 }
-tone.onchange=()=>feedback.stop()
 function updateVolume(){
-  feedback.volume(volume.valueAsNumber/100)
-  $('#interaction-level').textContent=volume.value+'%'
+  const level=settings.prefs.volume/100
+  feedback.volume(level,settings.prefs.effects/100)
+  speech.idle.volume(level)
 }
-volume.oninput=updateVolume
+if(!settings.prefs.replies)feedback.disable()
 updateVolume()
 
-const interval=$<HTMLSelectElement>('#idle-interval')
-function markIdle(){
-  modeSelect.value=idle.enabled?partner.mode:''
-  pressed($('#natural-idle'),idle.enabled)
-  pressed($('#idle-voice'),!!idle.interval)
-  staticView=''
-}
 function idleVoiceFailed(){
-  speech.idle.disable()
-  idle.configure(idle.enabled,0)
-  markIdle()
-  notify('待机配音未能播放，请重新开启「轻声说话」。')
+  notify('本次待机语音播放失败，下次会自动重试')
 }
 function configureIdle(enabled:boolean,speak:boolean){
   feedback.stop()
@@ -121,24 +140,18 @@ function configureIdle(enabled:boolean,speak:boolean){
     if(quiet())partner.select('安静陪伴')
     else partner.cancel()
   }
-  if(speak&&partner.mode==='完全静止')partner.select('安静陪伴')
+  speech.idle.configure(settings.prefs.tone,partner.mode)
+  if(partner.mode==='完全静止'||settings.prefs.tone==='仅猫声')speak=false
   if(!speak)speech.idle.disable()
-  idle.configure(enabled,speak?Number(interval.value):0)
-  if(speak&&!speech.idle.enable()){idleVoiceFailed();return}
-  markIdle()
+  idle.configure(enabled,speak?Number(settings.prefs.interval):0)
+  if(speak&&!speech.idle.enable())idleVoiceFailed()
+  staticView=''
   if(enabled){
-    if(paused)notify('继续播放并回到待机后生效')
+    if(paused)notify('继续播放并回到站立姿势后生效')
     else if(speech.open)notify('收起配音面板后恢复自然待机')
-    else if(!canIdle())notify('手动动作优先，回到待机后生效')
+    else if(!canIdle())notify('手动动作优先，回到站立姿势后生效')
     else if(motion.matches)notify('系统已开启减少动态效果，待机小动作已停用')
   }
-}
-modeSelect.add(new Option('未开启',''),0)
-modeSelect.value=''
-modeSelect.onchange=()=>{
-  if(!modeSelect.value){configureIdle(false,false);return}
-  partner.select(modeSelect.value as CompanionMode)
-  configureIdle(true,!!idle.interval&&partner.mode!=='完全静止')
 }
 playCue.onclick=()=>{
   if(!avatar||motion.matches||quiet())return
@@ -148,18 +161,15 @@ playCue.onclick=()=>{
   }
   const cue=cueSelect.value as Preview
   if(inspecting)inspectBody(false)
-  if(cue.includes('尾巴'))frameModel(false)
+  if(cue.includes('尾巴')||fullBodyCues.has(cue))frameModel(false)
   else if(!closeup||shot!=='upper')frameModel(true,'upper')
   if(paused)pause(false)
   feedback.stop()
   idle.interrupt()
   partner.preview(cue)
-  motionPopup(false)
-  $('#motion').focus({preventScroll:true})
+  settings.close()
+  $('#settings').focus({preventScroll:true})
 }
-on('#natural-idle',()=>configureIdle(!idle.enabled,false))
-on('#idle-voice',()=>configureIdle(true,!idle.interval))
-interval.onchange=()=>{if(idle.interval)idle.configure(true,Number(interval.value))}
 const library=shapeweld({
   selecting:interrupt,
   canSpeak:()=>!speech.open&&!speech.playing&&!tracking&&!document.hidden&&gallery.hidden,
@@ -198,10 +208,11 @@ function bounds(){
   const short=innerHeight<=560&&innerWidth>innerHeight
   // On narrow screens the speech player occupies the space of the camera strip.
   const linked=!popup.hidden&&popup.classList.contains('linked')
-  const controls=!motions.hidden&&innerWidth>=1024&&!short
+  const controls=!outfitMenu.hidden&&!phone?outfitMenu:
+    !motions.hidden&&innerWidth>=1024&&!short?motions:undefined
   const beside=controls||linked&&(short||innerWidth>940)
   const extra=linked?(beside?0:Math.max(0,popup.offsetHeight-(phone?75:0))):
-    !outfitMenu.hidden?(phone?0:short?54:64):library.open&&phone?Math.min(260,innerHeight*.33)-68:
+    !outfitMenu.hidden?(phone?Math.max(0,outfitMenu.offsetHeight-75):0):library.open&&phone?Math.min(260,innerHeight*.33)-68:
     speech.open&&!(library.open&&short)?(short?59:phone?45:116):0
   const b=cameraBounds(innerWidth,innerHeight,scale,Number(closeup),topInset,bottomInset+extra,shot,tuft.raised)
   // Reserve the platform height above the head. Keep the ground and the
@@ -217,7 +228,7 @@ function bounds(){
     }
   }
   const side=beside||library.open&&!phone
-  const free=beside?innerWidth-(controls?motions:popup).offsetWidth-(short?12:Math.max(25,.033*innerWidth)):
+  const free=beside?innerWidth-(controls??popup).offsetWidth-(short?12:Math.max(25,.033*innerWidth)):
     side?innerWidth-(short?Math.min(.45*innerWidth,285)+18:Math.max(25,.033*innerWidth)+340):innerWidth
   const margin=side&&!short?Math.min(142,innerWidth*.12):0
   // The PC clips retain flight height. Leave room above a raised hand
@@ -255,6 +266,7 @@ const views:{button:HTMLElement,yaw:number,pitch?:number}[]=[
 // all the drawings together would require over 250 MiB of decoded pixels.
 const originals=all('#gallery img') as HTMLImageElement[]
 const source=(i:number)=>originals[i].dataset.src!
+characterCard(()=>source(4))
 function portraits(){
   for(const holder of all('[data-thumb]')){
     if(holder.hidden||holder.parentElement!.hidden||holder.firstChild)continue
@@ -279,12 +291,12 @@ let lastWave=0,lastBow=0,waveAt=0
 let wavingOnWalk=false
 let breathe=true,breathGain=Number(!motion.matches)
 const inertia=$<HTMLInputElement>('#spring-gain')
-const breathing=$<HTMLButtonElement>('#breathing')
+const breathing=$<HTMLInputElement>('#breathing')
 const breathingHint=breathing.title
 let reduced=motion.matches
 function markDynamics(){
   reduced=motion.matches
-  pressed(breathing,breathe&&!reduced)
+  breathing.checked=breathe&&!reduced
   breathing.disabled=inertia.disabled=reduced
   inertia.title=reduced?'系统已开启减少动态效果':''
   breathing.title=reduced?inertia.title:breathingHint
@@ -316,7 +328,7 @@ function pause(value:boolean){
   $('#motion').classList.toggle('paused',paused)
   $('#motion span').textContent=paused?'已暂停':titles[action]??'动作'
 }
-on('#pause',()=>{pause(!paused);motionPopup(false)})
+on('#pause',()=>pause(!paused))
 function motionPopup(open:boolean){
   if(open)library.show(false)
   $('#motion').setAttribute('aria-expanded',String(open))
@@ -337,13 +349,12 @@ function setAction(next:string,fromLibrary=false){
   if(!walking)walkTime=0
   pause(false)
   all('[data-action]').forEach(b=>pressed(b,b.dataset.action===next||wavingOnWalk&&b.dataset.action==='wave'))
-  motionPopup(false)
 }
 function perform(next:string){
   if(next==='wave'&&(action==='walk'||library.playback?.id==='Standard_Walk')){
     wavingOnWalk=true;waveAt=liveTime
     pressed($('[data-action="wave"]'),true)
-    pause(false);motionPopup(false)
+    pause(false)
     notify('行走中挥手')
     return
   }
@@ -481,6 +492,10 @@ function outfitPanel(open:boolean){
   outfitMenu.hidden=!open
 }
 on('#outfit',()=>outfitPanel(outfitMenu.hidden))
+on('#outfit-close',()=>{
+  outfitPanel(false)
+  $('#outfit').focus({preventScroll:true})
+})
 for(const b of all('[data-garment]'))b.onclick=()=>{
   if(inspecting||!avatar)return
   const item=b.dataset.garment as keyof Outfit
@@ -523,20 +538,27 @@ function openReferences(){
   const card=$('[data-original="'+current+'"]')
   references(card.dataset.set!,card)
 }
+function markView(){
+  const model=gallery.hidden&&!tracking
+  pressed($('#interaction-mode'),model&&interactive)
+  pressed($('#body-mode'),model&&inspecting)
+  pressed($('#preview'),model&&!interactive&&!closeup&&!inspecting)
+  pressed($('#closeup'),model&&!interactive&&closeup)
+  pressed($('#refs'),!gallery.hidden)
+}
 function setMode(refs:boolean){
-  picture.close()
   if(refs)library.show(false)
   if(refs){library.silence();interrupt();speech.show(false)}
+  // A gesture can reframe the model without leaving the current view.
+  if(refs||!gallery.hidden)motionPopup(false)
   const entering=refs&&gallery.hidden
   if(!refs&&!gallery.hidden)loadGallery()
   gallery.hidden=!refs
   $('#extra').hidden=!refs
   document.body.classList.toggle('archive',refs)
   if(entering)openReferences()
-  pressed($('#body-mode'),!refs&&inspecting&&!closeup)
-  pressed($('#preview'),!refs&&!closeup&&!inspecting);pressed($('#closeup'),!refs&&closeup);pressed($('#refs'),refs)
+  markView()
   moods(false)
-  motionPopup(false)
   outfitPanel(false)
   if(!refs)resume()
   else {cancelAnimationFrame(frame);frame=0}
@@ -577,11 +599,11 @@ function refreshBody(){
   staticView=''
 }
 function inspectBody(enabled:boolean){
+  if(enabled)leaveInteraction()
   inspecting=enabled
   document.body.classList.toggle('inspecting',enabled)
   pressed($('#body-preview'),enabled)
-  pressed($('#body-mode'),enabled&&!closeup)
-  pressed($('#preview'),!enabled&&!closeup)
+  markView()
   $('#body-tools').hidden=!enabled
   $<HTMLButtonElement>('#swept').disabled=enabled
   $('[data-frame="skirt"]').textContent=enabled?'髋膝':'裙饰'
@@ -625,6 +647,41 @@ function exitTracking(){
   pressed($('#tracking'),false)
   restoreView?.();restoreView=undefined
 }
+let previousMode:CompanionMode|undefined
+function leaveInteraction(){
+  if(!interactive||!previousMode)return
+  interactive=false
+  configureIdle(false,false)
+  partner.select(previousMode)
+  previousMode=undefined
+  markView()
+}
+function enterInteraction(){
+  previousMode=partner.mode
+  interactive=true
+  if(inspecting)inspectBody(false)
+  library.show(false)
+  speech.show(false)
+  setAction('idle')
+  frameModel(false)
+  view(0)
+  pc.hands.reset();markHands()
+  avatar.ears.reset();markEars()
+  tail.reset();markTail('natural')
+  emotions.reset();setMood('微笑')
+  wavingOnWalk=false
+  lastWave=lastBow=nod=apart=star=walking=wave=bow=0
+  const prefs=settings.prefs
+  partner.reset(prefs.mode)
+  configureIdle(true,prefs.voice)
+  setFeedback(prefs.replies)
+  if(!motion.matches&&!quiet())partner.preview('挥手问候')
+}
+on('#interaction-mode',()=>{
+  if(interactive){leaveInteraction();frameModel(false)}
+  else enterInteraction()
+})
+for(const b of all('nav button:not(#interaction-mode)'))b.addEventListener('click',leaveInteraction,true)
 on('#tracking',()=>tracking?exitTracking():enterTracking())
 for(const b of all('nav button:not(#tracking)'))b.addEventListener('click',exitTracking,true)
 window.addEventListener('pagehide',tracker.stop)
@@ -634,8 +691,11 @@ on('#preview',()=>{
   else frameModel(false)
 })
 on('#body-mode',()=>{
-  inspectBody(true)
+  settings.close()
+  exitTracking()
+  inspectBody(!inspecting)
   frameModel(false)
+  scene.focus({preventScroll:true})
 })
 on('#body-preview',()=>{inspectBody(!inspecting)})
 for(const key of ['#show-ears','#show-tail'])on(key,()=>{
@@ -659,7 +719,12 @@ on('#body-star',()=>{
   setAction('star')
 })
 on('#closeup',()=>!gallery.hidden&&closeup?setMode(false):frameModel(true))
-on('#refs',()=>setMode(true))
+on('#refs',()=>{
+  settings.close()
+  leaveInteraction()
+  exitTracking()
+  setMode(true)
+})
 function voicePanel(open:boolean){
   if(open)library.show(false)
   moods(false);motionPopup(false);outfitPanel(false)
@@ -724,7 +789,7 @@ function auto(value:boolean){
   pressed($('#turn'),value)
 }
 function view(i:number){
-  motionPopup(false);moods(false)
+  moods(false)
   auto(false)
   if((i>=3&&!closeup&&(!inspecting||views[i].pitch))||(views[i].pitch&&shot!=='head'))frameModel(true)
   yawTarget=closest(angle,views[i].yaw)
@@ -732,13 +797,14 @@ function view(i:number){
   if(motion.matches){angle=yawTarget;pitch=pitchTarget}
 }
 function home(){
+  leaveInteraction()
+  bodyMotion.reset()
   resetCloth=true
   performExpression=libraryExpression()
   linkExpressions=true;pressed(linkButton,true)
-  feedback.disable();pressed(sound,false)
-  tone.selectedIndex=0;volume.value=volume.defaultValue;updateVolume()
+  feedback.stop()
   partner.reset();cueSelect.selectedIndex=0
-  idle.reset();speech.idle.disable();interval.value='60';markIdle()
+  idle.reset();speech.idle.disable();staticView=''
   library.show(false);library.clear();library.resetSound()
   speech.show(false)
   view(0);frameModel(false)
@@ -758,7 +824,7 @@ function move(dx:number,dy:number){
   pitchTarget=clamp(pitchTarget+dy,-.52,closeup&&shot==='head'?1.35:.52)
 }
 function setLook(toggle:boolean){
-  follow=toggle;gazeX=gazeY=0
+  follow=settings.look.checked=toggle;gazeX=gazeY=0
   pressed($('#look'),follow)
 }
 views.forEach(({button},i)=>button.onclick=()=>view(i))
@@ -796,6 +862,8 @@ async function savePhoto(cutout:boolean){
 $('#shot').addEventListener('click',e=>savePhoto(e.shiftKey))
 let shifting=false,firstDrag=false
 scene.addEventListener('pointerdown',e=>{
+  feedback.unlock()
+  speech.idle.unlock()
   shifting=e.shiftKey
   firstDrag=true
 })
@@ -805,12 +873,13 @@ function available(ready=canIdle()){
   return ready&&!inspecting&&mood==='微笑'&&!motion.matches&&!quiet()
 }
 function tap(x:number,y:number){
-  if(tracking||paused||shifting||!available())return
-  const hit=pick(camera,x/innerWidth*2-1,1-y/innerHeight*2)
+  if(tracking||paused||shifting||!available()||(interactive&&!settings.prefs.touch))return
+  const hit=pick(camera,x/innerWidth*2-1,1-y/innerHeight*2,interactive)
   if(!hit)return
   feedback.stop()
   idle.interrupt()
-  partner.touch(hit.region,hit.side)
+  if(hit.region==='其他部位')partner.other(hit.side)
+  else partner.touch(hit.region,hit.side)
 }
 const dragging=gestures(scene,(dx,dy)=>{
   if(shifting){
@@ -829,7 +898,7 @@ const dragging=gestures(scene,(dx,dy)=>{
 },factor=>setZoom(zoom*factor),tap)
 scene.addEventListener('pointermove',e=>{
   if(tracking||dragging()||rotating||paused||e.pointerType==='touch')return
-  if(available()&&(e.movementX||e.movementY))partner.wake()
+  if(!interactive&&available()&&(e.movementX||e.movementY))partner.wake()
   if(!follow||quiet())return
   // The face can be off centre after panning or opening a side panel.
   // Project a point on the head pivot axis, independent of the eye turn.
@@ -899,7 +968,7 @@ document.addEventListener('keydown',e=>{
         speech.toggle()
       }
       break
-    case 'f':case 'F':frameModel(!closeup);break
+    case 'f':case 'F':leaveInteraction();frameModel(!closeup);break
     case 'Escape':
       if(!outfitMenu.hidden){outfitPanel(false);$('#outfit').focus({preventScroll:true})}
       else if(!popup.hidden||!$('#motions').hidden){moods(false);motionPopup(false)}
@@ -975,6 +1044,7 @@ function display(t:number){
   }
   spin.rotation.set(pitch,angle,0,'XYZ')
   if(tracking){
+    gift.root.visible=false
     tuft.update(dt)
     frame=requestAnimationFrame(display)
     trackingTime+=dt
@@ -998,7 +1068,7 @@ function display(t:number){
   const frozen=quiet()&&ready&&!speech.playing&&!partner.active
   const live=!motion.matches&&!frozen
   const state=paused?'已暂停':motion.matches?'系统已减少动态效果':manual?'手动控制中':
-    behavior.gain?behavior.kind+(behavior.count>1?' × '+behavior.count:''):quiet()?'已静止':
+    behavior.gain?(behavior.combo??behavior.kind)+(behavior.count>1?' × '+behavior.count:''):quiet()?'已静止':
     automatic?'自然待机中':'轻触头发、耳朵或脸颊'
   if(companionState.textContent!==state)companionState.textContent=state
   const blocked=motion.matches||quiet()
@@ -1020,6 +1090,7 @@ function display(t:number){
     menu.refresh()
     staticView=''
   }
+  void feedback.advance(behavior.t)
   const utterance=speech.sample()??feedback.sample()
   if(utterance&&performVoice&&live&&!manualFace&&!library.active&&['idle','walk','wave'].includes(action))
     voiceExpression(emotion,utterance.clip,utterance.ms,utterance.id,utterance.levels)
@@ -1039,6 +1110,11 @@ function display(t:number){
   // Reuse the composited WebGL frame when motion has stopped. Keep polling
   // the camera so drag, zoom and screenshots work on a paused pose.
   const idlePose=idle.tick(dtPose,ready&&!quiet()&&!inspecting&&mood==='微笑',motion.matches,clock,partner.active||feedback.busy)
+  // Head controls and the A pose still use the standing clip. Give a
+  // free foot time to land before returning the stance to that clip.
+  if(!live||inspecting||selected||!['idle','up','down','apose'].includes(action))bodyMotion.reset()
+  const body=bodyMotion.step(dtPose,(interactive||!!emotion.behavior&&fullBodyCues.has(emotion.behavior.kind))&&available(ready)&&!selected?partner.mode:undefined,
+    idlePose,emotion.behavior,gazeX*followNow,performVoice?utterance:undefined)
   const still=!speech.playing&&!feedback.busy&&!dirty&&(paused||frozen||(motion.matches&&!emotions.active&&!tuft.moving&&!pc.hands.moving&&!avatar.ears.active&&!tail.active&&!library.moving&&action!=='walk'&&action!=='wave'&&action!=='bow'&&!wave&&!bow&&!walking))
   let viewKey=''
   if(still){
@@ -1087,12 +1163,13 @@ function display(t:number){
     else if(action==='walk')pc.animate({...step,id:'Standard_Walk',time:walkTime%pc.duration('Standard_Walk')})
     else if(action==='wave')pc.animate({...step,id:'Wave',time:phase/3.3*pc.duration('Wave')})
     else if(action==='bow')pc.animate({...step,id:'Bow',time:phase/2.4*pc.duration('Bow')})
-    else pc.animate({...step,id:'Apose',time:pc.duration('Apose'),stance:1-ease(apart),idle:idlePose,emotion,
+    else pc.animate({...step,id:'Apose',time:pc.duration('Apose'),stance:1-ease(apart),idle:body?undefined:idlePose,body,shoes:outfit.shoes,emotion,
       breath:!live||inspecting?0:breathGain*Math.sin(liveTime*1.68)*(1-apart)})
   }
   // Clearing a clip to return to idle also marks the library dirty. Keep
   // the cloth's momentum on that transition, but never on an explicit seek.
   avatar.dress(resetCloth||!live||(seek&&library.active)?undefined:paused?0:dt)
+  gift.update(behavior,pc.binding,avatar.model,camera)
   resetCloth=false
   if(!inspecting&&advance)avatar.updateHair(paused||seek?0:dt,live,ease(star),inertia.valueAsNumber/100)
   ground.update(pitch,pivot,pc)
@@ -1114,7 +1191,7 @@ function fallback(message:string){
   exitTracking()
   $<HTMLButtonElement>('#tracking').disabled=true
   setMode(true)
-  $<HTMLButtonElement>('#body-mode').disabled=$<HTMLButtonElement>('#preview').disabled=$<HTMLButtonElement>('#closeup').disabled=true
+  $<HTMLButtonElement>('#interaction-mode').disabled=$<HTMLButtonElement>('#body-mode').disabled=$<HTMLButtonElement>('#preview').disabled=$<HTMLButtonElement>('#closeup').disabled=true
   notify(message,8000)
 }
 try{
@@ -1128,7 +1205,7 @@ try{
   render=inkPass(renderer,world,camera,ground.scene,avatar.shadow,avatar.style)
   const crown=meshParts(avatar.model).get('Crown')!
   tuft=forelock(crown.geometry.getAttribute('position') as T.BufferAttribute)
-  pick=characterTouch(avatar.model,tuft.contains)
+  pick=characterTouch(avatar.model,tuft.contains,avatar.pc.binding)
   resetTuft()
   tail=tailGesture(avatar.model)
   pc=avatar.pc

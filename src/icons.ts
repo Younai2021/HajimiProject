@@ -1,4 +1,6 @@
 const icons:Record<string,string>={
+  paw:'<ellipse cx="4.4" cy="10" rx="1.9" ry="2.6" transform="rotate(-23 4.4 10)"/><ellipse cx="9" cy="5.6" rx="2" ry="2.8"/><ellipse cx="15.2" cy="5.6" rx="2" ry="2.8"/><ellipse cx="19.6" cy="10" rx="1.9" ry="2.6" transform="rotate(23 19.6 10)"/><path d="M12 11c-2.2 0-3.4 2.2-5.5 4.3C3 19 6 22.3 9.7 20.6q2.3-1 4.6 0C18 22.3 21 19 17.5 15.3 14.9 12.5 14.2 11 12 11Z"/>',
+  gear:'<circle cx="12" cy="12" r="3.3"/><path d="m10 2-.6 2.4-2 .9-2.2-1.1-2.4 3.9 1.9 1.8v4l-1.9 1.8 2.4 4 2.3-1.1 1.9.9.6 2.5h4l.6-2.5 1.9-.9 2.3 1.1 2.4-4-1.9-1.8v-4l1.9-1.8-2.4-3.9-2.2 1.1-2-.9L14 2Z"/>',
   palette:'<path d="M12 3a9 9 0 1 0 0 18c2.2 0 2.5-1.8 1.5-3.1-1.1-1.5-.1-3 1.4-3H17a4 4 0 0 0 4-4C21 6.5 17.1 3 12 3Z"/><g stroke="none" fill="currentColor"><circle cx="7" cy="12" r="1.35"/><circle cx="10" cy="7.7" r="1.35"/><circle cx="15" cy="8.3" r="1.35"/></g>',
   tracking:'<path d="M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3m0 8v3q0 2-2 2h-3m-8 0H5q-2 0-2-2v-3M8 9v2m8-2v2m-8 4q4 4 8 0"/>',
   shirt:'<path d="m8 3-6 3 2 5 3-1v10h10V10l3 1 2-5-6-3a4 4 0 0 1-8 0Z"/>',

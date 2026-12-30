@@ -142,7 +142,7 @@
       </section>
       <div id="expressions" class="glass" hidden aria-label="选择表情"></div>
       <div id="motions" class="glass" hidden aria-label="选择动作">
-        <button data-action="idle" title="着装原画站姿" aria-pressed="true">待机</button>
+        <button data-action="idle" title="着装原画站姿" aria-pressed="true">站立</button>
         <button data-action="star" aria-pressed="false" title="初始立绘 · 指星 (I)">指星</button>
         <button data-action="wave" title="挥手 (W)，行走时可同时挥手" aria-pressed="false">挥手</button>
         <button data-action="bow" aria-pressed="false" title="鞠躬 (B)">鞠躬</button>
@@ -151,39 +151,6 @@
         <button data-action="down" title="低头 30° (D)" aria-pressed="false">低头</button>
         <button data-action="apose" title="人台站姿 (A)" aria-pressed="false">展臂</button>
         <button id="pause" data-icon="pause" aria-label="暂停动作" aria-pressed="false" title="暂停动作 (P)"></button>
-        <div id="motion-settings" role="group" aria-label="动态设置">
-          <button id="breathing" aria-pressed="true" title="待机时头部、肩膀与身体随呼吸起伏">呼吸</button>
-          <label for="spring-gain">发丝惯性</label>
-          <input id="spring-gain" type="range" min="0" max="140" step="5" value="100">
-          <output id="spring-level" for="spring-gain">100%</output>
-        </div>
-        <div id="idle-actions" role="group" aria-label="待机设置">
-          <button id="natural-idle" aria-pressed="false" title="按陪伴模式自动做小动作，手动动作优先">自然待机</button>
-          <button id="idle-voice" aria-pressed="false" title="开启自然待机并随机轻声说话，手动配音优先">轻声说话</button>
-          <label>间隔
-            <select id="idle-interval" aria-label="待机说话间隔">
-              <option value="30">30～60 秒</option>
-              <option value="60" selected>1～2 分钟</option>
-              <option value="120">2～4 分钟</option>
-            </select>
-          </label>
-        </div>
-        <div id="companion" role="group" aria-label="陪伴与互动">
-          <label>陪伴<select id="companion-mode" aria-label="陪伴模式"></select></label>
-          <select id="companion-cue" aria-label="待机动作预览"></select>
-          <button id="companion-play" title="单独预览一次，不改变待机设置">预览</button>
-          <output id="companion-state" aria-live="polite"></output>
-        </div>
-        <div id="interaction-audio" role="group" aria-label="互动声音设置">
-          <button id="interaction-sound" aria-pressed="false" title="轻触角色或预览问候等动作时，播放配音和猫声">互动声音</button>
-          <select id="interaction-tone" aria-label="互动声音语气">
-            <option value="自动">随情境</option>
-            <option>活泼</option><option>软糯</option><option>仅猫声</option>
-          </select>
-          <label for="interaction-volume">音量</label>
-          <input id="interaction-volume" type="range" min="0" max="100" step="5" value="65">
-          <output id="interaction-level" for="interaction-volume">65%</output>
-        </div>
         <div class="hand-actions" data-side="L" role="group" aria-label="角色左手">
           <span>左手</span>
           <button data-hand="natural" aria-pressed="true" title="恢复当前动作的手势">自然</button>
@@ -223,9 +190,15 @@
         </div>
       </div>
       <div id="outfit-panel" class="glass" role="group" aria-label="服饰设置" hidden>
-        <button role="switch" aria-checked="true" data-garment="sleeves">衣袖</button>
-        <button role="switch" aria-checked="true" data-garment="socks">袜子</button>
-        <button role="switch" aria-checked="true" data-garment="shoes">鞋子</button>
+        <div class="outfit-title">
+          <strong data-icon="shirt">服饰</strong>
+          <button id="outfit-close" data-icon="close" aria-label="收起服饰"></button>
+        </div>
+        <div class="outfit-list">
+          <button role="switch" aria-checked="true" data-garment="sleeves">衣袖</button>
+          <button role="switch" aria-checked="true" data-garment="socks">袜子</button>
+          <button role="switch" aria-checked="true" data-garment="shoes">鞋子</button>
+        </div>
       </div>
       <div id="dock" class="glass">
         <button id="turn" data-icon="orbit" aria-pressed="false"><span>自动旋转</span></button>
@@ -290,32 +263,95 @@
       </div>
       <nav class="glass" aria-label="预览模式">
         <button id="preview" data-icon="body" title="SiroinoSotai PC 着装" aria-pressed="true">着装</button>
-        <button id="body-mode" data-icon="cube" aria-pressed="false" title="SiroinoSotai PC 素体检查 (T)" aria-keyshortcuts="T">素体</button>
+        <button id="interaction-mode" data-icon="paw" aria-pressed="false" title="自然待机、随机语音与点击互动">交互模式</button>
         <button id="closeup" data-icon="head" aria-pressed="false">特写</button>
         <button id="tracking" data-icon="tracking" aria-pressed="false" aria-controls="tracking-panel" title="进入面捕并开启摄像头，画面仅在本机处理">面捕</button>
-        <button id="refs" data-icon="images" aria-pressed="false" title="浏览原画与角色设定">原画</button>
       </nav>
       <div id="actions">
-        <button class="glass model-ui" id="rendering" data-icon="palette" aria-controls="render-panel" aria-expanded="false" aria-label="画质设置" title="画质设置"><span>画质</span></button>
         <button class="glass" id="night" data-icon="moon" title="切换夜景" aria-label="切换夜景"></button>
         <button class="glass model-ui" id="shot" data-icon="camera" title="保存高清截图 (S) · 按住 Shift 导出透明底" aria-label="保存截图" aria-keyshortcuts="S Shift+S"></button>
         <button class="glass" id="screen" data-icon="expand" title="全屏" aria-label="全屏"></button>
+        <button class="glass" id="settings" data-icon="gear" aria-controls="settings-panel" aria-expanded="false" aria-label="设置" title="设置"></button>
       </div>
-      <section id="render-panel" class="model-ui glass" aria-label="画质设置" hidden>
-        <div class="render-title"><strong>画面风格</strong><button id="render-default">恢复默认</button></div>
-        <div class="render-choices" role="group" aria-label="选择画面风格">
-          <button data-render="art" aria-pressed="true"><strong>原画</strong><small>柔和配色</small></button>
-          <button data-render="anime" aria-pressed="false"><strong>动画</strong><small>清晰明暗</small></button>
-          <button data-render="fine" aria-pressed="false"><strong>精致</strong><small>发丝星光</small></button>
-          <button data-render="lite" aria-pressed="false"><strong>轻量</strong><small>降低负载</small></button>
+      <section id="settings-panel" class="glass" aria-label="设置" hidden>
+        <div class="settings-title"><strong>设置</strong><button id="settings-close" data-icon="close" aria-label="收起设置"></button></div>
+        <div class="settings-links">
+          <button id="refs" data-icon="images" aria-pressed="false" aria-controls="gallery">原画<i data-icon="right"></i></button>
+          <button id="character-card" data-icon="head" aria-haspopup="dialog" aria-controls="profile">人物卡设定<i data-icon="right"></i></button>
+          <details id="render-panel" class="model-ui">
+            <summary data-icon="palette">画面风格<span id="render-current"></span><i data-icon="right"></i></summary>
+            <div class="render-choices" role="group" aria-label="选择画面风格">
+              <button data-render="art" aria-pressed="true"><strong>原画</strong><small>柔和配色</small></button>
+              <button data-render="anime" aria-pressed="false"><strong>动画</strong><small>清晰明暗</small></button>
+              <button data-render="fine" aria-pressed="false"><strong>精致</strong><small>发丝星光</small></button>
+              <button data-render="lite" aria-pressed="false"><strong>轻量</strong><small>降低负载</small></button>
+            </div>
+            <label for="shine">发丝与眼睛高光 <output id="shine-level" for="shine">100%</output></label>
+            <input id="shine" type="range" min="0" max="150" step="5" value="100">
+            <button id="render-default">恢复默认</button>
+          </details>
         </div>
-        <label for="shine">发丝与眼睛高光 <output id="shine-level" for="shine">100%</output></label>
-        <input id="shine" type="range" min="0" max="150" step="5" value="100">
+        <fieldset>
+          <legend data-icon="paw">交互模式</legend>
+          <label>陪伴风格<select id="pref-mode"></select></label>
+          <label>点击互动<input type="checkbox" id="pref-touch" checked></label>
+          <label>随机说话<input type="checkbox" id="pref-voice" checked></label>
+          <label>说话间隔<select id="pref-interval">
+              <option value="30" selected>30～60 秒</option>
+              <option value="60">1～2 分钟</option>
+              <option value="120">2～4 分钟</option>
+            </select></label>
+          <label>动作与触摸声音<input type="checkbox" id="pref-replies" checked></label>
+          <label>互动语气<select id="interaction-tone">
+            <option value="自动">随情境</option>
+            <option>活泼</option><option>软糯</option><option>仅猫声</option>
+          </select></label>
+          <label>语音音量<input id="pref-volume" type="range" min="0" max="100" step="5" value="65"><output for="pref-volume" id="pref-level">65%</output></label>
+          <label>音效音量<input id="pref-effects" type="range" min="0" max="100" step="5" value="55"><output for="pref-effects" id="pref-fx-level">55%</output></label>
+          <div id="touch-sound" class="model-ui">
+            <label>触摸音效<select id="effect-choice"></select></label>
+            <button id="effect-play">试听</button>
+          </div>
+          <div id="companion" class="model-ui">
+            <label>动作预览<select id="companion-cue"></select></label>
+            <button id="companion-play">预览</button>
+            <output id="companion-state" aria-live="polite"></output>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend data-icon="eye">角色预览</legend>
+          <label>呼吸<input id="breathing" type="checkbox" checked title="站立时头部、肩膀与身体随呼吸起伏"></label>
+          <label>发丝惯性<input id="spring-gain" type="range" min="0" max="140" step="5" value="100"><output id="spring-level" for="spring-gain">100%</output></label>
+          <label>视线跟随<input type="checkbox" id="pref-look" checked></label>
+          <button id="body-mode" aria-pressed="false" aria-keyshortcuts="T" title="切换 Siroino PC 着装和素体 (T)">素体检查 <kbd>T</kbd><i data-icon="right"></i></button>
+        </fieldset>
+        <div class="settings-version">
+          <span>Hajimi <span id="current-version"></span></span>
+          <button id="check-update" title="向 GitHub 查询最新正式版">检查更新</button>
+        </div>
+        <div class="release-info" role="status" hidden>
+          <span id="release-message"></span>
+          <a href="https://github.com/Younai2021/HajimiProject/releases/latest" target="_blank" rel="noopener noreferrer">前往发布页 ↗</a>
+        </div>
       </section>
     </header>
     <div id="notice" role="status" hidden></div>
     <span class="hint model-ui"><i data-icon="drag"></i>拖动旋转<span>·</span>滚轮缩放</span>
   </main>
+  <dialog id="profile" aria-labelledby="profile-title">
+    <section class="profile-bar">
+      <strong id="profile-title" data-icon="head">人物卡设定</strong>
+      <button id="profile-close" data-icon="close" aria-label="关闭人物卡" autofocus></button>
+    </section>
+    <aside>
+      <img alt="哈基米头肩设定">
+      <h1>哈基米</h1>
+      <small>Hajimi / Gemini 猫娘</small>
+      <blockquote></blockquote>
+      <div role="group" aria-label="人物卡目录"></div>
+    </aside>
+    <article tabindex="0" aria-label="人物卡正文"></article>
+  </dialog>
   <dialog id="original" aria-label="查看原画">
     <img alt="原画">
     <button id="prev" aria-label="上一张" data-icon="left"></button>

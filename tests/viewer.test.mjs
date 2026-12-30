@@ -625,6 +625,16 @@ test('Independent eyelids and corneal highlights remain coordinated through expr
  for(const mood of lib.expressions){
    pose(mood,.25,-.5)
    for(const side of ['L','R']){
+     if(lib.expressions.indexOf(mood)>=31){
+       const part=k=>key('Lids.'+side,k)
+       const aperture=1-part('Joy')-part('Blink')
+       assert.ok(aperture>=-1e-7&&aperture<=1&&part('Wide')<=aperture+1e-7,mood)
+       const matte=['空洞眼','漫画震惊脸','加载中','蚊香眼'].includes(mood)
+       for(const optical of track)assert.equal(model.getObjectByName(optical+'.'+side).visible,
+         aperture>.005&&!(optical==='Spark'&&matte),mood+' '+optical)
+       for(const k of ['Out','In','Rise','Fall'])assert.equal(key('Iris.'+side,k),key('Spark.'+side,k))
+       continue
+     }
      const shut=['开心','闭眼','豆豆眼','大哭'].includes(mood)||(['眨眼','吐舌'].includes(mood)&&side==='R')
      const half=({'困倦':.49,'无语':.35,'得意':.27,'黑化':.21,'猫猫嘴':.17,'生气':.12,'鼓腮':.09,'疑惑':side==='L'?.16:0})[mood]??0
      const wide=({'惊讶':1,'害怕':.84,'星星眼':.63,'晕眩':.61,'死机':.65,'金钱眼':.43})[mood]??0
@@ -839,7 +849,8 @@ test('A smile, a blink and an O mouth control the lip loops, tooth arch and tong
 test('Web gallery preserves all source illustrations as local assets',async()=>{
  const html=await page()
  const embedded=[...html.matchAll(/<img[^>]*?src="\.\/(art-[a-f0-9]{16}\.jpg)"/g)].map(m=>m[1])
- const files=(await readdir('hajimi card',{recursive:true})).filter(f=>/\.jpg$/i.test(f))
+ // The ignored 3D reference folder contains modeling textures, not gallery art.
+ const files=(await readdir('hajimi card',{recursive:true})).filter(f=>!/^3d_models[\\/]/.test(f)&&/\.jpg$/i.test(f))
  assert.ok(files.length>=26)
  assert.equal(embedded.length,files.length)
  const images=new Set(await Promise.all(embedded.map(name=>readFile(site+name,'base64'))))
@@ -1030,6 +1041,17 @@ test('The viewer embeds the action recordings, interaction sounds and original 1
    const wav=await readFile('哈基米配音/'+clip.file)
    assert.ok(audio.delete(wav.toString('base64')),clip.file)
  }
+ const upgraded=JSON.parse(await readFile('哈基米配音/交互升级.json','utf8'))
+ const fx=JSON.parse(await readFile('哈基米配音/触摸音效.json','utf8'))
+ assert.equal(upgraded.lines.length,80)
+ assert.equal(fx.effects.length,22)
+ for(const clip of [...upgraded.lines.flatMap(line=>line.clips),...fx.effects]){
+   const wav=await readFile('哈基米配音/'+clip.file)
+   assert.ok(audio.delete(wav.toString('base64')),clip.file)
+   assert.equal(wav.length,44+clip.samples*2)
+   assert.equal(wav.readUInt32LE(24),24000)
+   assert.ok(Math.abs(clip.samples/24-clip.durationMs)<.01)
+ }
  assert.equal(audio.size,62)
  assert.deepEqual(extra.effects.map(c=>c.id),['purr','hiss'])
  for(const clip of extra.lines.flatMap(line=>line.clips).concat(extra.effects)){
@@ -1159,22 +1181,22 @@ test('Spring guides trail real head turns, settle and ignore scene orbits and se
  assert.ok(fringe.array.every(x=>x===0))
 })
 
-test('All 25 moods release their face, lash, brow and tongue changes',()=>{
+test('All 55 moods release their face, lash, brow and tongue changes',()=>{
  const {model,tick,articulate}=createAvatar()
- assert.equal(new Set(lib.expressions).size,25)
+ assert.equal(new Set(lib.expressions).size,55)
  const pose=name=>tick(0,1,0,0,0,name,0,false)
  const face=model.getObjectByName(lib.FACE),tongue=model.getObjectByName('Tongue')
  const key=(mesh,k)=>mesh.morphTargetInfluences[mesh.morphTargetDictionary[k]]
  for(const name of lib.expressions){
    pose(name)
-   assert.equal(key(tongue,'吐舌'),Number(name==='吐舌'))
-   assert.equal(key(face,'猫唇'),Number(name==='猫猫嘴'))
+   assert.equal(key(tongue,'吐舌'),Number(name==='吐舌'||name==='鬼脸'))
+   assert.equal(key(face,'猫唇'),({猫猫嘴:1,陶醉脸:.86,滑稽脸:.76,猫咪竖瞳:.53})[name]??0)
    assert.equal(model.getObjectByName('Lashes.R').visible,name!=='豆豆眼')
    for(const m of [face,tongue])assert.ok(m.morphTargetInfluences.every(Number.isFinite))
    articulate({weight:1,smile:0,round:0,greeting:0,surprise:0,shy:0})
    assert.equal(key(tongue,'吐舌'),0)
    articulate()
-   assert.equal(key(tongue,'吐舌'),Number(name==='吐舌'))
+   assert.equal(key(tongue,'吐舌'),Number(name==='吐舌'||name==='鬼脸'))
    pose('微笑')
    assert.ok(face.morphTargetInfluences.every(x=>!x))
    assert.equal(model.getObjectByName('Brows.L').rotation.z,0)
@@ -1192,18 +1214,18 @@ test('Iris artwork animates on the native lens and releases to the original text
    const {model,tick}=lib.blenderCharacter(iris)
    const lens=model.getObjectByName('Iris.L').material
    const frames=new Set()
-   for(const name of ['星星眼','爱心眼','晕眩','死机','金钱眼','黑化']){
+   for(const name of ['星星眼','爱心眼','晕眩','死机','金钱眼','黑化','猫咪竖瞳','蚊香眼','空洞眼','漫画震惊脸','加载中','炸毛脸']){
      tick(.2,1,0,0,0,name,0,true)
      assert.notEqual(lens.map,iris)
      const first=lens.map.image.toBuffer('image/png')
      frames.add(first.toString('base64'))
      tick(.43,.23,0,0,0,name,0,true)
-     const moving=['星星眼','爱心眼','晕眩'].includes(name)
+     const moving=['星星眼','爱心眼','晕眩','蚊香眼','加载中'].includes(name)
      assert.equal(!first.equals(lens.map.image.toBuffer('image/png')),moving)
      tick(1,1,0,0,0,'微笑',0,true)
      assert.equal(lens.map,iris)
    }
-   assert.equal(frames.size,6)
+   assert.equal(frames.size,12)
  }finally{
    globalThis.document=prevDoc
    globalThis.Path2D=prevPath
@@ -1222,7 +1244,7 @@ test('Paired ear hinges follow all moods, honour manual overrides and return to 
    assert.ok(angles().flat().every(Number.isFinite))
    poses.add(JSON.stringify(angles()))
  }
- assert.equal(poses.size,25)
+ assert.equal(poses.size,55)
  pose('疑惑')
  assert.ok(-joints[0].rotation.z>joints[1].rotation.z+.3)
  for(const [mode,index] of [['left',1],['right',0]]){
