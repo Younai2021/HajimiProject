@@ -1,8 +1,9 @@
 import * as T from 'three'
 import type {GarmentContext,Garment} from './pcGarment'
-import {skirtJewels,skirtSide,skirtWeights} from './pcDrape'
-import {drapeFold} from './clothPaint'
-import {trainTrim} from './trainTrim'
+import {skirtSide,skirtWeights} from './pcDrape'
+import pattern from './generated/skirt.json'
+import {referenceCloth,skirtDrops} from './skirtPattern'
+import {skirtInlays} from './skirtInlays'
 import type {Outfit} from './outfit'
 
 const {smoothstep:smooth,lerp,clamp}=T.MathUtils
@@ -44,9 +45,10 @@ function lining(ctx:GarmentContext){
   }
   function covered(a:number,b:number,c:number){
     const center=-(base[3*a+1]+base[3*b+1]+base[3*c+1])/3
-    const front=(i:number)=>base[i*3+2]>.54&&abs(base[i*3])<.45
-    const hem=front(a)&&front(b)&&front(c)?3.59:3.425
-    return center>hem&&center<4.72
+    // Keep every corner below the new V. A centre-only test exposes
+    // triangular slivers of the lining above the rolled edge.
+    const inside=(i:number)=>base[i*3+2]<.43||-base[i*3+1]>3.704-.45*abs(base[i*3])
+    return center>3.425&&center<4.72&&inside(a)&&inside(b)&&inside(c)
   }
   for(let i=0;i<faces.length;i+=3){
     const a=faces[i],b=faces[i+1],c=faces[i+2]
@@ -199,52 +201,22 @@ function pressure({base,coords}:GarmentContext){
 export function pcSkirt(ctx:GarmentContext):Garment{
   const {bones,palette}=ctx
   const slip=lining(ctx),arms=pressure(ctx)
-  const skirt=ctx.parts.get('Skirt')!.geometry
-  const g=new T.BufferGeometry()
-  g.setIndex(skirt.index)
-  for(const [key,value] of Object.entries(skirt.attributes))g.setAttribute(key,value)
+  const g=referenceCloth(pattern)
   const source=g.getAttribute('position') as T.BufferAttribute
   g.setAttribute('position',source.clone().setUsage(T.DynamicDrawUsage))
   const p=cloth(ctx,'Skirt',g)
-  const jewels=skirtJewels(source,p),weights=skirtWeights(source),stitch=trainTrim(g)
+  const fitInlays=skirtInlays(source,p,pattern)
+  const jewels=skirtDrops(source,p,pattern.counts),weights=skirtWeights(source)
   const left=skirtSide(1),right=skirtSide(-1)
-  const rest=new Float32Array(p.count*3)
-  const bind=new Float32Array(p.count*7)
-  // The two sewn flounces precede the outer panels in this pattern.
-  const tuck=new Float32Array(15922)
-  const raised=new Float32Array(p.count)
-
-  // One continuous map for the pleats, piping, belt and jewels. Maintain
-  // their relative offsets, including where two pieces share an edge.
+  const rest=source.array,bind=new Float32Array(p.count*7)
+  const tuck=new Float32Array(p.count)
+  // The imported apron and its asymmetrical chain already share the
+  // standing drape. Bind by cloth location, independent of FBX vertex order.
   for(let i=0,j=0,k=0;i<p.count;i++,j+=3,k+=7){
-    const x=source.getX(i),y=source.getY(i),z=source.getZ(i),d=-y,r=abs(x)
-    const waist=1-smooth(d,3.25,4.54)
+    const x=rest[j],y=rest[j+1],z=rest[j+2],d=-y,r=abs(x)
     const tab=smooth(d,5.22,5.89)*smooth(z,.01,.20)*(1-smooth(r,1.55,1.90))
-    rest[j]=x*(1+.067*(1-smooth(d,3.91,5.2)))
-    // Ease the front V below the fitted navel. Carry the centre jewel
-    // and both edges of the gold piping together, fading before the pleats.
-    const ease=.185*(1-smooth(r,.08,.59))*smooth(z,.155,.30)
-      *smooth(d,2.74,3.02)*(1-smooth(d,3.60,4.38))
-    rest[j+1]=y-ease
-    rest[j+2]=.198
-      +.036*smooth(z,.13,.47)*smooth(d,3.91,4.39)*(1-smooth(d,4.67,5.12))
-      +.045*smooth(z,.1,.35)*(1-smooth(d,2.85,3.13))
-      +.19*waist+z*(1+.175*waist)
-      -.185*smooth(-z,.04,.41)*smooth(d,3,3.54)*(1-smooth(d,4.25,5.17))
-    // Sculpt the same diagonal darts that carry the painted half tones.
-    // Keep the waist, lower tips and the silhouette of the long ribbons.
-    const dart=drapeFold(x,d,z)*(1-smooth(d,5.24,6.4))*(1-smooth(r,1.95,2.35))
-    const flare=smooth(d,3.94,5.17)
-    const a=Math.atan2(x,1.23*z)
-    const lace=i<tuck.length?flare:0
-    if(lace)tuck[i]=Math.sign(x)*smooth(r,.62,1.24)*smooth(z,.04,.39)*smooth(d,3.68,4.51)
-    // The satin sash and the chain sit above the asymmetric front flap.
-    if(i>=31704&&i<32418||i>=61287&&i<63489)
-      raised[i]=(i<32418?.078:.052)*smooth(d,3.39,4.11)
-    const relief=.049*dart+lace*(.029*Math.sin(9*a+.71*d)+.013*Math.cos(16*a-.36*d))
-    rest[j]+=Math.sin(a)*relief
-    rest[j+1]+=lace*(.036*Math.sin(7*a+.37)+.02*Math.sin(11*a-.7))
-    rest[j+2]+=Math.cos(a)*relief
+    tuck[i]=Math.sign(x)*smooth(r,.62,1.24)*smooth(z,.04,.39)*smooth(d,3.68,4.51)*
+      (1-smooth(d,5.24,5.7))*(1-smooth(r,1.47,1.92))
     // Side, forward and backward lift, abduction, pivot, spine influence,
     // and train recoil. Give each tab's star the same bend as its tip.
     bind[k]=smooth(x,-.73,.73)
@@ -254,6 +226,13 @@ export function pcSkirt(ctx:GarmentContext):Garment{
     bind[k+4]=1.085-.31*smooth(r,.46,1.31)
     bind[k+5]=1-smooth(d,2.97,3.66+.2*smooth(z,.13,.46))
     bind[k+6]=lerp(1.34*smooth(r,1.09,2.28),.10,tab)
+    // Keep the rolled socket in the same hip frame as the first tail
+    // rings. Ease the adjacent fabric back into the moving rear panels.
+    const socket=smooth(-z,.24,.39)*smooth(d,3.2,3.42)*
+      (1-smooth(d,4.33,4.84))*(1-smooth(abs(x-.09),.37,.82))
+    bind[k+2]*=1-socket
+    bind[k+5]*=1-socket
+    weights[4*i]*=1-socket
   }
 
   const hips=bones.indexOf('Hips')*12,spine=bones.indexOf('Spine')*12
@@ -285,7 +264,7 @@ export function pcSkirt(ctx:GarmentContext):Garment{
       const angle=lerp(r.angle,l.angle,side)
       // Gather the underskirt inside the side flap as the thigh lifts.
       // At rest its scallops retain their full cut and original spread.
-      if(i<tuck.length)x-=.313*tuck[i]*smooth(angle,.22,1.14)
+      if(tuck[i])x-=.313*tuck[i]*smooth(angle,.22,1.14)
       const turn=front*max(0,angle-.06)*.86+back*min(0,angle+.06)*.8
       if(turn){
         const pivot=turn>0?bind[k+4]:-.36
@@ -299,7 +278,7 @@ export function pcSkirt(ctx:GarmentContext):Garment{
       // .816 is the pressure measured in the illustrated standing pose.
       // Relax around that bias instead of pulling the whole train forward
       // and backward whenever the hand enters the pressure field.
-      z-=(.816+.24*(arm.pull-.816))*bind[k+6]
+      z-=.24*(arm.pull-.816)*bind[k+6]
       const w0=weights[4*i],w1=weights[4*i+1]
       if(w0){
         const train=x>0?left.train:right.train
@@ -307,11 +286,6 @@ export function pcSkirt(ctx:GarmentContext):Garment{
         x+=lerp(right.silk.x,left.silk.x,side)*w0+train.x*w1+.28*sway*weights[4*i+3]
         y+=lerp(right.silk.y,left.silk.y,side)*w0+train.y*w1+.36*sway*weights[4*i+2]+.14*abs(sway)
         z+=sway
-      }
-      if(raised[i]){
-        const pad=raised[i]*smooth(angle,.11,.48)
-        x-=pad
-        z+=.6*pad
       }
       const indent=arms.fold(arm,x,y,z)
       if(indent){
@@ -327,8 +301,8 @@ export function pcSkirt(ctx:GarmentContext):Garment{
       dest[j+1]=w?lerp(b,s[4]*x+s[5]*y+s[6]*z+s[7],w):b
       dest[j+2]=w?lerp(c,s[8]*x+s[9]*y+s[10]*z+s[11],w):c
     }
+    fitInlays()
     jewels(local,dt)
-    stitch()
     p.needsUpdate=true
   }
   return {update,covered:slip.covered}

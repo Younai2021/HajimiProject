@@ -1,50 +1,30 @@
 import * as T from 'three'
 import {clothLag} from './pcDrape'
-import {clamp,sample} from './geometry'
+import {clamp} from './geometry'
+import {referenceCloth} from './skirtPattern'
+import pattern from './generated/sleeve.json'
 import type {GarmentContext,Garment} from './pcGarment'
 
-// Both Arm meshes use the same positive-X local pattern from arms.ts.
-// Recover distance along the curved seam and the two transverse coordinates
-// together, including the rolled lining that extends past the wrist.
-const pattern=[
-  [1.008,-1.692,-.021],[1.135,-2.084,-.08],[1.251,-2.487,-.166],
-  [1.377,-2.89,-.21],[1.537,-3.29,-.201],[1.723,-3.683,-.171],[1.908,-4.108,-.13]
-]
 const ease=T.MathUtils.smoothstep
 const sections=128
-function unwrap(p:T.BufferAttribute|T.InterleavedBufferAttribute){
+// Geometry is stored in the source's unbent (outward, axial, front)
+// coordinates. Both layers of the turned edge follow the very same frame.
+function unwrap(p:T.BufferAttribute){
   const cloth=new Float32Array(p.count*3)
   const folds=new Float32Array(p.count*3)
-  // Reinforce the existing oblique ridges where the painted crease bends.
-  // Evaluate on the unwrapped pattern once, including duplicate seam vertices.
-  const ridge=(x:number)=>Math.exp(-((x/.032)**2))-.4*Math.exp(-(((x+.035)/.021)**2))
   for(let i=0;i<p.count;i++){
-    let d=clamp((-p.getY(i)-1.69)/2.42),u=0,v=0
-    for(let j=0;j<6;j++){
-      const roll=.255+.156*clamp(d*1.81-.55),s=Math.sin(roll),c=Math.cos(roll)
-      const tail=Math.max(0,d-1)*2.61
-      const x=p.getX(i)-sample(pattern,d,0)-.399*tail
-      const y=p.getY(i)-sample(pattern,d,1)+.915*tail
-      u=x*c+y*s
-      v=p.getZ(i)-sample(pattern,d,2)-.06*tail-.061*clamp((.297-d)*4)
-      d+=(x*s-y*c)/2.61
-    }
-    // Release the old bodice indentation at the armpit before fitting the
-    // detached cuff to the upper arm. Keep the tiny offsets between trims.
-    const r=Math.hypot(u,v),a=Math.atan2(u,v)
-    const min=.27-.004*ease(d,.27,.46)-.07*ease(d,.73,.95)
-    const high=.374-.032*Math.sin(2*a-.56)+.011*Math.cos(4*a)
-    const low=Math.max(high+.054,.472+.033*Math.sin(2*a+.171)-.012*Math.cos(a))
-    const turn=Math.max(low+.055,.565+.038*Math.sin(a-.56))
-    const pleat=(ridge(d-high)+.9*ridge(d-low)+.68*ridge(d-turn))*ease(d,.303,.36)
-    const flute=Math.sin(5*a+3.4*d)*ease(d,.53,.79)*(1-ease(d,.82,.96))
-    const scale=1.012+(Math.max(0,min-r)*.95+.013*pleat+.012*flute)/r
+    const u=p.getX(i),s=p.getY(i),v=p.getZ(i)
+    const d=Math.max(0,.5+s/2.78)
     cloth[i*3]=d*sections
-    cloth[i*3+1]=u*scale
-    cloth[i*3+2]=v*scale
-    folds[i*3]=pleat/r
+    cloth[i*3+1]=u
+    cloth[i*3+2]=v
+    // Concentrate gathering around the actual transverse elbow ridges.
+    const rise=Math.exp(-(((s+.27)/.093)**2))-.45*Math.exp(-(((s+.145)/.065)**2))
+    folds[i*3]=rise/Math.max(.18,Math.hypot(u,v))
     folds[i*3+1]=ease(d,.65,1.08)
     folds[i*3+2]=ease(d,.857,1.105)
+    // Material coordinates for the satin shader, before its first pose.
+    p.setXYZ(i,u,-2.98-s,v)
   }
   return {cloth,folds}
 }
@@ -132,6 +112,7 @@ function hemContact(){
 function sleeve({parts,root,bones,palette:m,base,coords}:GarmentContext,side:'L'|'R'){
   const sign=side==='L'?1:-1
   const id='Arm.'+side,mesh=parts.get(id)!
+  mesh.geometry=referenceCloth(pattern,sign<0,true)
   mesh.userData.garment=id
   root.add(mesh)
   mesh.frustumCulled=false
@@ -315,7 +296,7 @@ export function pcSleeves(ctx:GarmentContext):Garment{
   const arm=ctx.bones.map(name=>/^(UpperArm|LowerArm)_/.test(name))
   for(let i=0;i<inside.length;i++){
     const x=Math.abs(ctx.base[i*3])
-    if(x<1.12||x>2.77)continue
+    if(x<1.505||x>2.77)continue
     for(let j=i*ctx.count;j<(i+1)*ctx.count;j++)
       if(ctx.weights[j]>.05&&arm[ctx.joints[j]])inside[i]=1
   }

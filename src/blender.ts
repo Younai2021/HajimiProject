@@ -105,9 +105,16 @@ export function blenderCharacter(iris?:T.Texture,asset:SceneData=catalog,native=
     // corrections or armature bindings are instantiated in the PC viewer.
     layers.delete('Body')
     for(const id of clothing){
-      const layer=layers.get(id)!
-      const {position,triangles,color,uv}=layer
-      patterns.set(id,restMesh({id,position,triangles,color,uv},material.clone(),style))
+      // Only the lining and leg trims still use donor patterns. The
+      // transferred pieces provide their own geometry and colour buffers.
+      if(id==='Lining'||id.startsWith('Leg.')){
+        const {position,triangles,color,uv}=layers.get(id)!
+        patterns.set(id,restMesh({id,position,triangles,color,uv},material.clone(),style))
+      }else{
+        const piece=new T.Mesh(new T.BufferGeometry(),material.clone())
+        piece.userData.blender=id
+        patterns.set(id,piece)
+      }
       layers.delete(id)
     }
   }

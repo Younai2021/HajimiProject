@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {decode} from './buffers'
 import atlas from './generated/pcSkin.json'
+import shirt from './generated/pcBodice.json'
 import type {GarmentContext} from './pcGarment'
 import type {RenderStyle} from './renderStyle'
 
@@ -68,15 +69,21 @@ export function pcSkin(model:T.Group,ctx:GarmentContext,g:T.BufferGeometry,style
      faces.some((v,i)=>(v<n?v:skinSeams[v-n])!==ctx.faces[i]))throw Error('Rebake PC skin for this topology')
   const bind=new Float32Array(base.length+skinSeams.length*3)
   const recess=new Uint8Array(n+skinSeams.length)
+  // Only the dressed shader receives the pressure field. Leave rig
+  // coordinates, pose contacts and the unclothed preview unchanged.
+  const pressure=new Float32Array(n+skinSeams.length)
+  pressure.set(new Float32Array(decode(shirt.pressure)))
   bind.set(base)
   recess.set(ao)
   for(let j=0;j<skinSeams.length;j++){
     const v=skinSeams[j]
     bind.set(base.subarray(3*v,3*v+3),3*(n+j))
     recess[n+j]=ao[v]
+    pressure[n+j]=pressure[v]
   }
   g.setAttribute('uv',new T.BufferAttribute(uv,2,true))
   g.setAttribute('recess',new T.BufferAttribute(recess,1,true))
+  g.setAttribute('pressure',new T.BufferAttribute(pressure,1))
   g.setAttribute('restPoint',new T.BufferAttribute(bind,3))
   const shadows=castShadows(model,ctx.root)
   const folds=new T.Vector4()
@@ -102,6 +109,7 @@ export function pcSkin(model:T.Group,ctx:GarmentContext,g:T.BufferGeometry,style
     },
     vertexShader:`
       attribute vec3 restPoint;
+      attribute float pressure;
       attribute float recess;
       uniform mat4 lightSpace;
       varying vec3 bind,posed,N,shadowUV,eye;
@@ -109,13 +117,13 @@ export function pcSkin(model:T.Group,ctx:GarmentContext,g:T.BufferGeometry,style
       varying float cavity;
       void main(){
         bind=restPoint;
-        posed=position;
+        posed=position-pressure*normal;
         tex=uv;
         N=normal;
         cavity=recess;
         eye=vec3(modelViewMatrix[0].z,modelViewMatrix[1].z,modelViewMatrix[2].z);
-        shadowUV=(lightSpace*vec4(position,1.)).xyz*.5+.5;
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        shadowUV=(lightSpace*vec4(posed,1.)).xyz*.5+.5;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(posed,1.);
       }
     `,
     fragmentShader:skinPaint

@@ -1,9 +1,12 @@
 import * as T from 'three'
+import {footPaint} from './footPaint'
+import {colors,decode} from './buffers'
+import reference from './generated/refShoes.json'
 import {ConvexHull} from 'three/examples/jsm/math/ConvexHull.js'
 import type {GarmentContext,Garment} from './pcGarment'
 import type {Outfit} from './outfit'
 
-const {smoothstep,lerp}=T.MathUtils
+const {smoothstep}=T.MathUtils
 type Fit=(x:number,y:number,z:number,id:number)=>number[]
 type Anchor={a:number,b:number,c:number,w:T.Vector3,at:T.Vector3}
 
@@ -46,6 +49,12 @@ function panel(ctx:GarmentContext,source:T.BufferGeometry,start:number,end:numbe
   g.setAttribute('position',position)
   g.setIndex(new T.BufferAttribute(old,1))
   const mesh=add(ctx.root,g,name)
+  const paint=source.attributes.uv
+  if(paint){
+    g.setAttribute('uv',new T.BufferAttribute(paint.array.slice(lo*2,(hi+1)*2),2))
+    mesh.material.dispose()
+    ;(mesh as T.Mesh).material=footPaint(name.startsWith('针织'))
+  }
   const variants:Float32Array[]=[]
   const pins:Anchor[]=[]
   function fit(fn:Fit){
@@ -82,6 +91,7 @@ function panel(ctx:GarmentContext,source:T.BufferGeometry,start:number,end:numbe
       }
     }
     position.needsUpdate=true
+    if(paint)g.computeVertexNormals()
     return low
   }
   return {fit,pose,pins}
@@ -115,8 +125,7 @@ function dressLeg(ctx:GarmentContext,side:'L'|'R'){
     for(let i=start;i<end;i++)first=Math.min(first,index.getX(i))
     return first
   }
-  // The left stocking and the right garter start with a single connected
-  // surface patch. The next component is a cuff or the garter's clasp.
+  // The garter is one connected surface followed by a clasp.
   function afterPatch(start:number){
     let last=index.getX(start)
     for(let i=start;i<index.count;i+=3){
@@ -131,14 +140,6 @@ function dressLeg(ctx:GarmentContext,side:'L'|'R'){
   const band=first(bow,y=>y> -7)
   if(!shoe||bow<=shoe||band<=bow)throw Error('Unknown PC footwear source')
   const piece=(a:number,b:number,label:string)=>panel(ctx,g,a,b,label+'.'+side)
-  const top=sign>0?afterPatch(0):0
-  const cuff=top?piece(0,top,'长袜上缘'):null
-  cuff?.fit((x,y,z)=>{
-    const u=x-.078,v=z+.056+.176*(y+7.99)
-    cuff.pins.push(pin(y,u,v))
-    const h=.016/Math.hypot(u,v)
-    return [sign*u*h,0,v*h,shin]
-  })
   const garter=band<index.count?piece(band,index.count,'腿环与双星坠'):null
   if(garter){
     const fastening=pin(-5.448,.13,1)
@@ -155,47 +156,47 @@ function dressLeg(ctx:GarmentContext,side:'L'|'R'){
       return [sign*u*h,0,v*h,thigh]
     })
   }
-  const knit=piece(top,shoe,'针织袜套与星扣')
-  const boot=piece(shoe,band,'星辉厚底鞋与蝴蝶结')
-  const ribbon=firstVertex(bow,band)
-  for(const paired of [false,true]){
-    // Move the entire group of folds, rolled hems, pins and short chain
-    // through the same calf profile. Draw the bottom hem over the shoe.
-    knit.fit((x,y,z)=>{
-      const lower=smoothstep(-y,8.14,9.39)
-      const X=lerp(.485+1.14*x,.482+.98*x,lower)
-      const Z=lerp(-.123+1.11*z,-.133+.93*z,lower)
-      const Y=y-(paired?.175:0)*smoothstep(-y,8.55,9.62)
-      return [sign*X,Y,Z,shin]
-    })
-    boot.fit((x,y,z,id)=>{
-      if(id>=ribbon){
-        // Without a sock the ribbon attaches directly to the heel counter.
-        return paired?[sign*(.482+.98*x),y-.174,z-.133,shin]:
-          [sign*(.316+x),y-.55,z+.056,shin,foot,.42]
-      }
-      // Keep both original platform lands coplanar. Raise the vamp above
-      // the PC forefoot and narrow only the leather collar for bare ankles.
-      const neck=smoothstep(y,-10.02,-9.59)
-      const X=.492-.062*smoothstep(z,.11,.84)+x*lerp(1.075,paired?1.02:.897,neck)
-      const Z=lerp(z*1.11-.05,z*(paired?1.11:.94)-.123,neck)
-      const Y=-10.96+(y+10.6)*1.124+.134*smoothstep(y,-10.33,-10.14)*smoothstep(z,.12,.66)
-      const roll=smoothstep(Z,.36,.808)
-      return roll>0?[sign*X,Y,Z,foot,toe,roll]:
-        [sign*X,Y,Z,foot,shin,smoothstep(Y,-10.38,-9.87)*(1-smoothstep(Z,.09,.36))]
-    })
+  // The FBX has one continuous ankle. Keep the same skin weights along
+  // the split between the boot and its folded stocking so there is no
+  // exposed crack during ankle flexion, including on interpolated frames.
+  function referencePanel(key:'boot'|'knit',label:string){
+    const data=reference[side][key],section=new T.BufferGeometry()
+    const values=new Int16Array(decode(data.p)),ids=new Uint16Array(decode(data.t))
+    const rest=Float32Array.from(values,(v,i)=>v/(140*64)-(i%3===1?10.96:0))
+    const uv=new Float32Array(2*rest.length/3)
+    for(let i=0,j=0;i<values.length;i+=3,j+=2){
+      const lateral=sign*values[i]/64-(key==='knit'?72:67)
+      const axial=values[i+2]/64-(key==='knit'?-24:32)
+      uv[j]=.5+Math.atan2(lateral,axial)/(2*Math.PI)
+      uv[j+1]=values[i+1]/(64*400)
+    }
+    section.setAttribute('uv',new T.BufferAttribute(uv,2))
+    section.setAttribute('position',new T.BufferAttribute(rest,3))
+    section.setAttribute('color',colors(data.c,rest.length/3))
+    section.setIndex(new T.BufferAttribute(ids,1))
+    return panel(ctx,section,0,ids.length,label+'.'+side)
   }
+  function bind(x:number,y:number,z:number){
+    const roll=smoothstep(z,.36,.808)
+    return roll>0?[x,y,z,foot,toe,roll]:
+      [x,y,z,foot,shin,smoothstep(y,-10.38,-9.87)*(1-smoothstep(z,.09,.36))]
+  }
+  const knit=referencePanel('knit','针织袜套与星扣')
+  const boot=referencePanel('boot','星辉厚底鞋与蝴蝶结')
+  // Roll the lower cuff back up the bare ankle when the platform is off.
+  knit.fit((x,y,z)=>[x,y+.28*(1-smoothstep(y,-10.15,-8.74)),z,shin])
+  knit.fit(bind)
+  boot.fit(bind)
   return ({socks,shoes}:Outfit)=>{
     garter?.pose(true)
-    cuff?.pose(socks)
     knit.pose(socks,Number(shoes))
-    return boot.pose(shoes,Number(socks))
+    return boot.pose(shoes)
   }
 }
 
 // The lining follows the actual ankle and foot vertices, including contact
 // corrections. Span the toe clefts with the same animated surface points.
-const hem=-8.23,opening=-10.03
+const hem=-8.5,opening=-9.93
 function lining(ctx:GarmentContext){
   const {base,faces,coords}=ctx,ids:number[]=[],rgb:number[]=[],triangles:number[]=[]
   const remap=new Map<number,number>()
